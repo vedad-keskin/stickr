@@ -148,21 +148,7 @@ class _StickrSplashState extends State<StickrSplash>
         child: Stack(
           children: [
             // === Background: dark pitch gradient ===
-            Positioned.fill(
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF020A14),
-                      Color(0xFF0A1628),
-                      Color(0xFF081220),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            Positioned.fill(child: Container(color: AppColors.brandBackground)),
 
             // === Animated football particles ===
             Positioned.fill(
@@ -300,7 +286,7 @@ class _StickrSplashState extends State<StickrSplash>
                             opacity: titleFade.clamp(0.0, 1.0),
                             child: Transform.translate(
                               offset: Offset(0, titleSlide * 16),
-                              child: _FireTitle(shimmer: shimmer),
+                              child: _BrandTitle(shimmer: shimmer),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -309,7 +295,7 @@ class _StickrSplashState extends State<StickrSplash>
                           Opacity(
                             opacity: subFade.clamp(0.0, 1.0),
                             child: Text(
-                              'STICKERS COLLECTING',
+                              'YOUR STICKER COLLECTION',
                               style: GoogleFonts.inter(
                                 fontSize: 11,
                                 color: AppColors.textSecondary.withValues(
@@ -359,7 +345,7 @@ class _StickrSplashState extends State<StickrSplash>
                   return Opacity(
                     opacity: (vFade * fadeOut).clamp(0.0, 1.0),
                     child: Text(
-                      'Nightfall Project  v1.0.2',
+                      'Stickr  v1.0.2',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.orbitron(
                         fontSize: 10,
@@ -391,14 +377,16 @@ class _LogoDisplay extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(
-              0xFF1E90FF,
-            ).withValues(alpha: 0.15 + 0.12 * shimmer),
+            color: AppColors.brandGreen.withValues(
+              alpha: 0.15 + 0.12 * shimmer,
+            ),
             blurRadius: 50,
             spreadRadius: 8,
           ),
           BoxShadow(
-            color: AppColors.goalGold.withValues(alpha: 0.08 + 0.06 * shimmer),
+            color: AppColors.brandCream.withValues(
+              alpha: 0.08 + 0.06 * shimmer,
+            ),
             blurRadius: 70,
             spreadRadius: 15,
           ),
@@ -413,9 +401,10 @@ class _LogoDisplay extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Image.asset(
           'assets/logo.png',
-          width: 170,
-          height: 170,
-          fit: BoxFit.cover,
+          semanticLabel: 'Stickr logo',
+          width: 200,
+          height: 200,
+          fit: BoxFit.contain,
         ),
       ),
     );
@@ -423,9 +412,9 @@ class _LogoDisplay extends StatelessWidget {
 }
 
 // ─── Fire Title ──────────────────────────────────────────────────────
-class _FireTitle extends StatelessWidget {
+class _BrandTitle extends StatelessWidget {
   final double shimmer;
-  const _FireTitle({required this.shimmer});
+  const _BrandTitle({required this.shimmer});
 
   @override
   Widget build(BuildContext context) {
@@ -440,7 +429,7 @@ class _FireTitle extends StatelessWidget {
             style: GoogleFonts.orbitron(
               fontSize: 28,
               fontWeight: FontWeight.w900,
-              color: AppColors.firePrimary.withValues(alpha: 0.3),
+              color: AppColors.brandOrange.withValues(alpha: 0.3),
               letterSpacing: 6,
             ),
           ),
@@ -450,11 +439,11 @@ class _FireTitle extends StatelessWidget {
           shaderCallback: (bounds) {
             return LinearGradient(
               colors: const [
-                Color(0xFFFF3D00),
-                Color(0xFFFF6D00),
-                Color(0xFFFFD700),
-                Color(0xFFFF6D00),
-                Color(0xFFFF3D00),
+                AppColors.brandOrange,
+                AppColors.brandOrange,
+                AppColors.brandCream,
+                AppColors.brandOrange,
+                AppColors.brandOrange,
               ],
               stops: [
                 0.0,
@@ -500,7 +489,7 @@ class _ScoreboardProgress extends StatelessWidget {
           style: GoogleFonts.orbitron(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: v >= 1.0 ? AppColors.goalGold : AppColors.textSecondary,
+            color: v >= 1.0 ? AppColors.brandCream : AppColors.textSecondary,
             letterSpacing: 2,
           ),
         ),
@@ -545,8 +534,8 @@ class _SegmentedBarPainter extends CustomPainter {
         // Fire gradient for filled segments
         final segShimmer = (shimmer + i * 0.03) % 1.0;
         final color = Color.lerp(
-          const Color(0xFFFF5500),
-          const Color(0xFFFFD700),
+          AppColors.brandOrange,
+          AppColors.brandCream,
           segShimmer,
         )!;
         final paint = Paint()..color = color;
@@ -555,12 +544,13 @@ class _SegmentedBarPainter extends CustomPainter {
         // Glow on last filled segment
         if ((segProgress - value).abs() < 1.0 / segments) {
           final glowPaint = Paint()
-            ..color = const Color(0xFFFFD700).withOpacity(0.5)
+            ..color = AppColors.brandCream.withValues(alpha: 0.5)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
           canvas.drawRRect(rect, glowPaint);
         }
       } else {
-        final paint = Paint()..color = const Color(0xFF1A2A44).withOpacity(0.8);
+        final paint = Paint()
+          ..color = const Color(0xFF1A2A44).withValues(alpha: 0.8);
         canvas.drawRRect(rect, paint);
       }
     }
@@ -590,8 +580,8 @@ class _StatusText extends StatelessWidget {
             child: Icon(
               text == 'Ready!' ? Icons.check_circle : Icons.cloud_off,
               color: text == 'Ready!'
-                  ? AppColors.pitchGreenGlow
-                  : AppColors.goalGoldDim,
+                  ? AppColors.brandGreen
+                  : AppColors.brandOrange,
               size: 14,
             ),
           ),
@@ -668,8 +658,8 @@ class _StadiumGlowPainter extends CustomPainter {
     final glow = Paint()
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFFFF6D00).withValues(alpha: opacity * 0.5),
-          const Color(0xFF4CAF50).withValues(alpha: opacity * 0.3),
+          AppColors.brandOrange.withValues(alpha: opacity * 0.5),
+          AppColors.brandGreen.withValues(alpha: opacity * 0.3),
           Colors.transparent,
         ],
         stops: const [0.0, 0.5, 1.0],
@@ -679,7 +669,7 @@ class _StadiumGlowPainter extends CustomPainter {
     final warm = Paint()
       ..shader = RadialGradient(
         colors: [
-          const Color(0xFFFF6D00).withValues(alpha: opacity * 0.35),
+          AppColors.brandOrange.withValues(alpha: opacity * 0.35),
           Colors.transparent,
         ],
       ).createShader(Rect.fromCircle(center: center, radius: r * 1.0));
@@ -731,7 +721,7 @@ class _PitchLinePainter extends CustomPainter {
     if (size.isEmpty || opacity <= 0) return;
 
     final paint = Paint()
-      ..color = const Color(0xFF4CAF50).withValues(alpha: opacity)
+      ..color = AppColors.brandGreen.withValues(alpha: opacity)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
@@ -743,7 +733,7 @@ class _PitchLinePainter extends CustomPainter {
     canvas.drawCircle(
       Offset(cx, cy),
       4,
-      Paint()..color = const Color(0xFF4CAF50).withValues(alpha: opacity * 2),
+      Paint()..color = AppColors.brandGreen.withValues(alpha: opacity * 2),
     );
   }
 
@@ -780,11 +770,11 @@ class _FootballParticlePainter extends CustomPainter {
       final isFire = i % 8 == 0;
       final Color color;
       if (isGold) {
-        color = const Color(0xFFFFD700).withValues(alpha: alpha);
+        color = AppColors.brandCream.withValues(alpha: alpha);
       } else if (isFire) {
-        color = const Color(0xFFFF6D00).withValues(alpha: alpha * 0.8);
+        color = AppColors.brandOrange.withValues(alpha: alpha * 0.8);
       } else {
-        color = const Color(0xFF4CAF50).withValues(alpha: alpha * 0.6);
+        color = AppColors.brandGreen.withValues(alpha: alpha * 0.6);
       }
 
       canvas.drawCircle(Offset(x, y), particleSize, Paint()..color = color);

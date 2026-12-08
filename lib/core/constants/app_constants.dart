@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
+  static const Color brandBackground = Color(0xFF020B22);
+  static const Color brandGreen = Color(0xFF145234);
+  static const Color brandOrange = Color(0xFFEA750A);
+  static const Color brandCream = Color(0xFFFEE0A8);
+
   static const Color pitchDark = Color(0xFF0A1628);
   static const Color pitchDarker = Color(0xFF060F1D);
   static const Color surface = Color(0xFF0F1E34);

@@ -89,14 +89,14 @@ class LoginScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.firePrimary.withValues(
-                              alpha: 0.15,
-                            ),
+                            color: AppColors.brandGreen.withValues(alpha: 0.15),
                             blurRadius: 30,
                             spreadRadius: 4,
                           ),
                           BoxShadow(
-                            color: AppColors.goalGold.withValues(alpha: 0.08),
+                            color: AppColors.brandOrange.withValues(
+                              alpha: 0.08,
+                            ),
                             blurRadius: 50,
                             spreadRadius: 8,
                           ),
@@ -106,9 +106,10 @@ class LoginScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         child: Image.asset(
                           'assets/logo.png',
+                          semanticLabel: 'Stickr logo',
                           width: 130,
                           height: 130,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),

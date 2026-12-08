@@ -36,7 +36,8 @@ and navy `#020B22`; the artwork is the visual source of truth.
 1. Lock identity and approved artwork (recorded above).
 2. Rename the application and configure `com.stickr.app` in Android/Firebase
    (complete; debug APK built and launched on the connected S24 Ultra).
-3. Generate platform icons and update native/Flutter splash and auth branding.
+3. Generate platform icons and update native/Flutter splash and auth branding
+   (complete; launch sequence and system icon visually checked on Galaxy S21).
 4. Audit app logic, offline synchronization, migrations, and regression checks.
 5. Complete account management, privacy, deletion, and backend readiness.
 6. Configure release signing and build a verified Android App Bundle.
@@ -75,14 +76,35 @@ ignored by Git. The approved master in `design/brand/` remains versioned.
 
 Verified on 2026-12-08:
 
-- `flutter test --no-pub` passes the Android/Firebase identity check.
+- `flutter test --no-pub` passes the Android/Firebase identity and branding checks.
 - `flutter analyze --no-pub --no-fatal-infos` reports no errors or warnings,
-  with 45 pre-existing informational notices.
+  with 43 pre-existing informational notices after updating splash color APIs.
 - `flutter build apk --debug --no-pub` succeeds. APK metadata confirms package
   `com.stickr.app`, label Stickr, minimum API 24, and target/compile API 36.
 - Installed and cold-launched on the connected Samsung S24 Ultra (SM-S928B,
   Android 17/API 37). Firebase initialization succeeded, the login screen opened,
   and the process remained running without an observed startup crash.
 - The old `com.packvault.app` installation remains installed alongside Stickr.
-- This was a startup smoke test; authenticated collection/synchronization flows
-  still need the step-4 logic audit. Logo/icon/splash artwork changes are step 3.
+- These were startup smoke tests; collection/synchronization flows still need
+  the step-4 logic audit.
+
+## Branding assets
+
+- `assets/logo.png` is an exact copy of the approved master. Splash, login,
+  and registration screens use it with an accessible label.
+- Regenerate derived assets on Windows with
+  `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/generate_brand_assets.ps1`.
+  The script uses Windows image tooling and the installed `flutter_launcher_icons`.
+- Generated assets cover Android legacy/adaptive/themed icons, Android native
+  splash artwork, iOS icons and launch images, web/favicon/maskable icons,
+  Windows ICO, and macOS icons. Linux loads the bundled logo for its GTK window.
+- Native Android light/dark launch themes, Android 12+ splash themes, iOS launch
+  background, and the web manifest use brand navy `#020B22`. The Flutter splash
+  uses the approved forest-green, orange, and cream accents.
+- The Play listing icon is `design/brand/stickr-play-icon.png` (512 x 512).
+- The Android debug APK was installed and visually checked on the owner-approved
+  Galaxy S21 (SM-G991B): native splash, animated Flutter splash, and system icon
+  show the new crest without visible clipping. The existing signed-in session
+  returned to the album screen. Screenshots are under `build/branding-check/`.
+- iOS/macOS/Windows assets were generated and native resource XML was checked;
+  platform runtime checks beyond Android remain for their respective releases.

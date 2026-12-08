@@ -108,6 +108,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(16),
                       child: Image.asset(
                         'assets/logo.png',
+                        semanticLabel: 'Stickr logo',
                         width: 100,
                         height: 100,
                         fit: BoxFit.contain,
