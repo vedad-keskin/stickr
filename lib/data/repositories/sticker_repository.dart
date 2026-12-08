@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:pack_vault/data/models/album.dart';
-import 'package:pack_vault/data/models/category.dart';
-import 'package:pack_vault/data/models/sticker.dart';
-import 'package:pack_vault/data/models/page_layout.dart';
+import 'package:stickr/data/models/album.dart';
+import 'package:stickr/data/models/category.dart';
+import 'package:stickr/data/models/sticker.dart';
+import 'package:stickr/data/models/page_layout.dart';
 
 /// Loads and queries sticker data for the currently active album.
 ///

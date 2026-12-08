@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
+import 'package:stickr/core/constants/app_constants.dart';
 
 /// Displays category name, badge, and collection progress at the top of each sticker page.
 class CategoryHeader extends StatelessWidget {

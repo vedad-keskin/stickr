@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
-import 'package:pack_vault/data/models/sticker.dart';
+import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/data/models/sticker.dart';
 
 /// Individual sticker tile with collected/uncollected visual states.
 /// Tap to toggle. Shows bounce + golden glow when collected.

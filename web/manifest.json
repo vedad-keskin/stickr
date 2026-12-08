@@ -1,11 +1,11 @@
 {
-    "name": "pack_vault",
-    "short_name": "pack_vault",
+    "name": "Stickr",
+    "short_name": "Stickr",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Sticker Album Collection Tracker",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

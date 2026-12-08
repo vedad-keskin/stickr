@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
-import 'package:pack_vault/services/auth_service.dart';
-import 'package:pack_vault/features/auth/widgets/stadium_intro.dart';
-import 'package:pack_vault/features/auth/widgets/login_form.dart';
-import 'package:pack_vault/features/auth/register_screen.dart';
-import 'package:pack_vault/features/albums/album_select_screen.dart';
+import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/features/auth/widgets/stadium_intro.dart';
+import 'package:stickr/features/auth/widgets/login_form.dart';
+import 'package:stickr/features/auth/register_screen.dart';
+import 'package:stickr/features/albums/album_select_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});

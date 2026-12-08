@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pack_vault/data/datasources/firebase_datasource.dart';
+import 'package:stickr/data/datasources/firebase_datasource.dart';
 
 /// Handles authentication using Firebase Auth with synthetic email pattern.
 /// Username "vedad" becomes "vedad@packvault.local".
@@ -29,6 +29,7 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  // Compatibility: existing accounts are registered under this synthetic domain.
   String _toEmail(String username) => '${username.toLowerCase().trim()}@packvault.local';
 
   /// Load username: try local first (instant), then Firebase.

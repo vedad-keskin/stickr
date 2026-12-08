@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
+import 'package:stickr/core/constants/app_constants.dart';
 
 /// Top stats bar showing user info, progress, and navigation controls.
 /// Used in both CategorySelectScreen and StickerPageScreen.

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
-import 'package:pack_vault/services/auth_service.dart';
-import 'package:pack_vault/features/albums/album_select_screen.dart';
+import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/features/albums/album_select_screen.dart';
 
 /// Registration screen for new users.
 class RegisterScreen extends StatefulWidget {

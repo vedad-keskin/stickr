@@ -7,7 +7,7 @@
       "android": {
         "default": {
           "projectId": "pack-vault-be672",
-          "appId": "1:696407003370:android:9ff6cca29d809c1bc04793",
+          "appId": "1:696407003370:android:2ef7a39a9301daaac04793",
           "fileOutput": "android/app/google-services.json"
         }
       },
@@ -15,7 +15,7 @@
         "lib/firebase_options.dart": {
           "projectId": "pack-vault-be672",
           "configurations": {
-            "android": "1:696407003370:android:9ff6cca29d809c1bc04793",
+            "android": "1:696407003370:android:2ef7a39a9301daaac04793",
             "ios": "1:696407003370:ios:cc8b4415f4046e01c04793"
           }
         }

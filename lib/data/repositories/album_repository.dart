@@ -1,4 +1,4 @@
-import 'package:pack_vault/data/models/album.dart';
+import 'package:stickr/data/models/album.dart';
 
 /// Static registry of all available sticker albums.
 class AlbumRepository {

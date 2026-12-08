@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:pack_vault/core/widgets/football_background.dart';
-import 'package:pack_vault/core/widgets/loading_indicator.dart';
-import 'package:pack_vault/data/models/album.dart';
-import 'package:pack_vault/data/repositories/sticker_repository.dart';
-import 'package:pack_vault/services/auth_service.dart';
-import 'package:pack_vault/services/collection_service.dart';
-import 'package:pack_vault/features/stickers/sticker_page_transition.dart';
-import 'package:pack_vault/features/stickers/widgets/sticker_page.dart';
-import 'package:pack_vault/features/stickers/widgets/collection_stats.dart';
-import 'package:pack_vault/features/stickers/widgets/page_indicator.dart';
+import 'package:stickr/core/widgets/football_background.dart';
+import 'package:stickr/core/widgets/loading_indicator.dart';
+import 'package:stickr/data/models/album.dart';
+import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/services/collection_service.dart';
+import 'package:stickr/features/stickers/sticker_page_transition.dart';
+import 'package:stickr/features/stickers/widgets/sticker_page.dart';
+import 'package:stickr/features/stickers/widgets/collection_stats.dart';
+import 'package:stickr/features/stickers/widgets/page_indicator.dart';
 
 /// Swipeable sticker pages for a selected album.
 class StickerPageScreen extends StatefulWidget {

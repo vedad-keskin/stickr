@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
+import 'package:stickr/core/constants/app_constants.dart';
 
 /// Stadium floodlight animation for the login screen.
 class StadiumIntro extends StatefulWidget {

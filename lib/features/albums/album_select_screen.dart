@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import 'package:pack_vault/core/constants/app_constants.dart';
-import 'package:pack_vault/core/widgets/football_background.dart';
-import 'package:pack_vault/data/models/album.dart';
-import 'package:pack_vault/data/repositories/album_repository.dart';
-import 'package:pack_vault/data/repositories/sticker_repository.dart';
-import 'package:pack_vault/services/auth_service.dart';
-import 'package:pack_vault/services/collection_service.dart';
-import 'package:pack_vault/features/auth/login_screen.dart';
-import 'package:pack_vault/features/categories/category_select_screen.dart';
+import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/core/widgets/football_background.dart';
+import 'package:stickr/data/models/album.dart';
+import 'package:stickr/data/repositories/album_repository.dart';
+import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/services/collection_service.dart';
+import 'package:stickr/features/auth/login_screen.dart';
+import 'package:stickr/features/categories/category_select_screen.dart';
 
 /// Album selection screen — one album per row, horizontal card layout.
 class AlbumSelectScreen extends StatefulWidget {

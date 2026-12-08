@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
-import 'package:pack_vault/core/constants/app_constants.dart';
+import 'package:stickr/core/constants/app_constants.dart';
 
 /// Animated football-themed background with floating soccer ball particles
 /// and stadium light beams. Inspired by nightfall_project's starfield.

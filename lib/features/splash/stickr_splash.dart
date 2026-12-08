@@ -4,32 +4,32 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:pack_vault/firebase_options.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
-import 'package:pack_vault/data/datasources/firebase_datasource.dart';
-import 'package:pack_vault/data/repositories/album_repository.dart';
-import 'package:pack_vault/data/repositories/sticker_repository.dart';
-import 'package:pack_vault/services/collection_service.dart';
+import 'package:stickr/firebase_options.dart';
+import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/data/datasources/firebase_datasource.dart';
+import 'package:stickr/data/repositories/album_repository.dart';
+import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/services/collection_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 
 /// Premium football-themed splash screen.
 /// Animates the logo while initializing Firebase + loading card data.
-class PackVaultSplash extends StatefulWidget {
+class StickrSplash extends StatefulWidget {
   final Widget Function(bool firebaseReady) nextBuilder;
   final Duration minDuration;
 
-  const PackVaultSplash({
+  const StickrSplash({
     super.key,
     required this.nextBuilder,
     this.minDuration = const Duration(milliseconds: 3400),
   });
 
   @override
-  State<PackVaultSplash> createState() => _PackVaultSplashState();
+  State<StickrSplash> createState() => _StickrSplashState();
 }
 
-class _PackVaultSplashState extends State<PackVaultSplash>
+class _StickrSplashState extends State<StickrSplash>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   bool _navigated = false;

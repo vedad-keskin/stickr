@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
-import 'package:pack_vault/data/models/album.dart';
-import 'package:pack_vault/data/models/sticker.dart';
-import 'package:pack_vault/data/models/page_layout.dart';
-import 'package:pack_vault/data/repositories/sticker_repository.dart';
-import 'package:pack_vault/services/collection_service.dart';
-import 'package:pack_vault/features/stickers/widgets/category_header.dart';
-import 'package:pack_vault/features/stickers/widgets/sticker_tile.dart';
+import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/data/models/album.dart';
+import 'package:stickr/data/models/sticker.dart';
+import 'package:stickr/data/models/page_layout.dart';
+import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/services/collection_service.dart';
+import 'package:stickr/features/stickers/widgets/category_header.dart';
+import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
 
 /// A single sticker page with layout driven by PageLayout definitions.
 class StickerPage extends StatelessWidget {

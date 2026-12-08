@@ -8,9 +8,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:696407003370:android:9ff6cca29d809c1bc04793",
+        "mobilesdk_app_id": "1:696407003370:android:2ef7a39a9301daaac04793",
         "android_client_info": {
-          "package_name": "com.packvault.app"
+          "package_name": "com.stickr.app"
         }
       },
       "oauth_client": [],

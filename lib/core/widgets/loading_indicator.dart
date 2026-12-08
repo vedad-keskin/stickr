@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pack_vault/core/constants/app_constants.dart';
+import 'package:stickr/core/constants/app_constants.dart';
 
 class LoadingIndicator extends StatefulWidget {
   final String message;

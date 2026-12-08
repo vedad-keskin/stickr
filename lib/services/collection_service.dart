@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pack_vault/data/datasources/firebase_datasource.dart';
-import 'package:pack_vault/data/repositories/sticker_repository.dart';
-import 'package:pack_vault/data/repositories/album_repository.dart';
+import 'package:stickr/data/datasources/firebase_datasource.dart';
+import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/data/repositories/album_repository.dart';
 
 /// Manages the user's sticker collection for a specific album.
 ///

@@ -5,10 +5,10 @@ A football sticker album collection tracker built with Flutter and Firebase.
 ## Release identity
 
 - Public app name: **Stickr**.
-- Dart package name for the rename step: `stickr` (currently `pack_vault`).
+- Dart package name: `stickr`; root widget: `StickrApp`; splash: `StickrSplash`.
 - Final Android application ID: **`com.stickr.app`**. The owner confirmed that
-  this app has never been uploaded to Google Play. Apply the ID and register
-  the matching Firebase Android app during the rename step, before any upload.
+  this app has never been uploaded to Google Play. Android namespace, activity,
+  and the matching Firebase Android registration now use this ID.
 - Approved logo master: [design/brand/stickr-master.png](design/brand/stickr-master.png).
   Use this exact 1254 x 1254 attached artwork, not an exploration variant.
 - Master SHA-256: `AFEA4BDEB15801F29E10D85A58877C893211693FF2255F4451DEBD3DA68EB99E`.
@@ -34,7 +34,8 @@ and navy `#020B22`; the artwork is the visual source of truth.
 ## Release sequence
 
 1. Lock identity and approved artwork (recorded above).
-2. Rename the application and configure `com.stickr.app` in Android/Firebase.
+2. Rename the application and configure `com.stickr.app` in Android/Firebase
+   (complete; debug APK built and launched on the connected S24 Ultra).
 3. Generate platform icons and update native/Flutter splash and auth branding.
 4. Audit app logic, offline synchronization, migrations, and regression checks.
 5. Complete account management, privacy, deletion, and backend readiness.
@@ -45,3 +46,43 @@ and navy `#020B22`; the artwork is the visual source of truth.
 
 Concept exports in `design/icon-concepts/` and `output/logo-concepts/` are
 ignored by Git. The approved master in `design/brand/` remains versioned.
+
+## Rename verification and compatibility
+
+- Flutter/Dart, web, Windows, Linux, and macOS product names now use Stickr.
+- The existing iOS app already displays Stickr. Its registered bundle ID
+  `com.packvault.app` is retained with its matching Firebase iOS configuration;
+  an iOS bundle-ID migration is outside this Android release step.
+- Firebase project ID `pack-vault-be672`, database/storage URLs, and the
+  `@packvault.local` authentication domain are intentional compatibility values.
+- The owner registered `com.stickr.app` in the existing Firebase project and
+  supplied its issued SDK configuration. Both `google-services.json` copies,
+  `lib/firebase_options.dart`, and `firebase.json` now use Android Firebase app
+  ID `1:696407003370:android:2ef7a39a9301daaac04793`.
+- Run `flutter pub get`, `flutter test`, and `flutter analyze --no-fatal-infos`.
+  The release-identity test rejects a mismatched Android/Firebase pair.
+- Android build tools meet Flutter 3.50's minimums: Gradle 9.3.1, Android Gradle
+  Plugin 9.1.1, Kotlin Gradle Plugin 2.4.10, and Java 17. The app uses the typed
+  Android application extension and Kotlin compiler-options DSL. Legacy Kotlin
+  compatibility remains enabled for `shared_preferences_android`; migrate the
+  app and plugins before upgrading to Flutter versions that remove it.
+- Development installations with the old Android package are separate from the
+  new package. Sync collection progress before removing an old installation;
+  signing in to the same Firebase account restores cloud-backed progress.
+- Rollback: restore the pre-rename source/configuration together and run
+  `flutter pub get`. Keep the existing Firebase apps, users, database records,
+  and local-storage keys intact during this transition.
+
+Verified on 2026-12-08:
+
+- `flutter test --no-pub` passes the Android/Firebase identity check.
+- `flutter analyze --no-pub --no-fatal-infos` reports no errors or warnings,
+  with 45 pre-existing informational notices.
+- `flutter build apk --debug --no-pub` succeeds. APK metadata confirms package
+  `com.stickr.app`, label Stickr, minimum API 24, and target/compile API 36.
+- Installed and cold-launched on the connected Samsung S24 Ultra (SM-S928B,
+  Android 17/API 37). Firebase initialization succeeded, the login screen opened,
+  and the process remained running without an observed startup crash.
+- The old `com.packvault.app` installation remains installed alongside Stickr.
+- This was a startup smoke test; authenticated collection/synchronization flows
+  still need the step-4 logic audit. Logo/icon/splash artwork changes are step 3.

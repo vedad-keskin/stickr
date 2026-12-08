@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:pack_vault/core/theme/app_theme.dart';
-import 'package:pack_vault/services/auth_service.dart';
-import 'package:pack_vault/services/collection_service.dart';
-import 'package:pack_vault/features/splash/pack_vault_splash.dart';
-import 'package:pack_vault/features/auth/login_screen.dart';
-import 'package:pack_vault/features/albums/album_select_screen.dart';
+import 'package:stickr/core/theme/app_theme.dart';
+import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/services/collection_service.dart';
+import 'package:stickr/features/splash/stickr_splash.dart';
+import 'package:stickr/features/auth/login_screen.dart';
+import 'package:stickr/features/albums/album_select_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const PackVaultApp());
+  runApp(const StickrApp());
 }
 
-class PackVaultApp extends StatelessWidget {
-  const PackVaultApp({super.key});
+class StickrApp extends StatelessWidget {
+  const StickrApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class PackVaultApp extends StatelessWidget {
         title: 'Stickr',
         theme: AppTheme.darkTheme,
         debugShowCheckedModeBanner: false,
-        home: PackVaultSplash(
+        home: StickrSplash(
           nextBuilder: (firebaseReady) {
             return _HomeRouter(firebaseReady: firebaseReady);
           },
