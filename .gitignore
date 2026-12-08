@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Logo exploration exports; approved artwork lives in design/brand/.
+/design/icon-concepts/
+/output/logo-concepts/
