@@ -38,7 +38,8 @@ and navy `#020B22`; the artwork is the visual source of truth.
    (complete; debug APK built and launched on the connected S24 Ultra).
 3. Generate platform icons and update native/Flutter splash and auth branding
    (complete; launch sequence and system icon visually checked on Galaxy S21).
-4. Audit app logic, offline synchronization, migrations, and regression checks.
+4. Audit app logic, offline synchronization, migrations, and regression checks
+   (4A album/session isolation complete; 4B–4D remain).
 5. Complete account management, privacy, deletion, and backend readiness.
 6. Configure release signing and build a verified Android App Bundle.
 7. Prepare the store listing, declarations, and reviewer access.
@@ -87,6 +88,28 @@ Verified on 2026-12-08:
 - The old `com.packvault.app` installation remains installed alongside Stickr.
 - These were startup smoke tests; collection/synchronization flows still need
   the step-4 logic audit.
+
+## Logic hardening: step 4A
+
+Implemented on 2026-12-09:
+
+- Overview count loading no longer activates albums. Explicit album selection
+  rejects delayed loads superseded by another selection or by logout/clear.
+- Album navigation rejects repeated opens and obsolete refresh completions.
+- Collection startup, cache reads, streams, and delayed toggles belong to a
+  specific account/album session. Switching, logout, and disposal invalidate
+  obsolete work; duplicate startup requests reuse the current startup.
+- An empty collection snapshot clears stale state. Accepted cache saves retain
+  their original account, album, and data snapshot while storage completes.
+- Local collection caches load before migration checks. Existing Firebase disk
+  persistence and local-storage keys are preserved; no data migration is run
+  by this implementation step.
+- Regression coverage: `flutter test --no-pub` includes delayed repository
+  loads, empty albums, cache ownership, logout/re-login, account switching,
+  disposal, duplicate startup, and a toggle interrupted by a session change.
+- Remaining in 4B: remove eager whole-album initialization, make legacy migration
+  safe, and verify Android offline edits/restart/reconnect and two-device sync
+  with isolated test data. Passing 4A does not establish end-to-end offline sync.
 
 ## Branding assets
 

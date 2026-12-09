@@ -24,36 +24,46 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
   /// Per-album progress: albumId → {collected, total}
   final Map<String, Map<String, int>> _albumProgress = {};
   bool _loadingProgress = true;
+  bool _openingAlbum = false;
+  int _progressGeneration = 0;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadAllAlbumProgress());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _loadAllAlbumProgress(),
+    );
   }
 
   /// Load progress for every album (cache first, Firebase fallback).
   Future<void> _loadAllAlbumProgress() async {
+    if (!mounted) return;
     final auth = context.read<AuthService>();
     if (!auth.isLoggedIn) return;
+    final uid = auth.uid;
+    final generation = ++_progressGeneration;
+    bool isCurrent() =>
+        mounted &&
+        generation == _progressGeneration &&
+        auth.isLoggedIn &&
+        auth.uid == uid;
 
-    if (mounted) {
-      setState(() => _loadingProgress = true);
-    }
+    setState(() => _loadingProgress = true);
 
     final collection = context.read<CollectionService>();
 
-    // Pre-load all albums so totalStickersForAlbum() has data
+    // Read overview metadata without activating any album.
     await Future.wait(
-      AlbumRepository.albums.map(StickerRepository.loadAlbum),
+      AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
     );
 
-    if (!mounted) return;
+    if (!isCurrent()) return;
 
     final results = await Future.wait(
       AlbumRepository.albums.map((album) async {
         final total = StickerRepository.totalStickersForAlbum(album.id) ?? 0;
         final progress = await collection.loadAlbumProgress(
-          auth.uid,
+          uid,
           album.id,
           total,
         );
@@ -61,33 +71,23 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
       }),
     );
 
-    if (mounted) {
-      setState(() {
-        for (final entry in results) {
-          _albumProgress[entry.key] = entry.value;
-        }
-        _loadingProgress = false;
-      });
-    }
-
-    // Also use live CollectionService data for the active album
-    _syncLiveProgress();
-  }
-
-  /// Sync live CollectionService counts into _albumProgress for the active album.
-  void _syncLiveProgress() {
-    final collection = context.read<CollectionService>();
-    if (collection.activeAlbumId != null) {
-      setState(() {
+    if (!isCurrent()) return;
+    setState(() {
+      for (final entry in results) {
+        _albumProgress[entry.key] = entry.value;
+      }
+      if (collection.activeAlbumId != null && !collection.isLoading) {
         _albumProgress[collection.activeAlbumId!] = {
           'collected': collection.collectedCount,
           'total': collection.totalStickers,
         };
-      });
-    }
+      }
+      _loadingProgress = false;
+    });
   }
 
   void _onLogout(BuildContext context) {
+    _progressGeneration++;
     final auth = context.read<AuthService>();
     final collection = context.read<CollectionService>();
     collection.stopListening();
@@ -105,23 +105,24 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
     );
   }
 
-  void _openAlbum(BuildContext context, Album album) async {
-    // Load album data (no-op if already loaded)
-    await StickerRepository.loadAlbum(album);
-    if (!context.mounted) return;
-
-    // Switch collection service to this album
+  Future<void> _openAlbum(BuildContext context, Album album) async {
+    if (_openingAlbum) return;
     final auth = context.read<AuthService>();
-    final collection = context.read<CollectionService>();
-    if (auth.isLoggedIn) {
-      collection.startListening(
-        auth.uid,
-        album.id,
-        StickerRepository.totalStickers,
-      );
-    }
+    if (!auth.isLoggedIn) return;
+    final uid = auth.uid;
+    _openingAlbum = true;
+    try {
+      // Load album data (no-op if already loaded)
+      final loaded = await StickerRepository.loadAlbum(album);
+      if (!loaded || !context.mounted || !auth.isLoggedIn || auth.uid != uid) {
+        return;
+      }
 
-    await Navigator.of(context).push(
+      // Switch collection service to this album
+      final collection = context.read<CollectionService>();
+      collection.startListening(uid, album.id, StickerRepository.totalStickers);
+
+      await Navigator.of(context).push(
         PageRouteBuilder(
           transitionDuration: const Duration(milliseconds: 400),
           reverseTransitionDuration: const Duration(milliseconds: 350),
@@ -143,11 +144,14 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
             );
           },
         ),
-    );
+      );
 
-    // Refresh all album progress when returning
-    if (mounted) {
-      _loadAllAlbumProgress();
+      // Refresh all album progress when returning
+      if (mounted && auth.isLoggedIn && auth.uid == uid) {
+        _loadAllAlbumProgress();
+      }
+    } finally {
+      _openingAlbum = false;
     }
   }
 
@@ -158,21 +162,26 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
 
     // Keep live progress in sync for the active album
     final collection = context.watch<CollectionService>();
-    if (collection.activeAlbumId != null && !collection.isLoading) {
+    final activeAlbumId = collection.activeAlbumId;
+    final progressGeneration = _progressGeneration;
+    if (activeAlbumId != null && !collection.isLoading) {
       // Update cached progress for the active album with live data
       final liveProgress = {
         'collected': collection.collectedCount,
         'total': collection.totalStickers,
       };
       // Only update if different to avoid infinite rebuilds
-      final current = _albumProgress[collection.activeAlbumId!];
+      final current = _albumProgress[activeAlbumId];
       if (current == null ||
           current['collected'] != liveProgress['collected'] ||
           current['total'] != liveProgress['total']) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
+          if (mounted &&
+              progressGeneration == _progressGeneration &&
+              collection.activeAlbumId == activeAlbumId &&
+              !collection.isLoading) {
             setState(() {
-              _albumProgress[collection.activeAlbumId!] = liveProgress;
+              _albumProgress[activeAlbumId] = liveProgress;
             });
           }
         });

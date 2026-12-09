@@ -17,6 +17,8 @@ class StickerRepository {
   static List<Sticker> _stickers = [];
   static List<Category> _categories = [];
   static List<PageLayout> _pages = [];
+  static int _loadGeneration = 0;
+
   /// Cache of per-album counts (survives album switches).
   static final Map<String, int> _albumTotalStickers = {};
   static final Map<String, int> _albumTotalCategories = {};
@@ -29,33 +31,53 @@ class StickerRepository {
   static bool get isLoaded => _activeAlbum != null;
 
   /// Get cached counts for any album that was previously loaded.
-  static int? totalStickersForAlbum(String albumId) => _albumTotalStickers[albumId];
-  static int? totalCategoriesForAlbum(String albumId) => _albumTotalCategories[albumId];
+  static int? totalStickersForAlbum(String albumId) =>
+      _albumTotalStickers[albumId];
+  static int? totalCategoriesForAlbum(String albumId) =>
+      _albumTotalCategories[albumId];
   static int? totalPagesForAlbum(String albumId) => _albumTotalPages[albumId];
 
-  /// Load an album's data from its JSON asset.
-  static Future<void> loadAlbum(Album album) async {
-    if (_activeAlbum?.id == album.id) return; // already loaded
-
+  static Future<Map<String, dynamic>> _readAlbumData(Album album) async {
     final jsonStr = await rootBundle.loadString(album.dataAsset);
     final data = json.decode(jsonStr) as Map<String, dynamic>;
+    _albumTotalStickers[album.id] = (data['stickers'] as List).length;
+    _albumTotalCategories[album.id] = (data['categories'] as List).length;
+    _albumTotalPages[album.id] = (data['pages'] as List).length;
+    return data;
+  }
 
-    _categories = (data['categories'] as List)
+  /// Read overview counts without changing the selected album.
+  static Future<void> loadAlbumCounts(Album album) async {
+    if (_albumTotalStickers.containsKey(album.id)) return;
+    await _readAlbumData(album);
+  }
+
+  /// Activate an album unless a newer selection or clear supersedes this load.
+  /// Returns false when the caller must abandon its pending navigation.
+  static Future<bool> loadAlbum(Album album) async {
+    final generation = ++_loadGeneration;
+    if (_activeAlbum?.id == album.id) return true;
+
+    final data = await _readAlbumData(album);
+    if (generation != _loadGeneration) return false;
+
+    final categories = (data['categories'] as List)
         .map((c) => Category.fromJson(c as Map<String, dynamic>))
         .toList();
 
-    _pages = (data['pages'] as List)
+    final pages = (data['pages'] as List)
         .map((p) => PageLayout.fromJson(p as Map<String, dynamic>))
         .toList();
 
-    _stickers = (data['stickers'] as List)
+    final stickers = (data['stickers'] as List)
         .map((s) => Sticker.fromJson(s as Map<String, dynamic>))
         .toList();
 
+    _categories = categories;
+    _pages = pages;
+    _stickers = stickers;
     _activeAlbum = album;
-    _albumTotalStickers[album.id] = _stickers.length;
-    _albumTotalCategories[album.id] = _categories.length;
-    _albumTotalPages[album.id] = _pages.length;
+    return true;
   }
 
   /// All stickers on a given page.
@@ -82,6 +104,7 @@ class StickerRepository {
 
   /// Clear loaded data (e.g. when switching albums).
   static void clear() {
+    _loadGeneration++;
     _activeAlbum = null;
     _stickers = [];
     _categories = [];

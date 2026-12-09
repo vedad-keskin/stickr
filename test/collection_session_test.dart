@@ -1,0 +1,270 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stickr/data/datasources/firebase_datasource.dart';
+import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/services/collection_service.dart';
+
+class _Database implements FirebaseDatasource {
+  final streams = <String, StreamController<Map<String, bool>>>{};
+  final legacyChecks = <String, Completer<bool>>{};
+  final watched = <String>[];
+  final singleWrites = <String>[];
+  final fullWrites = <String>[];
+  final fullWriteStarted = Completer<void>();
+  Completer<void>? pendingFullWrite;
+  Completer<void>? pendingSingleWrite;
+  int migrationChecks = 0;
+
+  StreamController<Map<String, bool>> stream(String uid, String album) =>
+      streams.putIfAbsent(
+        '$uid/$album',
+        () => StreamController<Map<String, bool>>.broadcast(sync: true),
+      );
+
+  @override
+  Stream<Map<String, bool>> watchAlbumStickers(String uid, String albumId) {
+    watched.add('$uid/$albumId');
+    return stream(uid, albumId).stream;
+  }
+
+  @override
+  Future<bool> hasLegacyCards(String uid) {
+    migrationChecks++;
+    return legacyChecks[uid]?.future ?? Future.value(false);
+  }
+
+  @override
+  Future<void> pushAlbumStickers(
+    String uid,
+    String albumId,
+    Map<String, bool> stickers,
+  ) async {
+    fullWrites.add('$uid/$albumId');
+    if (!fullWriteStarted.isCompleted) fullWriteStarted.complete();
+    await pendingFullWrite?.future;
+  }
+
+  @override
+  Future<void> updateSticker(
+    String uid,
+    String albumId,
+    String stickerId,
+    bool collected,
+  ) async {
+    singleWrites.add('$uid/$albumId/$stickerId=$collected');
+    await pendingSingleWrite?.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+Future<void> _settle() async {
+  for (var i = 0; i < 8; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late _Database database;
+  late CollectionService collection;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({
+      'stickers_A_paniniwc2026': jsonEncode({'p1': true, 'p2': false}),
+      'stickers_B_wc2026': jsonEncode({'w1': false, 'w2': true}),
+    });
+    database = _Database();
+    collection = CollectionService(datasource: database);
+  });
+
+  tearDown(() async {
+    collection.dispose();
+    for (final stream in database.streams.values) {
+      await stream.close();
+    }
+  });
+
+  test('switching to an empty album clears previous IDs and counts', () async {
+    await collection.preloadFromCache('A', 'paniniwc2026', 2);
+    collection.startListening('A', 'wc2026', 2);
+    expect(collection.stickers, isEmpty);
+    await _settle();
+    database.stream('A', 'wc2026').add({});
+    expect(collection.stickers, isEmpty);
+    expect(collection.collectedCount, 0);
+    expect(collection.isLoading, isFalse);
+  });
+
+  test('an empty server snapshot clears a populated local cache', () async {
+    await collection.preloadFromCache('A', 'paniniwc2026', 2);
+    collection.startListening('A', 'paniniwc2026', 2);
+    await _settle();
+    database.stream('A', 'paniniwc2026').add({});
+    await _settle();
+    expect(collection.stickers, isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!), isEmpty);
+  });
+
+  test(
+    'accepted snapshot saves retain their original album ownership',
+    () async {
+      collection.startListening('A', 'paniniwc2026', 2);
+      await _settle();
+      database.stream('A', 'paniniwc2026').add({'p1': true, 'p2': true});
+      collection.startListening('A', 'wc2026', 2);
+      await _settle();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!), {
+        'p1': true,
+        'p2': true,
+      });
+      final newCache = prefs.getString('stickers_A_wc2026');
+      expect(newCache == null || !newCache.contains('p1'), isTrue);
+      expect(database.stream('A', 'paniniwc2026').hasListener, isFalse);
+    },
+  );
+
+  test(
+    'logout invalidates startup even when the same account logs in again',
+    () async {
+      final delayed = Completer<bool>();
+      database.legacyChecks['A'] = delayed;
+      collection.startListening('A', 'wc2026', 2);
+      await _settle();
+      collection.stopListening();
+      database.legacyChecks.remove('A');
+      collection.startListening('A', 'wc2026', 2);
+      await _settle();
+      database.stream('A', 'wc2026').add({'new': true});
+      delayed.complete(false);
+      await _settle();
+
+      expect(database.watched, ['A/wc2026']);
+      expect(collection.stickers, {'new': true});
+    },
+  );
+
+  test('late account-A startup cannot replace account-B collection', () async {
+    final delayed = Completer<bool>();
+    database.legacyChecks['A'] = delayed;
+    collection.startListening('A', 'wc2026', 2);
+    await _settle();
+    collection.stopListening();
+    collection.startListening('B', 'wc2026', 2);
+    await _settle();
+    delayed.complete(false);
+    await _settle();
+
+    expect(database.watched, ['B/wc2026']);
+    expect(collection.stickers, {'w1': false, 'w2': true});
+    expect(database.stream('A', 'wc2026').hasListener, isFalse);
+  });
+
+  test('duplicate startup does not restart pending work', () async {
+    final delayed = Completer<bool>();
+    database.legacyChecks['A'] = delayed;
+    collection.startListening('A', 'wc2026', 2);
+    collection.startListening('A', 'wc2026', 2);
+    await _settle();
+    delayed.complete(false);
+    await _settle();
+    expect(database.migrationChecks, 1);
+    expect(database.watched, ['A/wc2026']);
+  });
+
+  test(
+    'an accepted edit retains its owner while its acknowledgement waits',
+    () async {
+      collection.startListening('A', 'paniniwc2026', 2);
+      await _settle();
+      database.pendingSingleWrite = Completer<void>();
+      final edit = collection.toggleSticker('p2');
+      expect(collection.isCollected('p2'), isTrue);
+      expect(database.singleWrites, ['A/paniniwc2026/p2=true']);
+      collection.stopListening();
+      collection.startListening('B', 'wc2026', 2);
+      await _settle();
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!), {
+        'p1': true,
+        'p2': true,
+      });
+      database.pendingSingleWrite!.complete();
+      await edit;
+      expect(collection.stickers, {'w1': false, 'w2': true});
+      expect(database.singleWrites, ['A/paniniwc2026/p2=true']);
+    },
+  );
+
+  test('disposing invalidates delayed startup', () async {
+    final delayed = Completer<bool>();
+    database.legacyChecks['A'] = delayed;
+    final abandoned = CollectionService(datasource: database);
+    abandoned.startListening('A', 'wc2026', 2);
+    await _settle();
+    abandoned.dispose();
+    delayed.complete(false);
+    await _settle();
+    expect(database.watched, isEmpty);
+  });
+
+  test(
+    'stopping before the cache read completes leaves the service empty',
+    () async {
+      final preload = collection.preloadFromCache('A', 'paniniwc2026', 2);
+      collection.stopListening();
+      await preload;
+      expect(collection.activeAlbumId, isNull);
+      expect(collection.stickers, isEmpty);
+      expect(database.watched, isEmpty);
+    },
+  );
+
+  test(
+    'a pending toggle cannot continue in another account or album',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler('flutter/assets', (message) async {
+            final asset = utf8.decode(
+              message!.buffer.asUint8List(
+                message.offsetInBytes,
+                message.lengthInBytes,
+              ),
+            );
+            return ByteData.sublistView(File(asset).readAsBytesSync());
+          });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMessageHandler('flutter/assets', null);
+        StickerRepository.clear();
+      });
+      collection.startListening('A', 'paniniwc2026', 3);
+      await _settle();
+      database.pendingFullWrite = Completer<void>();
+      final toggle = collection.toggleSticker('p1');
+      await database.fullWriteStarted.future.timeout(
+        const Duration(seconds: 10),
+      );
+      expect(database.fullWrites, ['A/paniniwc2026']);
+      collection.stopListening();
+      collection.startListening('B', 'wc2026', 2);
+      await _settle();
+      database.pendingFullWrite!.complete();
+      await toggle;
+
+      expect(collection.stickers, {'w1': false, 'w2': true});
+      expect(database.singleWrites, isEmpty);
+    },
+  );
+}
