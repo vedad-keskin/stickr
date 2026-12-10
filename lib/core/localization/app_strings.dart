@@ -1,0 +1,189 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+/// English source strings are the keys, with English as the fallback.
+class AppStrings {
+  final Locale locale;
+  const AppStrings(this.locale);
+
+  static const english = AppStrings(Locale('en'));
+  static const supportedLocales = [Locale('en'), Locale('bs')];
+  static const delegate = _StringsDelegate();
+
+  String text(String source, [Map<String, Object> arguments = const {}]) {
+    var result = locale.languageCode == 'bs'
+        ? _bosnian[source] ?? source
+        : source;
+    for (final entry in arguments.entries) {
+      result = result.replaceAll('{${entry.key}}', '${entry.value}');
+    }
+    return result;
+  }
+
+  static const _bosnian = {
+    'Credits': 'Autori',
+    'Hold for 5 seconds to view credits': 'Držite 5 sekundi za prikaz autora',
+    'CREDITS': 'AUTORI',
+    'Lead Developer': 'Glavni developer',
+    'Language': 'Jezik',
+    'Player': 'Igrač',
+    'Logout': 'Odjava',
+    'LOG OUT?': 'ODJAVA?',
+    'YOU’LL NEED TO SIGN IN AGAIN TO ACCESS YOUR COLLECTION.':
+        'ZA PRISTUP SVOJOJ KOLEKCIJI MORAT ĆETE SE PONOVO PRIJAVITI.',
+    'CANCEL': 'OTKAŽI',
+    'LOG OUT': 'ODJAVI SE',
+    'MY ALBUMS': 'MOJI ALBUMI',
+    'Retry profile save': 'Ponovo sačuvaj profil',
+    'Could not refresh progress. Showing saved data.':
+        'Napredak nije osvježen. Prikazani su sačuvani podaci.',
+    'Could not log out. Please try again.':
+        'Odjava nije uspjela. Pokušajte ponovo.',
+    'MORE ALBUMS COMING SOON': 'USKORO STIŽE JOŠ ALBUMA',
+    'Champions League, Euro, and more': 'Liga prvaka, Euro i još mnogo toga',
+    'ENTER THE PITCH': 'IZAĐI NA TEREN',
+    'USERNAME': 'KORISNIČKO IME',
+    'PASSWORD': 'LOZINKA',
+    'CONFIRM PASSWORD': 'POTVRDI LOZINKU',
+    'Enter a username': 'Unesite korisničko ime',
+    'Enter a password': 'Unesite lozinku',
+    'Min 3 characters': 'Najmanje 3 znaka',
+    'Min 4 characters': 'Najmanje 4 znaka',
+    'Min 6 characters': 'Najmanje 6 znakova',
+    "Passwords don't match": 'Lozinke se ne podudaraju',
+    'KICK OFF': 'ZAPOČNI',
+    "Don't have an account? ": 'Nemate račun? ',
+    'SIGN UP': 'REGISTRACIJA',
+    'NEW PLAYER': 'NOVI IGRAČ',
+    'CREATE ACCOUNT': 'KREIRAJ RAČUN',
+    'BACK TO LOGIN': 'NAZAD NA PRIJAVU',
+    'Stickr logo': 'Stickr logotip',
+    'Show password': 'Prikaži lozinku',
+    'Hide password': 'Sakrij lozinku',
+    'Username already taken.': 'Korisničko ime je već zauzeto.',
+    'Password too weak (min 6 characters).':
+        'Lozinka je preslaba (najmanje 6 znakova).',
+    'User not found or wrong password.':
+        'Korisnik nije pronađen ili je lozinka pogrešna.',
+    'Registration failed. Please try again.':
+        'Registracija nije uspjela. Pokušajte ponovo.',
+    'Login failed. Please try again.':
+        'Prijava nije uspjela. Pokušajte ponovo.',
+    'Connection error. Check your internet.':
+        'Greška u povezivanju. Provjerite internet vezu.',
+    'Your account is ready, but your profile could not be saved.':
+        'Vaš račun je spreman, ali profil nije sačuvan.',
+    'Back': 'Nazad',
+    'COPY': 'KOPIRAJ',
+    'COPY MISSING': 'KOPIRAJ NEDOSTAJUĆE',
+    'Copy the missing stickers from this collection':
+        'Kopiraj sličice koje nedostaju u ovoj kolekciji',
+    'Copy is available after the complete collection loads and sync errors are resolved.':
+        'Kopiranje je dostupno nakon učitavanja cijele kolekcije i rješavanja grešaka sinhronizacije.',
+    'You have all stickers! 🎉': 'Imate sve sličice! 🎉',
+    'Could not copy the missing stickers. Please try again.':
+        'Sličice koje nedostaju nisu kopirane. Pokušajte ponovo.',
+    'Copied {count} missing stickers':
+        'Kopirano je {count} sličica koje nedostaju',
+    'Could not load the latest collection. Reopen the album to retry.':
+        'Najnovija kolekcija nije učitana. Ponovo otvorite album.',
+    'Older progress could not be imported. Restart the app to retry.':
+        'Raniji napredak nije uvezen. Ponovo pokrenite aplikaciju.',
+    'Could not save sticker {id}. Please try again.':
+        'Sličica {id} nije sačuvana. Pokušajte ponovo.',
+    'Sticker {id}{name}': 'Sličica {id}{name}',
+    'Page {page} of {total}': 'Stranica {page} od {total}',
+    'Loading...': 'Učitavanje...',
+    'Loading your collection...': 'Učitavanje vaše kolekcije...',
+    'YOUR STICKER COLLECTION': 'VAŠA KOLEKCIJA SLIČICA',
+    'Warming up...': 'Zagrijavanje...',
+    'Ready!': 'Spremno!',
+    'Unable to start': 'Pokretanje nije uspjelo',
+    'Loading albums': 'Učitavanje albuma',
+    'Initializing Firebase': 'Povezivanje s Firebaseom',
+    'Loading collection': 'Učitavanje kolekcije',
+    'Unable to start Stickr': 'Stickr se ne može pokrenuti',
+    'Something went wrong while starting the app. Please try again.':
+        'Došlo je do greške pri pokretanju aplikacije. Pokušajte ponovo.',
+    'Retry': 'Pokušaj ponovo',
+    'Could not save language. Please try again.':
+        'Jezik nije sačuvan. Pokušajte ponovo.',
+    'Algeria': 'Alžir',
+    'Algerie': 'Alžir',
+    'Argentina': 'Argentina',
+    'Australia': 'Australija',
+    'Austria': 'Austrija',
+    'Belgium': 'Belgija',
+    'Bosnia and Herzegovina': 'Bosna i Hercegovina',
+    'Brazil': 'Brazil',
+    'Canada': 'Kanada',
+    'Cape Verde': 'Zelenortska Ostrva',
+    'Coca-Cola': 'Coca-Cola',
+    'Colombia': 'Kolumbija',
+    'Congo DR': 'DR Kongo',
+    'Croatia': 'Hrvatska',
+    'Curacao': 'Curaçao',
+    'Czech Republic': 'Češka',
+    'Ecuador': 'Ekvador',
+    'Egypt': 'Egipat',
+    'England': 'Engleska',
+    'France': 'Francuska',
+    'Germany': 'Njemačka',
+    'Ghana': 'Gana',
+    'Haiti': 'Haiti',
+    'Iran': 'Iran',
+    'Iraq': 'Irak',
+    'Italy': 'Italija',
+    'Ivory Coast': 'Obala Slonovače',
+    'Japan': 'Japan',
+    'Jordan': 'Jordan',
+    'Legends': 'Legende',
+    'Mexico': 'Meksiko',
+    'Morocco': 'Maroko',
+    'Netherlands': 'Nizozemska',
+    'New Zealand': 'Novi Zeland',
+    'Norway': 'Norveška',
+    'Panama': 'Panama',
+    'Paraguay': 'Paragvaj',
+    'Portugal': 'Portugal',
+    'Qatar': 'Katar',
+    'Saudi Arabia': 'Saudijska Arabija',
+    'Scotland': 'Škotska',
+    'Senegal': 'Senegal',
+    'South Africa': 'Južna Afrika',
+    'South Korea': 'Južna Koreja',
+    'Spain': 'Španija',
+    'Sweden': 'Švedska',
+    'Switzerland': 'Švicarska',
+    'Tunisia': 'Tunis',
+    'Turkey': 'Turska',
+    'Uruguay': 'Urugvaj',
+    'USA': 'SAD',
+    'Uzbekistan': 'Uzbekistan',
+    'World Cup History': 'Historija svjetskih prvenstava',
+    'World Cup Host': 'Domaćin svjetskog prvenstva',
+  };
+}
+
+class _StringsDelegate extends LocalizationsDelegate<AppStrings> {
+  const _StringsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => AppStrings.supportedLocales.any(
+    (item) => item.languageCode == locale.languageCode,
+  );
+
+  @override
+  Future<AppStrings> load(Locale locale) =>
+      SynchronousFuture(AppStrings(locale));
+
+  @override
+  bool shouldReload(_StringsDelegate old) => false;
+}
+
+extension StringsContext on BuildContext {
+  AppStrings get strings =>
+      Localizations.of<AppStrings>(this, AppStrings) ?? AppStrings.english;
+  String tr(String source, [Map<String, Object> arguments = const {}]) =>
+      strings.text(source, arguments);
+}

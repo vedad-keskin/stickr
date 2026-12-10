@@ -1,3 +1,4 @@
+import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -60,7 +61,7 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                   return CollectionStats(
                     collectedCount: collection.collectedCount,
                     totalStickers: collection.totalStickers,
-                    username: auth.username ?? 'Player',
+                    username: auth.username ?? context.tr('Player'),
                     syncError: collection.syncError,
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
@@ -71,8 +72,9 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                 child: Consumer<CollectionService>(
                   builder: (context, collection, _) {
                     if (collection.isLoading) {
-                      return const LoadingIndicator(
-                          message: 'Loading your collection...');
+                      return LoadingIndicator(
+                        message: context.tr('Loading your collection...'),
+                      );
                     }
 
                     return PageView.builder(

@@ -4,13 +4,16 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stickr/features/splash/stickr_splash.dart';
 import 'package:stickr/main.dart';
+import 'package:stickr/services/language_service.dart';
 import 'support/test_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(installTestFonts);
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<void> finishSplash(WidgetTester tester) async {
     await tester.runAsync(() => GoogleFonts.pendingFonts());
@@ -23,8 +26,10 @@ void main() {
     'initialization failure and retry render without any Firebase app',
     (tester) async {
       var attempts = 0;
+      final language = LanguageService(deviceLocale: const Locale('en'));
       await tester.pumpWidget(
         StickrApp(
+          language: language,
           initialize: () async {
             attempts++;
             throw StateError('Injected core initialization failure');
@@ -41,6 +46,14 @@ void main() {
       expect(find.text('Unable to start Stickr'), findsOneWidget);
       expect(Firebase.apps, isEmpty);
       expect(tester.takeException(), isNull);
+      await language.setLanguage('bs');
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('Stickr se ne može pokrenuti'), findsOneWidget);
+      expect(find.text('Pokušaj ponovo'), findsOneWidget);
+      expect(find.byType(StickrSplash), findsNothing);
+      expect(attempts, 2);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

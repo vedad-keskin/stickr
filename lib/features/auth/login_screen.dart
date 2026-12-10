@@ -1,3 +1,4 @@
+import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -106,7 +107,7 @@ class LoginScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                         child: Image.asset(
                           'assets/logo.png',
-                          semanticLabel: 'Stickr logo',
+                          semanticLabel: context.tr('Stickr logo'),
                           width: 130,
                           height: 130,
                           fit: BoxFit.contain,
@@ -141,7 +142,7 @@ class LoginScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          "Don't have an account? ",
+                          context.tr("Don't have an account? "),
                           style: GoogleFonts.orbitron(
                             color: AppColors.textMuted,
                             fontSize: 10,
@@ -152,7 +153,7 @@ class LoginScreen extends StatelessWidget {
                         GestureDetector(
                           onTap: () => _navigateToRegister(context),
                           child: Text(
-                            'SIGN UP',
+                            context.tr('SIGN UP'),
                             style: GoogleFonts.orbitron(
                               color: AppColors.goalGold,
                               fontSize: 12,

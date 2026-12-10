@@ -1,3 +1,4 @@
+import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -46,10 +47,8 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 400),
         reverseTransitionDuration: const Duration(milliseconds: 350),
-        pageBuilder: (_, __, ___) => StickerPageScreen(
-          album: widget.album,
-          initialPage: pageIndex,
-        ),
+        pageBuilder: (_, __, ___) =>
+            StickerPageScreen(album: widget.album, initialPage: pageIndex),
         transitionsBuilder: (_, animation, __, child) {
           final curved = CurvedAnimation(
             parent: animation,
@@ -71,7 +70,8 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
   }
 
   bool _canCopyMissing(CollectionService collection) =>
-      collection.canExportMissing && collection.activeAlbumId == widget.album.id &&
+      collection.canExportMissing &&
+      collection.activeAlbumId == widget.album.id &&
       StickerRepository.activeAlbum?.id == widget.album.id;
 
   Future<void> _copyMissing(CollectionService collection) async {
@@ -92,7 +92,7 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'You have all stickers! \u{1F389}',
+            context.tr('You have all stickers! 🎉'),
             style: GoogleFonts.orbitron(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -101,8 +101,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
           ),
           backgroundColor: AppColors.pitchGreen,
           behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
       return;
@@ -114,7 +115,13 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not copy the missing stickers. Please try again.')),
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Could not copy the missing stickers. Please try again.',
+            ),
+          ),
+        ),
       );
       return;
     }
@@ -123,7 +130,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Copied ${missing.length} missing stickers',
+          context.tr('Copied {count} missing stickers', {
+            'count': missing.length,
+          }),
           style: GoogleFonts.orbitron(
             fontSize: 11,
             fontWeight: FontWeight.bold,
@@ -143,8 +152,6 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
     final categories = StickerRepository.categories;
-    final compactCopy = MediaQuery.sizeOf(context).width < 340 ||
-        MediaQuery.textScalerOf(context).scale(9) > 12;
 
     return Scaffold(
       body: Stack(
@@ -157,29 +164,83 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                   return CollectionStats(
                     collectedCount: collection.collectedCount,
                     totalStickers: collection.totalStickers,
-                    username: auth.username ?? 'Player',
+                    username: auth.username ?? context.tr('Player'),
                     syncError: collection.syncError,
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
                     trailing: Tooltip(
                       message: _canCopyMissing(collection)
-                          ? 'Copy the missing stickers from this collection'
-                          : 'Copy is available after the complete collection loads and sync errors are resolved.',
-                      child: TextButton.icon(
+                          ? context.tr(
+                              'Copy the missing stickers from this collection',
+                            )
+                          : context.tr(
+                              'Copy is available after the complete collection loads and sync errors are resolved.',
+                            ),
+                      child: TextButton(
                         onPressed: _canCopyMissing(collection)
-                            ? () => _copyMissing(collection) : null,
+                            ? () => _copyMissing(collection)
+                            : null,
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.textMuted,
-                          disabledForegroundColor: AppColors.textMuted.withValues(alpha: 0.45),
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          disabledForegroundColor: AppColors.textMuted
+                              .withValues(alpha: 0.45),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
                           minimumSize: const Size(0, 32),
+                          alignment: Alignment.centerRight,
                           textStyle: GoogleFonts.orbitron(
-                            fontSize: 9, fontWeight: FontWeight.w600,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: 1.2,
                           ),
                         ),
-                        icon: const Icon(Icons.copy_rounded, size: 13),
-                        label: Text(compactCopy ? 'COPY' : 'COPY MISSING', maxLines: 1),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final full = context.tr('COPY MISSING');
+                            final text = TextPainter(
+                              text: TextSpan(
+                                text: full,
+                                style: DefaultTextStyle.of(context).style,
+                              ),
+                              textDirection: Directionality.of(context),
+                              textScaler: MediaQuery.textScalerOf(context),
+                            )..layout();
+                            final fits =
+                                text.width <= constraints.maxWidth - 18;
+                            final label = fits ? full : context.tr('COPY');
+                            if (!fits) {
+                              text.text = TextSpan(
+                                text: label,
+                                style: DefaultTextStyle.of(context).style,
+                              );
+                              text.layout();
+                            }
+                            final width = (text.width + 18).clamp(
+                              0.0,
+                              constraints.maxWidth,
+                            );
+                            text.dispose();
+                            return SizedBox(
+                              width: width,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  const Icon(Icons.copy_rounded, size: 13),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      label,
+                                      maxLines: 1,
+                                      textAlign: TextAlign.end,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   );
@@ -189,8 +250,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                 child: Consumer<CollectionService>(
                   builder: (context, collection, _) {
                     if (collection.isLoading) {
-                      return const LoadingIndicator(
-                          message: 'Loading your collection...');
+                      return LoadingIndicator(
+                        message: context.tr('Loading your collection...'),
+                      );
                     }
 
                     return GridView.builder(
@@ -198,11 +260,11 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                       physics: const BouncingScrollPhysics(),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 0.85,
-                      ),
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 0.85,
+                          ),
                       itemCount: categories.length,
                       itemBuilder: (context, index) {
                         final category = categories[index];
@@ -268,10 +330,7 @@ class _CategoryCardState extends State<_CategoryCard>
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.95), weight: 40),
       TweenSequenceItem(tween: Tween(begin: 0.95, end: 1.03), weight: 35),
       TweenSequenceItem(tween: Tween(begin: 1.03, end: 1.0), weight: 25),
-    ]).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    ]).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -289,16 +348,14 @@ class _CategoryCardState extends State<_CategoryCard>
   Widget build(BuildContext context) {
     final isComplete =
         widget.collectedCount == widget.totalCount && widget.totalCount > 0;
-    final progress =
-        widget.totalCount > 0 ? widget.collectedCount / widget.totalCount : 0.0;
+    final progress = widget.totalCount > 0
+        ? widget.collectedCount / widget.totalCount
+        : 0.0;
 
     return AnimatedBuilder(
       animation: _scaleAnimation,
       builder: (context, child) {
-        return Transform.scale(
-          scale: _scaleAnimation.value,
-          child: child,
-        );
+        return Transform.scale(scale: _scaleAnimation.value, child: child);
       },
       child: GestureDetector(
         onTap: _handleTap,
@@ -346,8 +403,10 @@ class _CategoryCardState extends State<_CategoryCard>
                   ),
                 ),
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -367,8 +426,9 @@ class _CategoryCardState extends State<_CategoryCard>
                         boxShadow: [
                           if (isComplete)
                             BoxShadow(
-                              color: AppColors.goalGoldGlow
-                                  .withValues(alpha: 0.3),
+                              color: AppColors.goalGoldGlow.withValues(
+                                alpha: 0.3,
+                              ),
                               blurRadius: 10,
                               spreadRadius: 1,
                             ),
@@ -392,7 +452,7 @@ class _CategoryCardState extends State<_CategoryCard>
                     const SizedBox(height: 10),
                     // Name
                     Text(
-                      widget.name,
+                      context.tr(widget.name),
                       style: GoogleFonts.outfit(
                         color: isComplete
                             ? AppColors.goalGold

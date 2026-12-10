@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stickr/data/datasources/firebase_datasource.dart';
+import 'package:stickr/core/localization/app_strings.dart';
 
 /// Manages the user's sticker collection for a specific album.
 ///
@@ -13,9 +14,13 @@ import 'package:stickr/data/datasources/firebase_datasource.dart';
 ///   4. On toggleSticker: update optimistically + push to Firebase
 class CollectionService extends ChangeNotifier {
   final FirebaseDatasource _datasource;
+  final AppStrings Function()? _strings;
 
-  CollectionService({FirebaseDatasource? datasource})
-    : _datasource = datasource ?? FirebaseDatasource();
+  CollectionService({
+    FirebaseDatasource? datasource,
+    AppStrings Function()? strings,
+  }) : _datasource = datasource ?? FirebaseDatasource(),
+       _strings = strings;
 
   Map<String, bool> _stickers = {};
   bool _isLoading = true;
@@ -25,7 +30,7 @@ class CollectionService extends ChangeNotifier {
   StreamSubscription? _subscription;
   int _generation = 0;
   bool _listening = false;
-  String? _syncError;
+  String Function(AppStrings)? _syncError;
   bool _hasSnapshot = false;
   bool _migrationPending = false;
 
@@ -57,7 +62,8 @@ class CollectionService extends ChangeNotifier {
 
   Map<String, bool> get stickers => _stickers;
   bool get isLoading => _isLoading;
-  String? get syncError => _syncError;
+  String? get syncError =>
+      _syncError?.call(_strings?.call() ?? AppStrings.english);
   bool get canExportMissing =>
       !_isLoading && _hasSnapshot && !_migrationPending && _syncError == null;
   String? get activeAlbumId => _activeAlbumId;
@@ -259,8 +265,9 @@ class CollectionService extends ChangeNotifier {
             if (!_isCurrent(generation, uid, albumId)) return;
             debugPrint('Collection stream error: $e');
             _listening = false;
-            _syncError =
-                'Could not load the latest collection. Reopen the album to retry.';
+            _syncError = (strings) => strings.text(
+              'Could not load the latest collection. Reopen the album to retry.',
+            );
             _isLoading = false;
             notifyListeners();
           },
@@ -283,8 +290,9 @@ class CollectionService extends ChangeNotifier {
     } catch (e) {
       debugPrint('Legacy import deferred; source retained: $e');
       if (generation != null && _isCurrent(generation, uid, albumId)) {
-        _syncError =
-            'Older progress could not be imported. Restart the app to retry.';
+        _syncError = (strings) => strings.text(
+          'Older progress could not be imported. Restart the app to retry.',
+        );
         notifyListeners();
       }
     } finally {
@@ -318,7 +326,10 @@ class CollectionService extends ChangeNotifier {
       // A rejected write is not a queued retry: make the failure visible.
       debugPrint('Sticker write rejected: $e');
       if (_isCurrent(generation, uid, albumId)) {
-        _syncError = 'Could not save sticker $stickerId. Please try again.';
+        _syncError = (strings) => strings.text(
+          'Could not save sticker {id}. Please try again.',
+          {'id': stickerId},
+        );
         notifyListeners();
       }
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/data/models/sticker.dart';
+import 'package:stickr/core/localization/app_strings.dart';
 
 /// Individual sticker tile with collected/uncollected visual states.
 /// Tap to toggle. Shows bounce + golden glow when collected.
@@ -193,7 +194,10 @@ class _StickerTileState extends State<StickerTile>
       container: true,
       button: true,
       toggled: collected,
-      label: 'Sticker ${widget.sticker.id}${widget.sticker.name.isEmpty ? '' : ', ${widget.sticker.name}'}',
+      label: context.tr('Sticker {id}{name}', {
+        'id': widget.sticker.id,
+        'name': widget.sticker.name.isEmpty ? '' : ', ${widget.sticker.name}',
+      }),
       onTap: _handleTap,
       excludeSemantics: true,
       child: tile,

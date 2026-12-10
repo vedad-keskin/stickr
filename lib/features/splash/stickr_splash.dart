@@ -12,6 +12,7 @@ import 'package:stickr/data/repositories/sticker_repository.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:stickr/core/localization/app_strings.dart';
 
 /// Premium football-themed splash screen.
 /// Animates the logo while initializing Firebase + loading card data.
@@ -84,7 +85,9 @@ class _StickrSplashState extends State<StickrSplash>
     }
     if (!mounted) return;
     _updateStatus('Initializing Firebase', 0.55);
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     await FirebaseDatasource.enablePersistence();
     if (!mounted) return;
     _updateStatus('Loading collection', 0.8);
@@ -293,7 +296,7 @@ class _StickrSplashState extends State<StickrSplash>
                           Opacity(
                             opacity: subFade.clamp(0.0, 1.0),
                             child: Text(
-                              'YOUR STICKER COLLECTION',
+                              context.tr('YOUR STICKER COLLECTION'),
                               style: GoogleFonts.inter(
                                 fontSize: 11,
                                 color: AppColors.textSecondary.withValues(
@@ -319,7 +322,10 @@ class _StickrSplashState extends State<StickrSplash>
                           // === Status text ===
                           Opacity(
                             opacity: barFade.clamp(0.0, 1.0),
-                            child: _StatusText(text: _statusText, phase: t),
+                            child: _StatusText(
+                              text: context.tr(_statusText),
+                              phase: t,
+                            ),
                           ),
                         ],
                       ),

@@ -1,3 +1,4 @@
+import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:stickr/core/constants/app_constants.dart';
@@ -37,61 +38,84 @@ class CollectionStats extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Row 1: Navigation, user, logout
-            Row(
-              children: [
-                if (onBack != null) ...[
-                  IconButton(
-                    onPressed: onBack,
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new,
-                      color: AppColors.textSecondary,
-                      size: 18,
-                    ),
-                    tooltip: 'Back',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 32,
-                      minHeight: 32,
-                    ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final fixedWidth =
+                    28.0 +
+                    (onBack != null ? 36 : 0) +
+                    (onLogout != null ? 36 : 0);
+                final available = (constraints.maxWidth - fixedWidth).clamp(
+                  0.0,
+                  double.infinity,
+                );
+                final nameLabel = Text(
+                  username,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.orbitron(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
                   ),
-                  const SizedBox(width: 4),
-                ],
-                const Icon(
-                  Icons.sports_soccer,
-                  color: AppColors.pitchGreenGlow,
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    username,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.orbitron(
-                      color: AppColors.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-                if (trailing != null) Flexible(child: trailing!),
-                if (onLogout != null)
-                  IconButton(
-                    onPressed: onLogout,
-                    icon: const Icon(
-                      Icons.logout,
-                      color: AppColors.textMuted,
+                );
+                return Row(
+                  children: [
+                    if (onBack != null) ...[
+                      IconButton(
+                        onPressed: onBack,
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: AppColors.textSecondary,
+                          size: 18,
+                        ),
+                        tooltip: context.tr('Back'),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    const Icon(
+                      Icons.sports_soccer,
+                      color: AppColors.pitchGreenGlow,
                       size: 20,
                     ),
-                    tooltip: 'Logout',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 36,
-                      minHeight: 36,
-                    ),
-                  ),
-              ],
+                    const SizedBox(width: 8),
+                    if (trailing == null)
+                      Expanded(child: nameLabel)
+                    else
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: available / 2),
+                        child: nameLabel,
+                      ),
+                    if (trailing != null)
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: trailing!,
+                        ),
+                      ),
+                    if (onLogout != null)
+                      IconButton(
+                        onPressed: onLogout,
+                        icon: const Icon(
+                          Icons.logout,
+                          color: AppColors.textMuted,
+                          size: 20,
+                        ),
+                        tooltip: context.tr('Logout'),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 6),
 

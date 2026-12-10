@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/widgets/football_background.dart';
+import 'package:stickr/core/widgets/studio_mark.dart';
+import 'package:stickr/features/credits/credits_screen.dart';
 import 'package:stickr/data/models/album.dart';
 import 'package:stickr/data/repositories/album_repository.dart';
 import 'package:stickr/data/repositories/sticker_repository.dart';
@@ -11,6 +14,8 @@ import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/auth/login_screen.dart';
 import 'package:stickr/features/categories/category_select_screen.dart';
+import 'package:stickr/services/language_service.dart';
+import 'package:stickr/core/localization/app_strings.dart';
 
 /// Album selection screen — one album per row, horizontal card layout.
 class AlbumSelectScreen extends StatefulWidget {
@@ -27,6 +32,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
   bool _loadingProgress = true;
   bool _openingAlbum = false;
   bool _refreshingProgress = false;
+  bool _changingLanguage = false;
   int _progressGeneration = 0;
 
   @override
@@ -121,15 +127,36 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
       });
     } catch (e) {
       debugPrint('Album overview refresh failed: $e');
-      if (isCurrent()) {
+      if (mounted && isCurrent()) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not refresh progress. Showing saved data.'),
+          SnackBar(
+            content: Text(
+              context.tr('Could not refresh progress. Showing saved data.'),
+            ),
           ),
         );
       }
     } finally {
       if (isCurrent()) setState(() => _refreshingProgress = false);
+    }
+  }
+
+  Future<void> _changeLanguage(String code) async {
+    if (_changingLanguage) return;
+    setState(() => _changingLanguage = true);
+    try {
+      await context.read<LanguageService>().setLanguage(code);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('Could not save language. Please try again.'),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _changingLanguage = false);
     }
   }
 
@@ -147,13 +174,21 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
           side: const BorderSide(color: AppColors.cardBorderUncollected),
         ),
         icon: const Icon(Icons.logout, color: AppColors.pitchGreenGlow),
-        title: Text('LOG OUT?', style: GoogleFonts.orbitron(
-          color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold,
-          letterSpacing: 1,
-        )),
-        content: Text('YOU’LL NEED TO SIGN IN AGAIN TO ACCESS YOUR COLLECTION.',
+        title: Text(
+          context.tr('LOG OUT?'),
           style: GoogleFonts.orbitron(
-            color: AppColors.textSecondary, fontSize: 12, height: 1.6,
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1,
+          ),
+        ),
+        content: Text(
+          context.tr('YOU’LL NEED TO SIGN IN AGAIN TO ACCESS YOUR COLLECTION.'),
+          style: GoogleFonts.orbitron(
+            color: AppColors.textSecondary,
+            fontSize: 12,
+            height: 1.6,
           ),
         ),
         actions: [
@@ -161,32 +196,46 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
             onPressed: () => Navigator.of(dialogContext).pop(false),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
-              textStyle: GoogleFonts.orbitron(fontSize: 12,
-                fontWeight: FontWeight.bold, letterSpacing: 1),
+              textStyle: GoogleFonts.orbitron(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
             ),
-            child: const Text('CANCEL'),
+            child: Text(context.tr('CANCEL')),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.pitchGreenLight,
               foregroundColor: AppColors.textPrimary,
-              textStyle: GoogleFonts.orbitron(fontSize: 12,
-                fontWeight: FontWeight.bold, letterSpacing: 1),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusMd)),
+              textStyle: GoogleFonts.orbitron(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+              ),
             ),
-            child: const Text('LOG OUT'),
+            child: Text(context.tr('LOG OUT')),
           ),
         ],
       ),
     );
-    if (confirmed != true || !context.mounted || !auth.isLoggedIn || auth.uid != uid) return;
+    if (confirmed != true ||
+        !context.mounted ||
+        !auth.isLoggedIn ||
+        auth.uid != uid)
+      return;
     try {
       await auth.logout();
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not log out. Please try again.')),
+        SnackBar(
+          content: Text(context.tr('Could not log out. Please try again.')),
+        ),
       );
       return;
     }
@@ -256,10 +305,32 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
     }
   }
 
+  void _showCredits() {
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        transitionDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        reverseTransitionDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 250),
+        pageBuilder: (_, _, _) => const CreditsScreen(),
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
     final albums = AlbumRepository.albums;
+    final safePadding = MediaQuery.paddingOf(context);
+    const footerPadding = 12.0;
+    const wordmarkHeight = 20.0;
+    const footerLineHeight = 1.0;
+    const footerHeight = wordmarkHeight + 2 * footerPadding + footerLineHeight;
+    const creditsTargetHeight = 48.0;
 
     // Keep live progress in sync for the active album
     final collection = context.watch<CollectionService>();
@@ -292,7 +363,9 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(child: FootballBackground()),
+          const Positioned.fill(
+            child: FootballBackground(showPitchLine: false),
+          ),
           SafeArea(
             child: Column(
               children: [
@@ -309,7 +382,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          auth.username ?? 'Player',
+                          auth.username ?? context.tr('Player'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.orbitron(
@@ -320,6 +393,38 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                           ),
                         ),
                       ),
+                      Consumer<LanguageService>(
+                        builder: (context, language, _) {
+                          final code = language.locale.languageCode;
+                          return PopupMenuButton<String>(
+                            key: const ValueKey('language-selector'),
+                            tooltip: context.tr('Language'),
+                            enabled: !_changingLanguage,
+                            initialValue: code,
+                            onSelected: _changeLanguage,
+                            icon: Text(
+                              code.toUpperCase(),
+                              style: GoogleFonts.orbitron(
+                                color: AppColors.pitchGreenGlow,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            itemBuilder: (_) => [
+                              CheckedPopupMenuItem(
+                                value: 'en',
+                                checked: code == 'en',
+                                child: const Text('English'),
+                              ),
+                              CheckedPopupMenuItem(
+                                value: 'bs',
+                                checked: code == 'bs',
+                                child: const Text('Bosanski'),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                       IconButton(
                         onPressed: () => _onLogout(context),
                         icon: const Icon(
@@ -327,7 +432,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                           color: AppColors.textMuted,
                           size: 20,
                         ),
-                        tooltip: 'Logout',
+                        tooltip: context.tr('Logout'),
                       ),
                     ],
                   ),
@@ -341,12 +446,15 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                       liveRegion: true,
                       child: Column(
                         children: [
-                          Text(auth.profileError!, textAlign: TextAlign.center),
+                          Text(
+                            context.tr(auth.profileError!),
+                            textAlign: TextAlign.center,
+                          ),
                           TextButton(
                             onPressed: auth.isProfileSyncing
                                 ? null
                                 : auth.retryProfile,
-                            child: const Text('Retry profile save'),
+                            child: Text(context.tr('Retry profile save')),
                           ),
                         ],
                       ),
@@ -355,7 +463,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
 
                 // Title
                 Text(
-                  'MY ALBUMS',
+                  context.tr('MY ALBUMS'),
                   style: GoogleFonts.orbitron(
                     color: AppColors.textPrimary,
                     fontSize: 20,
@@ -382,6 +490,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                       ? const LinearProgressIndicator(minHeight: 4)
                       : null,
                 ),
+                const SizedBox(height: 12),
 
                 // Album list
                 Expanded(
@@ -429,6 +538,63 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
               ],
             ),
           ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: safePadding.bottom + footerHeight - footerLineHeight,
+            child: IgnorePointer(
+              child: Divider(
+                key: const ValueKey('home-footer-line'),
+                height: footerLineHeight,
+                thickness: footerLineHeight,
+                color: AppColors.pitchGreen.withValues(alpha: .08),
+              ),
+            ),
+          ),
+          Positioned(
+            right: safePadding.right + 16,
+            bottom: safePadding.bottom,
+            child: Semantics(
+              button: true,
+              label: context.tr('Credits'),
+              hint: context.tr('Hold for 5 seconds to view credits'),
+              child: RawGestureDetector(
+                key: const ValueKey('home-credits'),
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  LongPressGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        LongPressGestureRecognizer
+                      >(
+                        () => LongPressGestureRecognizer(
+                          duration: const Duration(seconds: 5),
+                        ),
+                        (recognizer) => recognizer.onLongPress = _showCredits,
+                      ),
+                },
+                child: SizedBox(
+                  width: 96,
+                  height: creditsTargetHeight,
+                  child: IgnorePointer(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        top:
+                            creditsTargetHeight -
+                            footerHeight +
+                            footerLineHeight +
+                            footerPadding,
+                        bottom: footerPadding,
+                      ),
+                      child: const Align(
+                        alignment: Alignment.centerRight,
+                        child: StudioMark(height: wordmarkHeight),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -471,13 +637,14 @@ class _AlbumRowState extends State<_AlbumRow>
   void initState() {
     super.initState();
     _controller = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 220));
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
     _scaleAnim = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.97), weight: 45),
       TweenSequenceItem(tween: Tween(begin: 0.97, end: 1.01), weight: 30),
       TweenSequenceItem(tween: Tween(begin: 1.01, end: 1.0), weight: 25),
-    ]).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+    ]).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -489,8 +656,9 @@ class _AlbumRowState extends State<_AlbumRow>
   @override
   Widget build(BuildContext context) {
     final loading = widget.isLoadingProgress;
-    final progress =
-        !loading && widget.total > 0 ? widget.collected / widget.total : 0.0;
+    final progress = !loading && widget.total > 0
+        ? widget.collected / widget.total
+        : 0.0;
     final pct = (progress * 100).toStringAsFixed(1);
     final isComplete = !loading && progress >= 1.0;
 
@@ -532,7 +700,8 @@ class _AlbumRowState extends State<_AlbumRow>
               // ── Left: cover image ──
               ClipRRect(
                 borderRadius: const BorderRadius.horizontal(
-                    left: Radius.circular(AppSizes.radiusLg)),
+                  left: Radius.circular(AppSizes.radiusLg),
+                ),
                 child: SizedBox(
                   width: 110,
                   height: 130,
@@ -541,8 +710,11 @@ class _AlbumRowState extends State<_AlbumRow>
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: AppColors.pitchDark,
-                      child: const Icon(Icons.collections_bookmark,
-                          color: AppColors.textMuted, size: 36),
+                      child: const Icon(
+                        Icons.collections_bookmark,
+                        color: AppColors.textMuted,
+                        size: 36,
+                      ),
                     ),
                   ),
                 ),
@@ -729,8 +901,8 @@ class _ComingSoonSection extends StatelessWidget {
                     i == 0
                         ? Icons.emoji_events
                         : i == 1
-                            ? Icons.stadium
-                            : Icons.sports_soccer,
+                        ? Icons.stadium
+                        : Icons.sports_soccer,
                     color: AppColors.textMuted.withValues(alpha: 0.25),
                     size: 22,
                   ),
@@ -740,7 +912,7 @@ class _ComingSoonSection extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'MORE ALBUMS COMING SOON',
+            context.tr('MORE ALBUMS COMING SOON'),
             style: GoogleFonts.orbitron(
               color: AppColors.textMuted,
               fontSize: 11,
@@ -750,7 +922,7 @@ class _ComingSoonSection extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Champions League, Euro, and more',
+            context.tr('Champions League, Euro, and more'),
             style: GoogleFonts.inter(
               color: AppColors.textMuted.withValues(alpha: 0.6),
               fontSize: 12,

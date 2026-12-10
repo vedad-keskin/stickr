@@ -1,3 +1,4 @@
+import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -109,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       borderRadius: BorderRadius.circular(16),
                       child: Image.asset(
                         'assets/logo.png',
-                        semanticLabel: 'Stickr logo',
+                        semanticLabel: context.tr('Stickr logo'),
                         width: 100,
                         height: 100,
                         fit: BoxFit.contain,
@@ -149,7 +150,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'NEW PLAYER',
+                                  context.tr('NEW PLAYER'),
                                   style: GoogleFonts.orbitron(
                                     color: AppColors.textPrimary,
                                     fontSize: 15,
@@ -183,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     letterSpacing: 2,
                                   ),
                                   decoration: InputDecoration(
-                                    labelText: 'USERNAME',
+                                    labelText: context.tr('USERNAME'),
                                     labelStyle: GoogleFonts.orbitron(
                                       color: AppColors.textMuted,
                                       fontSize: 11,
@@ -197,9 +198,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                   validator: (v) {
                                     if (v == null || v.trim().isEmpty)
-                                      return 'Enter a username';
+                                      return context.tr('Enter a username');
                                     if (v.trim().length < 3)
-                                      return 'Min 3 characters';
+                                      return context.tr('Min 3 characters');
                                     return null;
                                   },
                                   textInputAction: TextInputAction.next,
@@ -217,7 +218,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     letterSpacing: 2,
                                   ),
                                   decoration: InputDecoration(
-                                    labelText: 'PASSWORD',
+                                    labelText: context.tr('PASSWORD'),
                                     labelStyle: GoogleFonts.orbitron(
                                       color: AppColors.textMuted,
                                       fontSize: 11,
@@ -228,6 +229,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       color: AppColors.textMuted,
                                     ),
                                     suffixIcon: IconButton(
+                                      tooltip: context.tr(
+                                        _obscurePassword
+                                            ? 'Show password'
+                                            : 'Hide password',
+                                      ),
                                       icon: Icon(
                                         _obscurePassword
                                             ? Icons.visibility_off
@@ -243,8 +249,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                   validator: (v) {
                                     if (v == null || v.isEmpty)
-                                      return 'Enter a password';
-                                    if (v.length < 6) return 'Min 6 characters';
+                                      return context.tr('Enter a password');
+                                    if (v.length < 6)
+                                      return context.tr('Min 6 characters');
                                     return null;
                                   },
                                   textInputAction: TextInputAction.next,
@@ -262,7 +269,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     letterSpacing: 2,
                                   ),
                                   decoration: InputDecoration(
-                                    labelText: 'CONFIRM PASSWORD',
+                                    labelText: context.tr('CONFIRM PASSWORD'),
                                     labelStyle: GoogleFonts.orbitron(
                                       color: AppColors.textMuted,
                                       fontSize: 11,
@@ -275,7 +282,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                   validator: (v) {
                                     if (v != _passwordController.text) {
-                                      return 'Passwords don\'t match';
+                                      return context.tr(
+                                        'Passwords don\'t match',
+                                      );
                                     }
                                     return null;
                                   },
@@ -288,7 +297,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   Padding(
                                     padding: const EdgeInsets.only(top: 8),
                                     child: Text(
-                                      auth.error!,
+                                      context.tr(auth.error!),
                                       style: GoogleFonts.orbitron(
                                         color: AppColors.error,
                                         fontSize: 11,
@@ -332,7 +341,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                             ),
                                           )
                                         : Text(
-                                            'CREATE ACCOUNT',
+                                            context.tr('CREATE ACCOUNT'),
                                             style: GoogleFonts.orbitron(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 14,
@@ -358,7 +367,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         size: 18,
                       ),
                       label: Text(
-                        'BACK TO LOGIN',
+                        context.tr('BACK TO LOGIN'),
                         style: GoogleFonts.orbitron(
                           color: AppColors.textPrimary,
                           fontSize: 10,

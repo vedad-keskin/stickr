@@ -1,3 +1,4 @@
+import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:stickr/core/constants/app_constants.dart';
@@ -67,10 +68,7 @@ class _LoginFormState extends State<LoginForm>
         final dx = sineValue < 1
             ? (sineValue * 10 * (sineValue < 0.5 ? 1 : -1))
             : 0.0;
-        return Transform.translate(
-          offset: Offset(dx, 0),
-          child: child,
-        );
+        return Transform.translate(offset: Offset(dx, 0), child: child);
       },
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 28),
@@ -102,7 +100,7 @@ class _LoginFormState extends State<LoginForm>
             children: [
               // Title
               Text(
-                'ENTER THE PITCH',
+                context.tr('ENTER THE PITCH'),
                 style: GoogleFonts.orbitron(
                   color: AppColors.textPrimary,
                   fontSize: 16,
@@ -116,10 +114,7 @@ class _LoginFormState extends State<LoginForm>
                 height: 2,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      AppColors.pitchGreen,
-                      AppColors.pitchGreenGlow,
-                    ],
+                    colors: [AppColors.pitchGreen, AppColors.pitchGreenGlow],
                   ),
                   borderRadius: BorderRadius.circular(1),
                 ),
@@ -136,20 +131,27 @@ class _LoginFormState extends State<LoginForm>
                   letterSpacing: 2,
                 ),
                 decoration: InputDecoration(
-                  labelText: 'USERNAME',
+                  labelText: context.tr('USERNAME'),
                   labelStyle: GoogleFonts.orbitron(
                     color: AppColors.textMuted,
                     fontSize: 11,
                     letterSpacing: 2,
                   ),
-                  prefixIcon: const Icon(Icons.person_outline,
-                      color: AppColors.textMuted),
-                  suffixIcon: const Icon(Icons.sports_soccer,
-                      color: AppColors.pitchGreenGlow, size: 20),
+                  prefixIcon: const Icon(
+                    Icons.person_outline,
+                    color: AppColors.textMuted,
+                  ),
+                  suffixIcon: const Icon(
+                    Icons.sports_soccer,
+                    color: AppColors.pitchGreenGlow,
+                    size: 20,
+                  ),
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Enter a username';
-                  if (v.trim().length < 3) return 'Min 3 characters';
+                  if (v == null || v.trim().isEmpty)
+                    return context.tr('Enter a username');
+                  if (v.trim().length < 3)
+                    return context.tr('Min 3 characters');
                   return null;
                 },
                 textInputAction: TextInputAction.next,
@@ -167,15 +169,20 @@ class _LoginFormState extends State<LoginForm>
                   letterSpacing: 2,
                 ),
                 decoration: InputDecoration(
-                  labelText: 'PASSWORD',
+                  labelText: context.tr('PASSWORD'),
                   labelStyle: GoogleFonts.orbitron(
                     color: AppColors.textMuted,
                     fontSize: 11,
                     letterSpacing: 2,
                   ),
-                  prefixIcon: const Icon(Icons.lock_outline,
-                      color: AppColors.textMuted),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
+                    color: AppColors.textMuted,
+                  ),
                   suffixIcon: IconButton(
+                    tooltip: context.tr(
+                      _obscurePassword ? 'Show password' : 'Hide password',
+                    ),
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_off
@@ -188,8 +195,9 @@ class _LoginFormState extends State<LoginForm>
                   ),
                 ),
                 validator: (v) {
-                  if (v == null || v.isEmpty) return 'Enter a password';
-                  if (v.length < 4) return 'Min 4 characters';
+                  if (v == null || v.isEmpty)
+                    return context.tr('Enter a password');
+                  if (v.length < 4) return context.tr('Min 4 characters');
                   return null;
                 },
                 onFieldSubmitted: (_) => _submit(),
@@ -201,7 +209,7 @@ class _LoginFormState extends State<LoginForm>
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    widget.error!,
+                    context.tr(widget.error!),
                     style: GoogleFonts.orbitron(
                       color: AppColors.error,
                       fontSize: 11,
@@ -240,7 +248,7 @@ class _LoginFormState extends State<LoginForm>
                           ),
                         )
                       : Text(
-                          'KICK OFF',
+                          context.tr('KICK OFF'),
                           style: GoogleFonts.orbitron(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,

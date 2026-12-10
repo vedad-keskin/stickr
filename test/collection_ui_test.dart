@@ -1,24 +1,31 @@
 import 'dart:async';
 import 'dart:ui' show SemanticsAction, SemanticsActionEvent;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stickr/data/repositories/album_repository.dart';
 import 'package:stickr/data/repositories/sticker_repository.dart';
 import 'package:stickr/data/models/sticker.dart';
 import 'package:stickr/features/albums/album_select_screen.dart';
+import 'package:stickr/features/credits/credits_screen.dart';
 import 'package:stickr/features/categories/category_select_screen.dart';
 import 'package:stickr/features/auth/login_screen.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
+import 'package:stickr/services/language_service.dart';
+import 'package:stickr/core/localization/app_strings.dart';
 import 'support/test_fonts.dart';
 
 class _Auth extends ChangeNotifier implements AuthService {
+  String displayName = 'A long existing username that must remain supported';
   int logoutCalls = 0;
   bool loggedIn = true;
   Object? logoutFailure;
@@ -31,7 +38,7 @@ class _Auth extends ChangeNotifier implements AuthService {
   @override
   String get uid => 'test';
   @override
-  String get username => 'A long existing username that must remain supported';
+  String get username => displayName;
   @override
   String? get profileError => null;
   @override
@@ -87,19 +94,354 @@ class _Collection extends ChangeNotifier implements CollectionService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Widget _screen(_Collection collection, Widget child, {_Auth? auth}) =>
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider<AuthService>(create: (_) => auth ?? _Auth()),
-        ChangeNotifierProvider<CollectionService>.value(value: collection),
+Widget _screen(
+  _Collection collection,
+  Widget child, {
+  _Auth? auth,
+  LanguageService? language,
+}) => MultiProvider(
+  providers: [
+    ChangeNotifierProvider(
+      create: (_) =>
+          language ?? LanguageService(deviceLocale: const Locale('en')),
+    ),
+    ChangeNotifierProvider<AuthService>(create: (_) => auth ?? _Auth()),
+    ChangeNotifierProvider<CollectionService>.value(value: collection),
+  ],
+  child: Consumer<LanguageService>(
+    builder: (context, language, _) => MaterialApp(
+      locale: language.locale,
+      supportedLocales: AppStrings.supportedLocales,
+      localizationsDelegates: const [
+        AppStrings.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
       ],
-      child: MaterialApp(home: child),
-    );
+      home: child,
+    ),
+  ),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(installTestFonts);
+  setUpAll(() {
+    installTestFonts();
+    PackageInfo.setMockInitialValues(
+      appName: 'Stickr',
+      packageName: 'test.stickr',
+      version: '2.3.4',
+      buildNumber: '12',
+      buildSignature: '',
+    );
+  });
+
+  testWidgets('a short username keeps its natural width beside a filling copy control', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: MediaQuery(
+      data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+      child: Scaffold(body: SizedBox(width: 360, child: CollectionStats(
+        username: 'nami', collectedCount: 432, totalStickers: 432,
+        onBack: () {},
+        trailing: LayoutBuilder(builder: (context, constraints) => SizedBox(
+          width: constraints.maxWidth,
+          child: const Text('COPY MISSING', textAlign: TextAlign.right),
+        )),
+      ))),
+    )));
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump();
+    expect(tester.renderObject<RenderParagraph>(find.text('nami')).didExceedMaxLines, isFalse);
+    expect(tester.takeException(), isNull);
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets(
+    'home credits sit below the footer and open only after a five-second hold',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPadding);
+      await tester.runAsync(
+        () => Future.wait(
+          AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
+        ),
+      );
+      await tester.pumpWidget(
+        _screen(_Collection(), const AlbumSelectScreen()),
+      );
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('assets/nightfall-wordmark.png'),
+          tester.element(find.byType(AlbumSelectScreen)),
+        ),
+      );
+      await tester.pump();
+      final button = find.byKey(const ValueKey('home-credits'));
+      expect(tester.getBottomRight(button).dx, 344);
+      expect(tester.getBottomRight(button).dy, 800);
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+      final wordmark = find.descendant(
+        of: button,
+        matching: find.byType(Image),
+      );
+      final line = find.byKey(const ValueKey('home-footer-line'));
+      expect(tester.getSize(wordmark).height, 20);
+      expect(tester.getTopLeft(line).dy, 755);
+      expect(tester.getBottomLeft(find.byType(ListView)).dy, 800);
+      for (final bottomInset in [0.0, 48.0, 24.0]) {
+        tester.view.padding = FakeViewPadding(right: 12, bottom: bottomInset);
+        await tester.pump();
+        expect(tester.getBottomRight(wordmark).dx, 360 - 12 - 16);
+        expect(tester.getSize(wordmark).height, 20);
+        final topGap =
+            tester.getTopLeft(wordmark).dy - tester.getBottomLeft(line).dy;
+        final bottomGap = 800 - bottomInset - tester.getBottomLeft(wordmark).dy;
+        expect(topGap, 12);
+        expect(topGap, bottomGap);
+        expect(tester.getBottomRight(button).dy, 800 - bottomInset);
+      }
+      expect(tester.getBottomLeft(find.byType(ListView)).dy, 776);
+      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getBottomRight(button).dy, 776);
+      await tester.tap(button);
+      await tester.pump();
+      expect(find.byType(CreditsScreen), findsNothing);
+      expect(find.byTooltip('Credits'), findsNothing);
+      final shortHold = await tester.startGesture(tester.getCenter(button));
+      await tester.pump(const Duration(milliseconds: 4999));
+      expect(find.byType(CreditsScreen), findsNothing);
+      expect(find.text('Credits'), findsNothing);
+      await shortHold.up();
+      await tester.pump(const Duration(seconds: 6));
+      expect(find.byType(CreditsScreen), findsNothing);
+      final movedHold = await tester.startGesture(tester.getCenter(button));
+      await tester.pump(const Duration(seconds: 2));
+      await movedHold.moveBy(const Offset(-100, 0));
+      await tester.pump(const Duration(seconds: 6));
+      await movedHold.up();
+      expect(find.byType(CreditsScreen), findsNothing);
+      final hold = await tester.startGesture(tester.getCenter(wordmark));
+      await tester.pump(const Duration(milliseconds: 4999));
+      expect(find.byType(CreditsScreen), findsNothing);
+      await tester.pump(const Duration(milliseconds: 1));
+      await hold.up();
+      await tester.pump();
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(CreditsScreen), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.tap(find.byKey(const ValueKey('credit-sticker')));
+      await tester.pump();
+      expect(find.byType(CreditsScreen), findsOneWidget);
+      await tester.tapAt(const Offset(16, 400));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 125));
+      final exit = ModalRoute.of(
+        tester.element(find.byType(CreditsScreen)),
+      )!.animation!.value;
+      expect(exit, greaterThan(0));
+      expect(exit, lessThan(1));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(find.byType(CreditsScreen), findsNothing);
+      expect(button, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('foil pack reveals the credit card and installed version', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_screen(_Collection(), const CreditsScreen()));
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump(const Duration(milliseconds: 250));
+    final pack = find.byKey(const ValueKey('credits-pack'));
+    final sticker = find.byKey(const ValueKey('credit-sticker'));
+    expect(pack, findsOneWidget);
+    expect(find.bySemanticsLabel('Nightfall Studio'), findsNothing);
+    final first = tester.getTopLeft(sticker);
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(tester.getTopLeft(sticker), isNot(first));
+    await tester.pump(const Duration(seconds: 2));
+    final settled = tester.getTopLeft(sticker);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.getTopLeft(sticker), settled);
+    expect(pack, findsNothing);
+    final studio = find.bySemanticsLabel('Nightfall Studio');
+    final developerIcon = find.byIcon(Icons.code_rounded);
+    final name = find.text('VEDAD\nKESKIN');
+    final role = find.text('LEAD DEVELOPER');
+    final divider = find.descendant(of: sticker, matching: find.byType(Divider));
+    final version = find.text('v2.3.4');
+    expect(find.text('CREDITS'), findsNothing);
+    expect(tester.widget<Text>(name).style!.fontFamily, contains('Orbitron'));
+    expect(
+      tester.getBottomLeft(studio).dy,
+      lessThan(tester.getTopLeft(developerIcon).dy),
+    );
+    expect(
+      tester.getSize(studio).height,
+      greaterThan(tester.getSize(developerIcon).height),
+    );
+    expect(
+      tester.getBottomLeft(name).dy,
+      lessThan(tester.getTopLeft(developerIcon).dy),
+    );
+    expect(
+      tester.getBottomLeft(role).dy,
+      lessThan(tester.getTopLeft(divider).dy),
+    );
+    expect(
+      tester.getBottomLeft(divider).dy,
+      lessThan(tester.getTopLeft(version).dy),
+    );
+    expect(
+      tester.getBottomLeft(sticker).dy - tester.getBottomLeft(version).dy,
+      closeTo(11.5, .1),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets(
+    'credits fit small screens and large Bosnian text without motion',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 400);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        _screen(
+          _Collection(),
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const CreditsScreen()),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+          language: LanguageService(deviceLocale: const Locale('bs')),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pump();
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Nightfall Studio'), findsOneWidget);
+      expect(find.text('GLAVNI DEVELOPER'), findsOneWidget);
+      final sticker = find.byKey(const ValueKey('credit-sticker'));
+      expect(find.byKey(const ValueKey('credits-pack')), findsNothing);
+      expect(find.text('v2.3.4'), findsOneWidget);
+      final position = tester.getTopLeft(sticker);
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.getTopLeft(sticker), position);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.ensureVisible(find.bySemanticsLabel('Nightfall Studio'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Open'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'home language selector sits beside logout and persists across navigation and logout',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      Future<void> advance() async {
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+      }
+
+      await tester.runAsync(
+        () => Future.wait(
+          AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
+        ),
+      );
+      await tester.runAsync(
+        () => StickerRepository.loadAlbum(AlbumRepository.albums.first),
+      );
+      final language = LanguageService(deviceLocale: const Locale('en'));
+      final collection = _Collection()..ready = true;
+      final auth = _Auth();
+      await tester.pumpWidget(
+        _screen(
+          collection,
+          const AlbumSelectScreen(),
+          auth: auth,
+          language: language,
+        ),
+      );
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
+      final selector = find.byKey(const ValueKey('language-selector'));
+      expect(
+        tester.getCenter(selector).dx,
+        lessThan(tester.getCenter(find.byTooltip('Logout')).dx),
+      );
+      expect(find.byTooltip('Refresh progress'), findsNothing);
+      await tester.tap(selector);
+      await advance();
+      expect(find.text('English'), findsOneWidget);
+      await tester.tap(find.byType(CheckedPopupMenuItem<String>).last);
+      await advance();
+      expect(find.text('MOJI ALBUMI'), findsOneWidget);
+      expect(find.text('BS'), findsOneWidget);
+      expect(language.locale, const Locale('bs'));
+      expect(auth.logoutCalls, 0);
+      expect(collection.stops, 0);
+      expect(tester.takeException(), isNull);
+      expect(find.text('WORLD CUP 2026'), findsOneWidget);
+      expect(find.text('PANINI WORLD CUP 2026'), findsOneWidget);
+      await tester.tap(find.text('WORLD CUP 2026'));
+      await tester.pump();
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await advance();
+      expect(find.byType(CategorySelectScreen), findsOneWidget);
+      expect(selector, findsNothing);
+      expect(find.text('Meksiko'), findsOneWidget);
+      await tester.tap(find.byTooltip('Nazad'));
+      await advance();
+      expect(find.text('BS'), findsOneWidget);
+      await tester.tap(find.byTooltip('Odjava'));
+      await advance();
+      await tester.tap(find.text('ODJAVI SE'));
+      await advance();
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(selector, findsNothing);
+      expect(find.text('KORISNIČKO IME'), findsOneWidget);
+      final restarted = LanguageService(deviceLocale: const Locale('en'));
+      await restarted.load();
+      expect(restarted.locale, const Locale('bs'));
+      expect(tester.takeException(), isNull);
+      restarted.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      collection.dispose();
+      StickerRepository.clear();
+    },
+  );
 
   testWidgets(
     'copy is disabled for partial/wrong albums and exports the known collection',
@@ -171,6 +513,19 @@ void main() {
       expect(find.text('COPY'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _screen(
+          collection,
+          CategorySelectScreen(album: album),
+          auth: _Auth()..displayName = 'nami',
+          language: LanguageService(deviceLocale: const Locale('bs')),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('KOPIRAJ NEDOSTAJUĆE'), findsOneWidget);
+      expect(tester.renderObject<RenderParagraph>(find.text('nami')).didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
       collection.dispose();
       StickerRepository.clear();
     },
@@ -228,6 +583,7 @@ void main() {
       final collection = _Collection()
         ..progressGate = Completer<Map<String, int>>();
       await tester.pumpWidget(_screen(collection, const AlbumSelectScreen()));
+      await tester.pump();
       await tester.runAsync(() async {
         await GoogleFonts.pendingFonts();
         await Future<void>.delayed(const Duration(milliseconds: 30));
@@ -243,7 +599,9 @@ void main() {
       await tester.pump();
       expect(tester.getTopLeft(find.byType(RefreshIndicator)).dy, albumsTop);
       collection.progressGate = Completer<Map<String, int>>();
-      final refresh = tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh();
+      final refresh = tester
+          .widget<RefreshIndicator>(find.byType(RefreshIndicator))
+          .onRefresh();
       await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
       collection.progressGate!.complete({'collected': 10, 'total': 432});

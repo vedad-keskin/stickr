@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/core/localization/app_strings.dart';
 
 class LoadingIndicator extends StatefulWidget {
   final String message;
@@ -44,7 +45,7 @@ class _LoadingIndicatorState extends State<LoadingIndicator>
           ),
           const SizedBox(height: 16),
           Text(
-            widget.message,
+            context.tr(widget.message),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],

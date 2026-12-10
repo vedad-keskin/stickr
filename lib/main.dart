@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:stickr/core/theme/app_theme.dart';
 import 'package:stickr/services/auth_service.dart';
@@ -6,15 +7,20 @@ import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/splash/stickr_splash.dart';
 import 'package:stickr/features/auth/login_screen.dart';
 import 'package:stickr/features/albums/album_select_screen.dart';
+import 'package:stickr/core/localization/app_strings.dart';
+import 'package:stickr/services/language_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const StickrApp());
+  final language = LanguageService();
+  await language.load();
+  runApp(StickrApp(language: language));
 }
 
 class StickrApp extends StatelessWidget {
   final Future<void> Function()? initialize;
-  const StickrApp({super.key, this.initialize});
+  final LanguageService? language;
+  const StickrApp({super.key, this.initialize, this.language});
 
   Widget _splash() => StickrSplash(
     initialize: initialize,
@@ -25,14 +31,29 @@ class StickrApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => language ?? LanguageService()),
         ChangeNotifierProvider(create: (_) => AuthService()),
-        ChangeNotifierProvider(create: (_) => CollectionService()),
+        ChangeNotifierProvider(
+          create: (context) => CollectionService(
+            strings: () => context.read<LanguageService>().strings,
+          ),
+        ),
       ],
-      child: MaterialApp(
-        title: 'Stickr',
-        theme: AppTheme.darkTheme,
-        debugShowCheckedModeBanner: false,
-        home: _splash(),
+      child: Consumer<LanguageService>(
+        builder: (context, language, _) => MaterialApp(
+          title: 'Stickr',
+          locale: language.locale,
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: const [
+            AppStrings.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          theme: AppTheme.darkTheme,
+          debugShowCheckedModeBanner: false,
+          home: _splash(),
+        ),
       ),
     );
   }
@@ -84,18 +105,23 @@ class _StartupErrorScreen extends StatelessWidget {
               const Icon(Icons.refresh, size: 64, color: Colors.white38),
               const SizedBox(height: 24),
               Text(
-                'Unable to start Stickr',
+                context.tr('Unable to start Stickr'),
                 style: Theme.of(context).textTheme.headlineMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
               Text(
-                'Something went wrong while starting the app. Please try again.',
+                context.tr(
+                  'Something went wrong while starting the app. Please try again.',
+                ),
                 style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-              FilledButton(onPressed: onRetry, child: const Text('Retry')),
+              FilledButton(
+                onPressed: onRetry,
+                child: Text(context.tr('Retry')),
+              ),
             ],
           ),
         ),

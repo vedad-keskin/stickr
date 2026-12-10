@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/core/localization/app_strings.dart';
 
 /// Displays category name, badge, and collection progress at the top of each sticker page.
 class CategoryHeader extends StatelessWidget {
@@ -84,7 +85,7 @@ class CategoryHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name,
+                  context.tr(name),
                   style: GoogleFonts.outfit(
                     color: AppColors.textPrimary,
                     fontSize: 18,
@@ -93,7 +94,10 @@ class CategoryHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Page $pageNumber of $totalPages',
+                  context.tr('Page {page} of {total}', {
+                    'page': pageNumber,
+                    'total': totalPages,
+                  }),
                   style: GoogleFonts.inter(
                     color: AppColors.textMuted,
                     fontSize: 12,
@@ -123,8 +127,11 @@ class CategoryHeader extends StatelessWidget {
                 if (isComplete)
                   const Padding(
                     padding: EdgeInsets.only(right: 4),
-                    child:
-                        Icon(Icons.star, color: AppColors.goalGold, size: 14),
+                    child: Icon(
+                      Icons.star,
+                      color: AppColors.goalGold,
+                      size: 14,
+                    ),
                   ),
                 Text(
                   '$collectedCount/$totalCount',

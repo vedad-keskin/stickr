@@ -5,7 +5,9 @@ import 'package:stickr/core/constants/app_constants.dart';
 /// Animated football-themed background with floating soccer ball particles
 /// and stadium light beams. Inspired by nightfall_project's starfield.
 class FootballBackground extends StatefulWidget {
-  const FootballBackground({super.key});
+  const FootballBackground({super.key, this.showPitchLine = true});
+
+  final bool showPitchLine;
 
   @override
   State<FootballBackground> createState() => _FootballBackgroundState();
@@ -26,14 +28,16 @@ class _FootballBackgroundState extends State<FootballBackground>
     )..repeat();
 
     for (int i = 0; i < 25; i++) {
-      _particles.add(_FootballParticle(
-        x: _random.nextDouble(),
-        y: _random.nextDouble(),
-        size: 3 + _random.nextDouble() * 5,
-        speed: 0.1 + _random.nextDouble() * 0.3,
-        opacity: 0.05 + _random.nextDouble() * 0.12,
-        isFootball: _random.nextDouble() > 0.6,
-      ));
+      _particles.add(
+        _FootballParticle(
+          x: _random.nextDouble(),
+          y: _random.nextDouble(),
+          size: 3 + _random.nextDouble() * 5,
+          speed: 0.1 + _random.nextDouble() * 0.3,
+          opacity: 0.05 + _random.nextDouble() * 0.12,
+          isFootball: _random.nextDouble() > 0.6,
+        ),
+      );
     }
   }
 
@@ -49,7 +53,11 @@ class _FootballBackgroundState extends State<FootballBackground>
       animation: _controller,
       builder: (context, child) {
         return CustomPaint(
-          painter: _FootballBgPainter(_particles, _controller.value),
+          painter: _FootballBgPainter(
+            _particles,
+            _controller.value,
+            widget.showPitchLine,
+          ),
           size: Size.infinite,
         );
       },
@@ -78,8 +86,9 @@ class _FootballParticle {
 class _FootballBgPainter extends CustomPainter {
   final List<_FootballParticle> particles;
   final double animationValue;
+  final bool showPitchLine;
 
-  _FootballBgPainter(this.particles, this.animationValue);
+  _FootballBgPainter(this.particles, this.animationValue, this.showPitchLine);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -88,10 +97,7 @@ class _FootballBgPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [
-          AppColors.pitchDark,
-          AppColors.pitchDarker,
-        ],
+        colors: [AppColors.pitchDark, AppColors.pitchDarker],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
 
@@ -115,6 +121,8 @@ class _FootballBgPainter extends CustomPainter {
         canvas.drawCircle(Offset(px, py), p.size / 2, paint);
       }
     }
+
+    if (!showPitchLine) return;
 
     // Subtle pitch line at bottom
     final linePaint = Paint()

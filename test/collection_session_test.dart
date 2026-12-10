@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stickr/data/datasources/firebase_datasource.dart';
 import 'package:stickr/services/collection_service.dart';
+import 'package:stickr/services/language_service.dart';
 
 class _Database implements FirebaseDatasource {
   final streams = <String, StreamController<Map<String, bool>>>{};
@@ -233,6 +235,34 @@ void main() {
     database.pendingSingleWrite!.complete();
     await Future.wait(edits);
   });
+
+  test(
+    'a visible write failure follows the selected language without changing progress',
+    () async {
+      collection.dispose();
+      final language = LanguageService(deviceLocale: const Locale('bs'));
+      collection = CollectionService(
+        datasource: database,
+        strings: () => language.strings,
+      );
+      collection.startListening('A', 'paniniwc2026', 2);
+      await _settle();
+      database.writeFailure = StateError('permission-denied');
+      await collection.toggleSticker('p2');
+      expect(
+        collection.syncError,
+        'Sličica p2 nije sačuvana. Pokušajte ponovo.',
+      );
+      final before = Map.of(collection.stickers);
+      await language.setLanguage('en');
+      expect(
+        collection.syncError,
+        'Could not save sticker p2. Please try again.',
+      );
+      expect(collection.stickers, before);
+      language.dispose();
+    },
+  );
 
   test('a rejected write is visible and its SDK rollback is cached', () async {
     collection.startListening('A', 'paniniwc2026', 2);
