@@ -26,6 +26,8 @@ class CollectionService extends ChangeNotifier {
   int _generation = 0;
   bool _listening = false;
   String? _syncError;
+  bool _hasSnapshot = false;
+  bool _migrationPending = false;
 
   bool _isCurrent(int generation, String uid, String albumId) =>
       generation == _generation && _uid == uid && _activeAlbumId == albumId;
@@ -41,11 +43,13 @@ class CollectionService extends ChangeNotifier {
     _subscription = null;
     _listening = false;
     _syncError = null;
+    _migrationPending = false;
     _uid = uid;
     _activeAlbumId = albumId;
     _totalStickers = totalStickers;
     if (!preserveState) {
       _stickers = {};
+      _hasSnapshot = false;
       _isLoading = true;
     }
     return _generation;
@@ -54,6 +58,8 @@ class CollectionService extends ChangeNotifier {
   Map<String, bool> get stickers => _stickers;
   bool get isLoading => _isLoading;
   String? get syncError => _syncError;
+  bool get canExportMissing =>
+      !_isLoading && _hasSnapshot && !_migrationPending && _syncError == null;
   String? get activeAlbumId => _activeAlbumId;
   int get collectedCount => _stickers.values.where((v) => v).length;
   int get totalStickers => _totalStickers;
@@ -65,6 +71,8 @@ class CollectionService extends ChangeNotifier {
   // === Local Storage Keys ===
   static String _cacheKey(String uid, String albumId) =>
       'stickers_${uid}_$albumId';
+  static String _completeCacheKey(String uid, String albumId) =>
+      '${_cacheKey(uid, albumId)}_complete';
 
   /// Read cached progress for ANY album without changing active state.
   /// Returns {collected, total}. Used by AlbumSelectScreen for per-album counts.
@@ -87,32 +95,34 @@ class CollectionService extends ChangeNotifier {
     return {'collected': 0, 'total': totalStickers};
   }
 
-  /// Resolve album progress: local cache first, then Firebase fallback.
-  /// Used by AlbumSelectScreen on first login when SharedPreferences is empty.
+  /// Refresh an overview without activating an album or replacing live edits.
+  /// Firebase may return its saved data offline; keep our cache on read failure.
   Future<Map<String, int>> loadAlbumProgress(
     String uid,
     String albumId,
     int totalStickers,
   ) async {
+    Map<String, int>? liveProgress() =>
+        _uid == uid && _activeAlbumId == albumId && !_isLoading
+        ? {'collected': collectedCount, 'total': totalStickers}
+        : null;
+    final cached = await getCachedAlbumProgress(uid, albumId, totalStickers);
+    final live = liveProgress();
+    if (live != null) return live;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final jsonStr = prefs.getString(_cacheKey(uid, albumId));
-      if (jsonStr != null) {
-        final Map<String, dynamic> decoded = json.decode(jsonStr);
-        final collected = decoded.values.where((v) => v == true).length;
-        return {'collected': collected, 'total': totalStickers};
-      }
-
       unawaited(_migrateIfNeeded(uid, albumId));
-      final stickers = await _datasource.getAlbumStickers(uid, albumId);
-      if (stickers.isNotEmpty) {
-        await _saveAlbumToLocal(uid, albumId, stickers);
-      }
+      final stickers = await _datasource
+          .getAlbumStickers(uid, albumId)
+          .timeout(const Duration(seconds: 8));
+      // The user may have opened/edited this album while the read was pending.
+      final current = liveProgress();
+      if (current != null) return current;
+      await _saveAlbumToLocal(uid, albumId, stickers);
       final collected = stickers.values.where((v) => v).length;
       return {'collected': collected, 'total': totalStickers};
     } catch (e) {
       debugPrint('loadAlbumProgress error: $e');
-      return {'collected': 0, 'total': totalStickers};
+      return liveProgress() ?? cached;
     }
   }
 
@@ -124,10 +134,14 @@ class CollectionService extends ChangeNotifier {
   ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (_uid == uid && _activeAlbumId == albumId) return;
       final Map<String, dynamic> encoded = stickers.map(
         (k, v) => MapEntry(k, v),
       );
-      await prefs.setString(_cacheKey(uid, albumId), json.encode(encoded));
+      await Future.wait([
+        prefs.setString(_cacheKey(uid, albumId), json.encode(encoded)),
+        prefs.setBool(_completeCacheKey(uid, albumId), true),
+      ]);
     } catch (e) {
       debugPrint('Album local save error: $e');
     }
@@ -146,6 +160,7 @@ class CollectionService extends ChangeNotifier {
       if (jsonStr != null) {
         final Map<String, dynamic> decoded = json.decode(jsonStr);
         _stickers = decoded.map((k, v) => MapEntry(k, v == true));
+        _hasSnapshot = prefs.getBool(_completeCacheKey(uid, albumId)) ?? false;
         debugPrint(
           'Loaded $collectedCount stickers from local cache ($albumId)',
         );
@@ -167,9 +182,13 @@ class CollectionService extends ChangeNotifier {
     if (uid == null || albumId == null) return;
     // Capture the accepted edit before awaiting storage, even if the user leaves.
     final jsonStr = json.encode(_stickers);
+    final complete = _hasSnapshot;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_cacheKey(uid, albumId), jsonStr);
+      await Future.wait([
+        prefs.setString(_cacheKey(uid, albumId), jsonStr),
+        prefs.setBool(_completeCacheKey(uid, albumId), complete),
+      ]);
     } catch (e) {
       debugPrint('Local save error: $e');
     }
@@ -231,6 +250,7 @@ class CollectionService extends ChangeNotifier {
           (firebaseStickers) {
             if (!_isCurrent(generation, uid, albumId)) return;
             _stickers = Map.of(firebaseStickers);
+            _hasSnapshot = true;
             _saveToLocal();
             _isLoading = false;
             notifyListeners();
@@ -254,6 +274,10 @@ class CollectionService extends ChangeNotifier {
     int? generation,
   }) async {
     if (albumId != 'wc2026') return; // only migrate for the original album
+    if (generation != null && _isCurrent(generation, uid, albumId)) {
+      _migrationPending = true;
+      notifyListeners();
+    }
     try {
       await _datasource.migrateLegacyCards(uid);
     } catch (e) {
@@ -261,6 +285,11 @@ class CollectionService extends ChangeNotifier {
       if (generation != null && _isCurrent(generation, uid, albumId)) {
         _syncError =
             'Older progress could not be imported. Restart the app to retry.';
+        notifyListeners();
+      }
+    } finally {
+      if (generation != null && _isCurrent(generation, uid, albumId)) {
+        _migrationPending = false;
         notifyListeners();
       }
     }
@@ -308,6 +337,7 @@ class CollectionService extends ChangeNotifier {
     _subscription?.cancel();
     _subscription = null;
     _stickers = {};
+    _hasSnapshot = false;
     _uid = null;
     _activeAlbumId = null;
     _totalStickers = 0;

@@ -14,6 +14,17 @@ class _Database implements FirebaseDatasource {
   Completer<void>? pendingSingleWrite;
   Object? writeFailure;
   int migrationChecks = 0;
+  Map<String, bool> remote = {};
+  Completer<Map<String, bool>>? readGate;
+  Object? readFailure;
+  int remoteReads = 0;
+
+  @override
+  Future<Map<String, bool>> getAlbumStickers(String uid, String albumId) async {
+    remoteReads++;
+    if (readFailure != null) throw readFailure!;
+    return readGate == null ? Map.of(remote) : await readGate!.future;
+  }
 
   StreamController<Map<String, bool>> stream(String uid, String album) =>
       streams.putIfAbsent(
@@ -76,6 +87,108 @@ void main() {
       await stream.close();
     }
   });
+
+  test(
+    'overview refresh sees remote changes without opening the album',
+    () async {
+      database.remote = {'p1': true, 'p2': true};
+      final progress = await collection.loadAlbumProgress(
+        'A',
+        'paniniwc2026',
+        2,
+      );
+      expect(progress['collected'], 2);
+      expect(database.remoteReads, 1);
+      expect(collection.activeAlbumId, isNull);
+    },
+  );
+
+  test('an empty refreshed album clears its cached progress', () async {
+    final progress = await collection.loadAlbumProgress('A', 'paniniwc2026', 2);
+    expect(progress['collected'], 0);
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!), isEmpty);
+  });
+
+  test('offline refresh keeps cached counts', () async {
+    database.readFailure = StateError('offline');
+    final progress = await collection.loadAlbumProgress('A', 'paniniwc2026', 2);
+    expect(progress['collected'], 1);
+  });
+
+  testWidgets(
+    'a stalled refresh is bounded and its late result cannot overwrite cache',
+    (tester) async {
+      database.readGate = Completer<Map<String, bool>>();
+      final refresh = collection.loadAlbumProgress('A', 'paniniwc2026', 2);
+      await tester.pump();
+      await tester.pump();
+      expect(database.remoteReads, 1);
+      await tester.pump(const Duration(seconds: 9));
+      expect((await refresh)['collected'], 1);
+      database.readGate!.complete({'p1': true, 'p2': true});
+      await tester.pump();
+      final prefs = await SharedPreferences.getInstance();
+      expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!), {
+        'p1': true,
+        'p2': false,
+      });
+    },
+  );
+
+  test(
+    'a refresh finishing after an album opens cannot replace accepted edits',
+    () async {
+      database.readGate = Completer<Map<String, bool>>();
+      final refresh = collection.loadAlbumProgress('A', 'paniniwc2026', 2);
+      await _settle();
+      collection.startListening('A', 'paniniwc2026', 2);
+      await _settle();
+      await collection.toggleSticker('p2');
+      database.readGate!.complete({'p1': false, 'p2': false});
+      expect((await refresh)['collected'], 2);
+      final prefs = await SharedPreferences.getInstance();
+      expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!), {
+        'p1': true,
+        'p2': true,
+      });
+    },
+  );
+
+  test(
+    'editing remains available before export, and confirmed snapshots enable offline export',
+    () async {
+      collection.startListening('A', 'paniniwc2026', 2);
+      await _settle();
+      expect(collection.canExportMissing, isFalse);
+      await collection.toggleSticker('p2');
+      expect(collection.isCollected('p2'), isTrue);
+      expect(collection.canExportMissing, isFalse);
+      database.stream('A', 'paniniwc2026').add({'p1': true, 'p2': true});
+      await _settle();
+      expect(collection.canExportMissing, isTrue);
+      collection.stopListening();
+      await collection.preloadFromCache('A', 'paniniwc2026', 2);
+      expect(collection.canExportMissing, isTrue);
+      collection.startListening('B', 'paniniwc2026', 2);
+      await _settle();
+      expect(collection.canExportMissing, isFalse);
+    },
+  );
+
+  test(
+    'missing-list export waits for legacy import as well as the snapshot',
+    () async {
+      database.legacyChecks['A'] = Completer<void>();
+      collection.startListening('A', 'wc2026', 2);
+      await _settle();
+      database.stream('A', 'wc2026').add({'w1': true});
+      expect(collection.canExportMissing, isFalse);
+      database.legacyChecks['A']!.complete();
+      await _settle();
+      expect(collection.canExportMissing, isTrue);
+    },
+  );
 
   test(
     'an uncached album accepts its first offline tap without a full write',

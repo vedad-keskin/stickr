@@ -41,7 +41,7 @@ and navy `#020B22`; the artwork is the visual source of truth.
 4. Audit app logic, offline synchronization, migrations, and regression checks
    (4A album/session isolation and 4B offline/migration fixes implemented;
    4C account/startup recovery implemented; restart/hardware verification
-   and 4D remain).
+   and final device verification remain; 4D UI/data fixes implemented).
 5. Complete account management, privacy, deletion, and backend readiness.
 6. Configure release signing and build a verified Android App Bundle.
 7. Prepare the store listing, declarations, and reviewer access.
@@ -193,6 +193,46 @@ Verification:
   startup tests inject initialization outcomes into the actual app/splash widgets.
   No live Firebase account was created or changed. Native auth/network testing
   and the previously pending 4B hardware/restart checks remain release gates.
+
+## Logic hardening: step 4D
+
+Implemented on 2026-12-10:
+
+- The album overview displays saved counts first, then refreshes against Firebase
+  without opening/switching albums. Pull to refresh, the refresh button, returning
+  from an album, and resuming the overview request fresh data. Failed/stalled
+  reads fall back to saved counts; reads are bounded to eight seconds. Late
+  results cannot replace an active album's accepted edits or update disposed UI.
+- Offline editing remains available without waiting for a complete collection.
+  Missing-list export has a separate readiness check: the correct album must
+  have a confirmed whole-collection view, legacy import must have finished, and
+  no sync error may be outstanding. Completeness is saved per account/album in
+  local metadata, preserving the existing sticker cache and Firebase schema.
+  Older caches remain editable but require a complete load before first export.
+- Copy Missing uses a stable snapshot in album order, awaits clipboard success,
+  and reports a clipboard failure accurately. Leaving the screen during the
+  clipboard operation does not access a disposed context.
+- Long existing usernames truncate within available space on both headers.
+  Copy Missing has its own row, keeping navigation reachable with enlarged text;
+  no existing account name is rejected or changed.
+- Sticker tiles expose one accessible button with the sticker ID/name, a tap
+  action, and toggled collected/uncollected state. Existing tap animations and
+  collection behavior are preserved.
+
+Verification:
+
+- `flutter test --no-pub`: 47 tests pass. New checks cover remote/empty/offline
+  overview refresh, timeout/late results, export readiness across sessions and
+  migration, actual clipboard contents/failures, disposal during async work,
+  long names at 360 logical pixels and 2x text, and accessibility-action toggling.
+- Analysis reports no errors/warnings and 44 informational notices (including
+  the Flutter material deprecation in the new UI test). The Android debug APK
+  builds successfully with the existing toolchain compatibility warnings.
+- Widget tests share an offline font fixture using the SDK font; they verify
+  behavior and overflow, not production-font pixel matching or spoken TalkBack
+  output. Physical-device TalkBack/visual checks, native auth/network checks,
+  restart persistence, and the full two-device release matrix remain pending.
+- No production accounts or collections were modified during verification.
 
 ## Branding assets
 

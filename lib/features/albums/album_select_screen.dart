@@ -20,24 +20,41 @@ class AlbumSelectScreen extends StatefulWidget {
   State<AlbumSelectScreen> createState() => _AlbumSelectScreenState();
 }
 
-class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
+class _AlbumSelectScreenState extends State<AlbumSelectScreen>
+    with WidgetsBindingObserver {
   /// Per-album progress: albumId → {collected, total}
   final Map<String, Map<String, int>> _albumProgress = {};
   bool _loadingProgress = true;
   bool _openingAlbum = false;
+  bool _refreshingProgress = false;
   int _progressGeneration = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _loadAllAlbumProgress(),
     );
   }
 
-  /// Load progress for every album (cache first, Firebase fallback).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_openingAlbum) {
+      _loadAllAlbumProgress();
+    }
+  }
+
+  @override
+  void dispose() {
+    _progressGeneration++;
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Show saved counts, then refresh without changing the selected album.
   Future<void> _loadAllAlbumProgress() async {
-    if (!mounted) return;
+    if (!mounted || _refreshingProgress) return;
     final auth = context.read<AuthService>();
     if (!auth.isLoggedIn) return;
     final uid = auth.uid;
@@ -48,42 +65,72 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
         auth.isLoggedIn &&
         auth.uid == uid;
 
-    setState(() => _loadingProgress = true);
+    setState(() => _refreshingProgress = true);
 
     final collection = context.read<CollectionService>();
+    try {
+      // Read overview metadata without activating any album.
+      await Future.wait(
+        AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
+      );
 
-    // Read overview metadata without activating any album.
-    await Future.wait(
-      AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
-    );
+      if (!isCurrent()) return;
 
-    if (!isCurrent()) return;
+      final cached = await Future.wait(
+        AlbumRepository.albums.map(
+          (album) async => MapEntry(
+            album.id,
+            await CollectionService.getCachedAlbumProgress(
+              uid,
+              album.id,
+              StickerRepository.totalStickersForAlbum(album.id) ?? 0,
+            ),
+          ),
+        ),
+      );
+      if (!isCurrent()) return;
+      setState(() {
+        _albumProgress.addEntries(cached);
+        _loadingProgress = false;
+      });
 
-    final results = await Future.wait(
-      AlbumRepository.albums.map((album) async {
-        final total = StickerRepository.totalStickersForAlbum(album.id) ?? 0;
-        final progress = await collection.loadAlbumProgress(
-          uid,
-          album.id,
-          total,
+      final results = await Future.wait(
+        AlbumRepository.albums.map((album) async {
+          final total = StickerRepository.totalStickersForAlbum(album.id) ?? 0;
+          final progress = await collection.loadAlbumProgress(
+            uid,
+            album.id,
+            total,
+          );
+          return MapEntry(album.id, progress);
+        }),
+      );
+
+      if (!isCurrent()) return;
+      setState(() {
+        for (final entry in results) {
+          _albumProgress[entry.key] = entry.value;
+        }
+        if (collection.activeAlbumId != null && !collection.isLoading) {
+          _albumProgress[collection.activeAlbumId!] = {
+            'collected': collection.collectedCount,
+            'total': collection.totalStickers,
+          };
+        }
+        _loadingProgress = false;
+      });
+    } catch (e) {
+      debugPrint('Album overview refresh failed: $e');
+      if (isCurrent()) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not refresh progress. Showing saved data.'),
+          ),
         );
-        return MapEntry(album.id, progress);
-      }),
-    );
-
-    if (!isCurrent()) return;
-    setState(() {
-      for (final entry in results) {
-        _albumProgress[entry.key] = entry.value;
       }
-      if (collection.activeAlbumId != null && !collection.isLoading) {
-        _albumProgress[collection.activeAlbumId!] = {
-          'collected': collection.collectedCount,
-          'total': collection.totalStickers,
-        };
-      }
-      _loadingProgress = false;
-    });
+    } finally {
+      if (isCurrent()) setState(() => _refreshingProgress = false);
+    }
   }
 
   void _onLogout(BuildContext context) {
@@ -200,23 +247,39 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
                   child: Row(
                     children: [
-                      const Icon(Icons.sports_soccer,
-                          color: AppColors.pitchGreenGlow, size: 20),
+                      const Icon(
+                        Icons.sports_soccer,
+                        color: AppColors.pitchGreenGlow,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
-                      Text(
-                        auth.username ?? 'Player',
-                        style: GoogleFonts.orbitron(
-                          color: AppColors.textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2,
+                      Expanded(
+                        child: Text(
+                          auth.username ?? 'Player',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.orbitron(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 2,
+                          ),
                         ),
                       ),
-                      const Spacer(),
+                      IconButton(
+                        onPressed: _refreshingProgress
+                            ? null
+                            : _loadAllAlbumProgress,
+                        icon: const Icon(Icons.refresh),
+                        tooltip: 'Refresh progress',
+                      ),
                       IconButton(
                         onPressed: () => _onLogout(context),
-                        icon: const Icon(Icons.logout,
-                            color: AppColors.textMuted, size: 20),
+                        icon: const Icon(
+                          Icons.logout,
+                          color: AppColors.textMuted,
+                          size: 20,
+                        ),
                         tooltip: 'Logout',
                       ),
                     ],
@@ -233,7 +296,9 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
                         children: [
                           Text(auth.profileError!, textAlign: TextAlign.center),
                           TextButton(
-                            onPressed: auth.isProfileSyncing ? null : auth.retryProfile,
+                            onPressed: auth.isProfileSyncing
+                                ? null
+                                : auth.retryProfile,
                             child: const Text('Retry profile save'),
                           ),
                         ],
@@ -264,30 +329,49 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
                 ),
                 const SizedBox(height: 24),
 
+                if (_refreshingProgress) const LinearProgressIndicator(),
+
                 // Album list
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    physics: const BouncingScrollPhysics(),
-                    children: [
-                      for (final album in albums)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: _AlbumRow(
-                            album: album,
-                            collected: _albumProgress[album.id]?['collected'] ?? 0,
-                            total: _albumProgress[album.id]?['total'] ??
-                                StickerRepository.totalStickersForAlbum(album.id) ??
-                                0,
-                            totalCategories: StickerRepository.totalCategoriesForAlbum(album.id) ?? 0,
-                            totalPages: StickerRepository.totalPagesForAlbum(album.id) ?? 0,
-                            isLoadingProgress: _loadingProgress,
-                            onTap: () => _openAlbum(context, album),
+                  child: RefreshIndicator(
+                    onRefresh: _loadAllAlbumProgress,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      children: [
+                        for (final album in albums)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: _AlbumRow(
+                              album: album,
+                              collected:
+                                  _albumProgress[album.id]?['collected'] ?? 0,
+                              total:
+                                  _albumProgress[album.id]?['total'] ??
+                                  StickerRepository.totalStickersForAlbum(
+                                    album.id,
+                                  ) ??
+                                  0,
+                              totalCategories:
+                                  StickerRepository.totalCategoriesForAlbum(
+                                    album.id,
+                                  ) ??
+                                  0,
+                              totalPages:
+                                  StickerRepository.totalPagesForAlbum(
+                                    album.id,
+                                  ) ??
+                                  0,
+                              isLoadingProgress: _loadingProgress,
+                              onTap: () => _openAlbum(context, album),
+                            ),
                           ),
-                        ),
-                      const SizedBox(height: 12),
-                      const _ComingSoonSection(),
-                    ],
+                        const SizedBox(height: 12),
+                        const _ComingSoonSection(),
+                      ],
+                    ),
                   ),
                 ),
               ],

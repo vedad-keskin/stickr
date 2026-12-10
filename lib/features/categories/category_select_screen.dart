@@ -27,6 +27,7 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final auth = context.read<AuthService>();
       final collection = context.read<CollectionService>();
       if (auth.isLoggedIn) {
@@ -69,7 +70,12 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
     );
   }
 
-  void _copyMissing(CollectionService collection) {
+  bool _canCopyMissing(CollectionService collection) =>
+      collection.canExportMissing && collection.activeAlbumId == widget.album.id &&
+      StickerRepository.activeAlbum?.id == widget.album.id;
+
+  Future<void> _copyMissing(CollectionService collection) async {
+    if (!_canCopyMissing(collection)) return;
     // Gather all sticker IDs in album order
     final allStickers = <String>[];
     for (final cat in StickerRepository.categories) {
@@ -79,8 +85,8 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
     }
 
     // Filter uncollected (isCollected returns false for uninitialized too)
-    final missing =
-        allStickers.where((id) => !collection.isCollected(id)).toList();
+    final snapshot = Map<String, bool>.of(collection.stickers);
+    final missing = allStickers.where((id) => snapshot[id] != true).toList();
 
     if (missing.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -103,7 +109,16 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
     }
 
     final text = missing.join(', ');
-    Clipboard.setData(ClipboardData(text: text));
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not copy the missing stickers. Please try again.')),
+      );
+      return;
+    }
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -144,28 +159,15 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                     syncError: collection.syncError,
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
-                    trailing: GestureDetector(
-                      onTap: () => _copyMissing(collection),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 4),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.copy_rounded,
-                                size: 13, color: AppColors.textMuted),
-                            const SizedBox(width: 5),
-                            Text(
-                              'COPY MISSING',
-                              style: GoogleFonts.orbitron(
-                                fontSize: 9,
-                                color: AppColors.textMuted,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                          ],
-                        ),
+                    trailing: Tooltip(
+                      message: _canCopyMissing(collection)
+                          ? 'Copy the missing stickers from this collection'
+                          : 'Copy is available after the complete collection loads and sync errors are resolved.',
+                      child: TextButton.icon(
+                        onPressed: _canCopyMissing(collection)
+                            ? () => _copyMissing(collection) : null,
+                        icon: const Icon(Icons.copy_rounded, size: 16),
+                        label: const Text('COPY MISSING'),
                       ),
                     ),
                   );

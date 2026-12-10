@@ -42,41 +42,58 @@ class CollectionStats extends StatelessWidget {
                 if (onBack != null) ...[
                   IconButton(
                     onPressed: onBack,
-                    icon: const Icon(Icons.arrow_back_ios_new,
-                        color: AppColors.textSecondary, size: 18),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
                     tooltip: 'Back',
                     padding: EdgeInsets.zero,
-                    constraints:
-                        const BoxConstraints(minWidth: 32, minHeight: 32),
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
                   ),
                   const SizedBox(width: 4),
                 ],
-                const Icon(Icons.sports_soccer,
-                    color: AppColors.pitchGreenGlow, size: 20),
+                const Icon(
+                  Icons.sports_soccer,
+                  color: AppColors.pitchGreenGlow,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
-                Text(
-                  username,
-                  style: GoogleFonts.orbitron(
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
+                Expanded(
+                  child: Text(
+                    username,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.orbitron(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                if (trailing != null) trailing!,
                 if (onLogout != null)
                   IconButton(
                     onPressed: onLogout,
-                    icon: const Icon(Icons.logout,
-                        color: AppColors.textMuted, size: 20),
+                    icon: const Icon(
+                      Icons.logout,
+                      color: AppColors.textMuted,
+                      size: 20,
+                    ),
                     tooltip: 'Logout',
                     padding: EdgeInsets.zero,
-                    constraints:
-                        const BoxConstraints(minWidth: 36, minHeight: 36),
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
                   ),
               ],
             ),
+            if (trailing != null)
+              Align(alignment: Alignment.centerRight, child: trailing),
             const SizedBox(height: 6),
 
             // Row 2: Full-width progress bar

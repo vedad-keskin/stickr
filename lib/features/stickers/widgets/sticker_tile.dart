@@ -67,7 +67,7 @@ class _StickerTileState extends State<StickerTile>
     final nameSize = (big ? 13.0 : 11.0) * widget.stickerFontScale;
     final iconSize = big ? 28.0 : 24.0;
 
-    return AnimatedBuilder(
+    final tile = AnimatedBuilder(
       animation: _scaleAnimation,
       builder: (context, child) {
         return Transform.scale(scale: _scaleAnimation.value, child: child);
@@ -188,6 +188,15 @@ class _StickerTileState extends State<StickerTile>
           ),
         ),
       ),
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      toggled: collected,
+      label: 'Sticker ${widget.sticker.id}${widget.sticker.name.isEmpty ? '' : ', ${widget.sticker.name}'}',
+      onTap: _handleTap,
+      excludeSemantics: true,
+      child: tile,
     );
   }
 }
