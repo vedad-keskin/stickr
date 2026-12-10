@@ -38,6 +38,11 @@ class _Reference extends Fake implements DatabaseReference {
   Future<DataSnapshot> get() async => _Snapshot(data[path]);
 
   @override
+  Future<void> set(Object? value) async {
+    data[path] = value;
+  }
+
+  @override
   Future<TransactionResult> runTransaction(
     TransactionHandler handler, {
     bool applyLocally = true,
@@ -60,6 +65,22 @@ class _Reference extends Fake implements DatabaseReference {
 void main() {
   const legacyPath = 'users/A/cards';
   const targetPath = 'users/A/albums/wc2026';
+
+  test(
+    'profile completion writes only the username child and preserves progress',
+    () async {
+      final data = <String, Object?>{
+        targetPath: {'s1': true},
+      };
+      final source = FirebaseDatasource(root: _Reference(data));
+      await source.initializeUser('A', 'Alice');
+      await source.initializeUser('A', 'Alice');
+      expect(data, {
+        targetPath: {'s1': true},
+        'users/A/username': 'Alice',
+      });
+    },
+  );
 
   test(
     'legacy import fills gaps and preserves newer true and false values',

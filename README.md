@@ -40,7 +40,8 @@ and navy `#020B22`; the artwork is the visual source of truth.
    (complete; launch sequence and system icon visually checked on Galaxy S21).
 4. Audit app logic, offline synchronization, migrations, and regression checks
    (4A album/session isolation and 4B offline/migration fixes implemented;
-   restart/hardware verification and 4C–4D remain).
+   4C account/startup recovery implemented; restart/hardware verification
+   and 4D remain).
 5. Complete account management, privacy, deletion, and backend readiness.
 6. Configure release signing and build a verified Android App Bundle.
 7. Prepare the store listing, declarations, and reviewer access.
@@ -154,6 +155,44 @@ Verification:
   specific reason. The S24 Ultra disconnected during both installation attempts;
   reconnect checks therefore used the emulator, not the phone. Two clients in
   the emulator are not a substitute for two physical devices and live auth rules.
+
+## Logic hardening: step 4C
+
+Implemented and checked on 2026-12-10:
+
+- Account creation/sign-in success is separate from profile synchronization.
+  A queued or rejected username write no longer blocks entry or reports that a
+  successfully created account failed. Profile errors expose a retry on the
+  album screen, using the same UID without registering another account.
+- Login and restored sessions recover a missing profile from the cached name
+  or compatible account email. Profile completion writes only the username
+  child, preserving existing album progress on retries.
+- Username reads, local cache writes and profile completion retain their session
+  ownership. Logout, re-login (even to the same UID), and disposal invalidate
+  obsolete responses. Keyboard/button submissions share one in-flight auth
+  operation; a login superseded by logout cannot restore a signed-in session.
+- Startup failure renders an independent error screen before any Firebase-backed
+  provider is accessed, with a Retry button that restarts initialization. Album
+  asset loading is covered by the startup error path too. Startup checks mounted
+  state before provider access/navigation after awaits. Initialization failure
+  is no longer labelled as ordinary loss of internet access.
+- Account UIDs, profile/album storage paths, username cache keys and the
+  `@packvault.local` sign-in mapping remain compatible.
+
+Verification:
+
+- `flutter test --no-pub`: 35 tests pass. New regressions exercise partial
+  registration, queued profile writes, profile retry/restoration, stale names
+  across account/same-UID sessions, duplicate submissions, logout during login,
+  child-only profile writes, initialization failure/retry without a Firebase app,
+  success routing, and disposal during startup.
+- `flutter analyze --no-pub --no-fatal-infos`: no errors/warnings and 43
+  informational notices. `flutter build apk --debug --no-pub` succeeds with
+  the previously recorded Android toolchain compatibility warnings.
+- Auth tests use the real service with fake Firebase Auth/database boundaries;
+  startup tests inject initialization outcomes into the actual app/splash widgets.
+  No live Firebase account was created or changed. Native auth/network testing
+  and the previously pending 4B hardware/restart checks remain release gates.
 
 ## Branding assets
 

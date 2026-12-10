@@ -20,9 +20,9 @@ class FirebaseDatasource {
     }
   }
 
-  /// Initialize user profile only (no album data — lazy init).
+  /// Repeatable profile completion must never replace a user's collections.
   Future<void> initializeUser(String uid, String username) async {
-    await _db.child('users/$uid').set({'username': username});
+    await _db.child('users/$uid/username').set(username);
   }
 
   /// Get all sticker states for a user's album.

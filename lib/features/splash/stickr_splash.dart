@@ -18,11 +18,13 @@ import 'package:provider/provider.dart';
 class StickrSplash extends StatefulWidget {
   final Widget Function(bool firebaseReady) nextBuilder;
   final Duration minDuration;
+  final Future<void> Function()? initialize;
 
   const StickrSplash({
     super.key,
     required this.nextBuilder,
     this.minDuration = const Duration(milliseconds: 3400),
+    this.initialize,
   });
 
   @override
@@ -52,40 +54,14 @@ class _StickrSplashState extends State<StickrSplash>
 
   Future<void> _initialize() async {
     final stopwatch = Stopwatch()..start();
-
-    _updateStatus('Initializing', 0.15);
-
-    // Pre-load the first album's data from bundled JSON
-    _updateStatus('Loading albums', 0.3);
-    final albums = AlbumRepository.albums;
-    if (albums.isNotEmpty) {
-      await StickerRepository.loadAlbum(albums.first);
-    }
-
-    _updateStatus('Connecting to Firebase', 0.55);
     try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-      await FirebaseDatasource.enablePersistence();
+      await (widget.initialize ?? _initializeApp)();
+      if (!mounted) return;
       _firebaseReady = true;
-
-      // Pre-load cached collection data so album screen never shows 0%
-      _updateStatus('Loading collection', 0.8);
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null && StickerRepository.isLoaded) {
-        final collection = context.read<CollectionService>();
-        await collection.preloadFromCache(
-          user.uid,
-          StickerRepository.activeAlbum!.id,
-          StickerRepository.totalStickers,
-        );
-      }
-
-      _updateStatus('Connected!', 0.9);
+      _updateStatus('Ready!', 0.9);
     } catch (e) {
-      debugPrint('Firebase init failed: $e');
-      _updateStatus('Offline mode', 0.9);
+      debugPrint('App initialization failed: $e');
+      _updateStatus('Unable to start', 0.9);
     }
 
     _updateStatus('', 1.0);
@@ -98,6 +74,28 @@ class _StickrSplashState extends State<StickrSplash>
 
     await Future.delayed(const Duration(milliseconds: 500));
     _goNext();
+  }
+
+  Future<void> _initializeApp() async {
+    _updateStatus('Loading albums', 0.3);
+    final albums = AlbumRepository.albums;
+    if (albums.isNotEmpty) {
+      await StickerRepository.loadAlbum(albums.first);
+    }
+    if (!mounted) return;
+    _updateStatus('Initializing Firebase', 0.55);
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await FirebaseDatasource.enablePersistence();
+    if (!mounted) return;
+    _updateStatus('Loading collection', 0.8);
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null && StickerRepository.isLoaded) {
+      await context.read<CollectionService>().preloadFromCache(
+        user.uid,
+        StickerRepository.activeAlbum!.id,
+        StickerRepository.totalStickers,
+      );
+    }
   }
 
   void _updateStatus(String text, double progress) {

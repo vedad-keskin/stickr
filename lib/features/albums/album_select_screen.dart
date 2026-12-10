@@ -224,6 +224,23 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen> {
                 ),
                 const SizedBox(height: 20),
 
+                if (auth.profileError != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Column(
+                        children: [
+                          Text(auth.profileError!, textAlign: TextAlign.center),
+                          TextButton(
+                            onPressed: auth.isProfileSyncing ? null : auth.retryProfile,
+                            child: const Text('Retry profile save'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
                 // Title
                 Text(
                   'MY ALBUMS',

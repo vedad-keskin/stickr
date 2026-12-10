@@ -44,6 +44,7 @@ class _LoginFormState extends State<LoginForm>
   }
 
   void _submit() async {
+    if (widget.isLoading) return;
     if (!_formKey.currentState!.validate()) {
       _shakeController.forward(from: 0);
       return;

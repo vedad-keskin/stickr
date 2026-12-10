@@ -29,6 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _register() async {
+    if (context.read<AuthService>().isLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
     final auth = context.read<AuthService>();
