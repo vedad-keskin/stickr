@@ -199,7 +199,7 @@ Verification:
 Implemented on 2026-12-10:
 
 - The album overview displays saved counts first, then refreshes against Firebase
-  without opening/switching albums. Pull to refresh, the refresh button, returning
+  without opening/switching albums. Pull to refresh, returning
   from an album, and resuming the overview request fresh data. Failed/stalled
   reads fall back to saved counts; reads are bounded to eight seconds. Late
   results cannot replace an active album's accepted edits or update disposed UI.

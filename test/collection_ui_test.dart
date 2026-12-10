@@ -233,7 +233,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 30));
       });
       await tester.pump();
-      expect(find.byTooltip('Refresh progress'), findsOneWidget);
+      expect(find.byTooltip('Refresh progress'), findsNothing);
       expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(find.text('1/992'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -243,10 +243,11 @@ void main() {
       await tester.pump();
       expect(tester.getTopLeft(find.byType(RefreshIndicator)).dy, albumsTop);
       collection.progressGate = Completer<Map<String, int>>();
-      await tester.tap(find.byTooltip('Refresh progress'));
+      final refresh = tester.widget<RefreshIndicator>(find.byType(RefreshIndicator)).onRefresh();
       await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
       collection.progressGate!.complete({'collected': 10, 'total': 432});
+      await refresh;
       await tester.pump();
       expect(tester.takeException(), isNull);
       collection.dispose();

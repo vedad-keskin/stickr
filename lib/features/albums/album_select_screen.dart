@@ -321,13 +321,6 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                         ),
                       ),
                       IconButton(
-                        onPressed: _refreshingProgress
-                            ? null
-                            : _loadAllAlbumProgress,
-                        icon: const Icon(Icons.refresh),
-                        tooltip: 'Refresh progress',
-                      ),
-                      IconButton(
                         onPressed: () => _onLogout(context),
                         icon: const Icon(
                           Icons.logout,
