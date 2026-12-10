@@ -61,6 +61,7 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                     collectedCount: collection.collectedCount,
                     totalStickers: collection.totalStickers,
                     username: auth.username ?? 'Player',
+                    syncError: collection.syncError,
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
                   );

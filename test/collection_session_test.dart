@@ -1,23 +1,18 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stickr/data/datasources/firebase_datasource.dart';
-import 'package:stickr/data/repositories/sticker_repository.dart';
 import 'package:stickr/services/collection_service.dart';
 
 class _Database implements FirebaseDatasource {
   final streams = <String, StreamController<Map<String, bool>>>{};
-  final legacyChecks = <String, Completer<bool>>{};
+  final legacyChecks = <String, Completer<void>>{};
   final watched = <String>[];
   final singleWrites = <String>[];
-  final fullWrites = <String>[];
-  final fullWriteStarted = Completer<void>();
-  Completer<void>? pendingFullWrite;
   Completer<void>? pendingSingleWrite;
+  Object? writeFailure;
   int migrationChecks = 0;
 
   StreamController<Map<String, bool>> stream(String uid, String album) =>
@@ -33,20 +28,9 @@ class _Database implements FirebaseDatasource {
   }
 
   @override
-  Future<bool> hasLegacyCards(String uid) {
+  Future<void> migrateLegacyCards(String uid) async {
     migrationChecks++;
-    return legacyChecks[uid]?.future ?? Future.value(false);
-  }
-
-  @override
-  Future<void> pushAlbumStickers(
-    String uid,
-    String albumId,
-    Map<String, bool> stickers,
-  ) async {
-    fullWrites.add('$uid/$albumId');
-    if (!fullWriteStarted.isCompleted) fullWriteStarted.complete();
-    await pendingFullWrite?.future;
+    await legacyChecks[uid]?.future;
   }
 
   @override
@@ -58,6 +42,7 @@ class _Database implements FirebaseDatasource {
   ) async {
     singleWrites.add('$uid/$albumId/$stickerId=$collected');
     await pendingSingleWrite?.future;
+    if (writeFailure != null) throw writeFailure!;
   }
 
   @override
@@ -91,6 +76,87 @@ void main() {
       await stream.close();
     }
   });
+
+  test(
+    'an uncached album accepts its first offline tap without a full write',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      collection.startListening('A', 'paniniwc2026', 992);
+      await _settle();
+      expect(collection.isLoading, isFalse);
+      database.pendingSingleWrite = Completer<void>();
+      final edit = collection.toggleSticker('p1');
+      expect(collection.isCollected('p1'), isTrue);
+      expect(database.singleWrites, ['A/paniniwc2026/p1=true']);
+      database.pendingSingleWrite!.complete();
+      await edit;
+    },
+  );
+
+  test('a delayed migration does not block the collection listener', () async {
+    final delayed = Completer<void>();
+    database.legacyChecks['A'] = delayed;
+    collection.startListening('A', 'wc2026', 432);
+    await _settle();
+    final subscribed = database.watched.toList();
+    delayed.complete();
+    await _settle();
+    expect(subscribed, ['A/wc2026']);
+    expect(collection.isLoading, isFalse);
+  });
+
+  test('rapid offline toggles submit each intended state in order', () async {
+    SharedPreferences.setMockInitialValues({});
+    collection.startListening('A', 'paniniwc2026', 992);
+    await _settle();
+    database.pendingSingleWrite = Completer<void>();
+    final edits = [for (var i = 0; i < 3; i++) collection.toggleSticker('p1')];
+    expect(collection.isCollected('p1'), isTrue);
+    expect(database.singleWrites, [
+      'A/paniniwc2026/p1=true',
+      'A/paniniwc2026/p1=false',
+      'A/paniniwc2026/p1=true',
+    ]);
+    database.pendingSingleWrite!.complete();
+    await Future.wait(edits);
+  });
+
+  test('a rejected write is visible and its SDK rollback is cached', () async {
+    collection.startListening('A', 'paniniwc2026', 2);
+    await _settle();
+    database.writeFailure = StateError('permission-denied');
+    await collection.toggleSticker('p2');
+    database.stream('A', 'paniniwc2026').add({'p1': true, 'p2': false});
+    await _settle();
+    expect(collection.syncError, contains('Could not save sticker p2'));
+    expect(collection.isCollected('p2'), isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      jsonDecode(prefs.getString('stickers_A_paniniwc2026')!)['p2'],
+      isFalse,
+    );
+    database.writeFailure = null;
+    await collection.toggleSticker('p2');
+    expect(collection.syncError, isNull);
+  });
+
+  test(
+    'a late rejection cannot display an error in the next account',
+    () async {
+      collection.startListening('A', 'paniniwc2026', 2);
+      await _settle();
+      database.pendingSingleWrite = Completer<void>();
+      database.writeFailure = StateError('permission-denied');
+      final edit = collection.toggleSticker('p2');
+      collection.stopListening();
+      collection.startListening('B', 'wc2026', 2);
+      await _settle();
+      database.pendingSingleWrite!.complete();
+      await edit;
+      expect(collection.syncError, isNull);
+      expect(collection.stickers, {'w1': false, 'w2': true});
+    },
+  );
 
   test('switching to an empty album clears previous IDs and counts', () async {
     await collection.preloadFromCache('A', 'paniniwc2026', 2);
@@ -137,7 +203,7 @@ void main() {
   test(
     'logout invalidates startup even when the same account logs in again',
     () async {
-      final delayed = Completer<bool>();
+      final delayed = Completer<void>();
       database.legacyChecks['A'] = delayed;
       collection.startListening('A', 'wc2026', 2);
       await _settle();
@@ -146,37 +212,37 @@ void main() {
       collection.startListening('A', 'wc2026', 2);
       await _settle();
       database.stream('A', 'wc2026').add({'new': true});
-      delayed.complete(false);
+      delayed.complete();
       await _settle();
 
-      expect(database.watched, ['A/wc2026']);
+      expect(database.watched, ['A/wc2026', 'A/wc2026']);
       expect(collection.stickers, {'new': true});
     },
   );
 
   test('late account-A startup cannot replace account-B collection', () async {
-    final delayed = Completer<bool>();
+    final delayed = Completer<void>();
     database.legacyChecks['A'] = delayed;
     collection.startListening('A', 'wc2026', 2);
     await _settle();
     collection.stopListening();
     collection.startListening('B', 'wc2026', 2);
     await _settle();
-    delayed.complete(false);
+    delayed.complete();
     await _settle();
 
-    expect(database.watched, ['B/wc2026']);
+    expect(database.watched, ['A/wc2026', 'B/wc2026']);
     expect(collection.stickers, {'w1': false, 'w2': true});
     expect(database.stream('A', 'wc2026').hasListener, isFalse);
   });
 
   test('duplicate startup does not restart pending work', () async {
-    final delayed = Completer<bool>();
+    final delayed = Completer<void>();
     database.legacyChecks['A'] = delayed;
     collection.startListening('A', 'wc2026', 2);
     collection.startListening('A', 'wc2026', 2);
     await _settle();
-    delayed.complete(false);
+    delayed.complete();
     await _settle();
     expect(database.migrationChecks, 1);
     expect(database.watched, ['A/wc2026']);
@@ -208,15 +274,16 @@ void main() {
   );
 
   test('disposing invalidates delayed startup', () async {
-    final delayed = Completer<bool>();
+    final delayed = Completer<void>();
     database.legacyChecks['A'] = delayed;
     final abandoned = CollectionService(datasource: database);
     abandoned.startListening('A', 'wc2026', 2);
     await _settle();
     abandoned.dispose();
-    delayed.complete(false);
+    delayed.complete();
     await _settle();
-    expect(database.watched, isEmpty);
+    expect(database.watched, ['A/wc2026']);
+    expect(database.stream('A', 'wc2026').hasListener, isFalse);
   });
 
   test(
@@ -228,43 +295,6 @@ void main() {
       expect(collection.activeAlbumId, isNull);
       expect(collection.stickers, isEmpty);
       expect(database.watched, isEmpty);
-    },
-  );
-
-  test(
-    'a pending toggle cannot continue in another account or album',
-    () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMessageHandler('flutter/assets', (message) async {
-            final asset = utf8.decode(
-              message!.buffer.asUint8List(
-                message.offsetInBytes,
-                message.lengthInBytes,
-              ),
-            );
-            return ByteData.sublistView(File(asset).readAsBytesSync());
-          });
-      addTearDown(() {
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMessageHandler('flutter/assets', null);
-        StickerRepository.clear();
-      });
-      collection.startListening('A', 'paniniwc2026', 3);
-      await _settle();
-      database.pendingFullWrite = Completer<void>();
-      final toggle = collection.toggleSticker('p1');
-      await database.fullWriteStarted.future.timeout(
-        const Duration(seconds: 10),
-      );
-      expect(database.fullWrites, ['A/paniniwc2026']);
-      collection.stopListening();
-      collection.startListening('B', 'wc2026', 2);
-      await _settle();
-      database.pendingFullWrite!.complete();
-      await toggle;
-
-      expect(collection.stickers, {'w1': false, 'w2': true});
-      expect(database.singleWrites, isEmpty);
     },
   );
 }

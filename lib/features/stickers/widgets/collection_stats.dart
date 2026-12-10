@@ -11,6 +11,7 @@ class CollectionStats extends StatelessWidget {
   final VoidCallback? onLogout;
   final VoidCallback? onBack;
   final Widget? trailing;
+  final String? syncError;
 
   const CollectionStats({
     super.key,
@@ -20,6 +21,7 @@ class CollectionStats extends StatelessWidget {
     this.onLogout,
     this.onBack,
     this.trailing,
+    this.syncError,
   });
 
   @override
@@ -100,6 +102,19 @@ class CollectionStats extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
+            if (syncError != null)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    syncError!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

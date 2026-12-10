@@ -2,7 +2,10 @@ import 'package:firebase_database/firebase_database.dart';
 
 /// Raw Firebase Realtime Database CRUD operations.
 class FirebaseDatasource {
-  final DatabaseReference _db = FirebaseDatabase.instance.ref();
+  final DatabaseReference _db;
+
+  FirebaseDatasource({DatabaseReference? root})
+    : _db = root ?? FirebaseDatabase.instance.ref();
 
   static bool _persistenceEnabled = false;
 
@@ -10,27 +13,20 @@ class FirebaseDatasource {
   static Future<void> enablePersistence() async {
     if (!_persistenceEnabled) {
       FirebaseDatabase.instance.setPersistenceEnabled(true);
-      FirebaseDatabase.instance.setPersistenceCacheSizeBytes(10000000); // 10MB
+      FirebaseDatabase.instance.setPersistenceCacheSizeBytes(
+        10000000,
+      ); // 10MB
       _persistenceEnabled = true;
     }
   }
 
   /// Initialize user profile only (no album data — lazy init).
   Future<void> initializeUser(String uid, String username) async {
-    await _db.child('users/$uid').set({
-      'username': username,
-    });
-  }
-
-  /// Check if album data exists for a user.
-  Future<bool> albumExists(String uid, String albumId) async {
-    final snapshot = await _db.child('users/$uid/albums/$albumId').get();
-    return snapshot.exists;
+    await _db.child('users/$uid').set({'username': username});
   }
 
   /// Get all sticker states for a user's album.
-  Future<Map<String, bool>> getAlbumStickers(
-      String uid, String albumId) async {
+  Future<Map<String, bool>> getAlbumStickers(String uid, String albumId) async {
     final snapshot = await _db.child('users/$uid/albums/$albumId').get();
     if (!snapshot.exists) return {};
     return _parseStickers(snapshot.value);
@@ -38,20 +34,12 @@ class FirebaseDatasource {
 
   /// Update a single sticker's collected state.
   Future<void> updateSticker(
-      String uid, String albumId, String stickerId, bool collected) async {
-    await _db
-        .child('users/$uid/albums/$albumId/$stickerId')
-        .set(collected);
-  }
-
-  /// Push entire album state to Firebase.
-  Future<void> pushAlbumStickers(
-      String uid, String albumId, Map<String, bool> stickers) async {
-    final Map<String, dynamic> fbStickers = {};
-    stickers.forEach((id, collected) {
-      fbStickers[id] = collected;
-    });
-    await _db.child('users/$uid/albums/$albumId').set(fbStickers);
+    String uid,
+    String albumId,
+    String stickerId,
+    bool collected,
+  ) async {
+    await _db.child('users/$uid/albums/$albumId/$stickerId').set(collected);
   }
 
   /// Get the username for a UID.
@@ -61,8 +49,7 @@ class FirebaseDatasource {
   }
 
   /// Listen to sticker changes for a specific album in real-time.
-  Stream<Map<String, bool>> watchAlbumStickers(
-      String uid, String albumId) {
+  Stream<Map<String, bool>> watchAlbumStickers(String uid, String albumId) {
     return _db.child('users/$uid/albums/$albumId').onValue.map((event) {
       if (event.snapshot.value == null) return <String, bool>{};
       return _parseStickers(event.snapshot.value);
@@ -71,12 +58,6 @@ class FirebaseDatasource {
 
   // ─── Migration ─────────────────────────────────────────────
 
-  /// Check if old-format card data exists (users/$uid/cards).
-  Future<bool> hasLegacyCards(String uid) async {
-    final snapshot = await _db.child('users/$uid/cards').get();
-    return snapshot.exists;
-  }
-
   /// Read old-format card data.
   Future<Map<String, bool>> getLegacyCards(String uid) async {
     final snapshot = await _db.child('users/$uid/cards').get();
@@ -84,9 +65,39 @@ class FirebaseDatasource {
     return _parseStickers(snapshot.value);
   }
 
-  /// Delete old-format card data after migration.
-  Future<void> deleteLegacyCards(String uid) async {
-    await _db.child('users/$uid/cards').remove();
+  /// Import missing legacy entries atomically; newer values always win.
+  /// Keep the source for rollback and retries after offline restarts.
+  Future<void> migrateLegacyCards(String uid) async {
+    final legacy = await getLegacyCards(uid);
+    if (legacy.isEmpty) return;
+
+    await _db.child('users/$uid/albums/wc2026').runTransaction((value) {
+      final Map<String, Object?> current;
+      if (value == null) {
+        current = {};
+      } else if (value is Map) {
+        current = {
+          for (final entry in value.entries) entry.key.toString(): entry.value,
+        };
+      } else if (value is List) {
+        current = {
+          for (var i = 0; i < value.length; i++)
+            if (value[i] != null) '$i': value[i],
+        };
+      } else {
+        throw const FormatException(
+          'Unexpected album data; legacy source retained.',
+        );
+      }
+      var changed = false;
+      for (final entry in legacy.entries) {
+        if (!current.containsKey(entry.key)) {
+          current[entry.key] = entry.value;
+          changed = true;
+        }
+      }
+      return changed ? Transaction.success(current) : Transaction.abort();
+    }, applyLocally: false);
   }
 
   // ─── Parsing ───────────────────────────────────────────────

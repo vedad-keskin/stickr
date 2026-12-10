@@ -39,7 +39,8 @@ and navy `#020B22`; the artwork is the visual source of truth.
 3. Generate platform icons and update native/Flutter splash and auth branding
    (complete; launch sequence and system icon visually checked on Galaxy S21).
 4. Audit app logic, offline synchronization, migrations, and regression checks
-   (4A album/session isolation complete; 4B–4D remain).
+   (4A album/session isolation and 4B offline/migration fixes implemented;
+   restart/hardware verification and 4C–4D remain).
 5. Complete account management, privacy, deletion, and backend readiness.
 6. Configure release signing and build a verified Android App Bundle.
 7. Prepare the store listing, declarations, and reviewer access.
@@ -107,9 +108,52 @@ Implemented on 2026-12-09:
 - Regression coverage: `flutter test --no-pub` includes delayed repository
   loads, empty albums, cache ownership, logout/re-login, account switching,
   disposal, duplicate startup, and a toggle interrupted by a session change.
-- Remaining in 4B: remove eager whole-album initialization, make legacy migration
-  safe, and verify Android offline edits/restart/reconnect and two-device sync
-  with isolated test data. Passing 4A does not establish end-to-end offline sync.
+- The offline and migration work following 4A is recorded below.
+
+## Logic hardening: step 4B
+
+Implemented and checked on 2026-12-10:
+
+- New and sparse albums accept edits after the local cache read, even if no
+  complete Firebase snapshot is available offline. Album editing and listeners
+  no longer wait for legacy migration.
+- Removed whole-album initialization/replacement. Each tap immediately changes
+  the local display/cache and writes only that sticker's explicit boolean value.
+  Firebase's existing persistent write queue handles temporary disconnection.
+- Different-sticker edits from independent clients preserve each other. For the
+  same sticker, the last write accepted by the server wins; this is server
+  arrival order, not the time an offline user originally tapped.
+- Legacy import uses a destination transaction to fill only missing entries.
+  Existing values, including explicit false values, always win. Repeated imports
+  are harmless, concurrent changes are retried, and the legacy source is retained.
+  Transactions themselves are not persisted across restarts; source retention
+  allows a later album start to retry an interrupted import safely.
+- Rejected writes expose an accessible error in both collection screens instead
+  of claiming an automatic retry. Firebase's rollback snapshot updates the local
+  display/cache. Temporary offline writes remain queued rather than rejected.
+- Rollback: revert the source changes together; storage keys and album paths are
+  unchanged, and legacy data is retained. An old application version still has
+  the earlier overwrite risk; retaining the source is not a reason to run that
+  version against production data.
+
+Verification:
+
+- `flutter test --no-pub`: 23 tests pass, covering first offline edits, rapid
+  toggles, rejection/rollback, session isolation and migration preservation.
+- `flutter analyze --no-pub --no-fatal-infos`: no errors/warnings, with the same
+  43 informational notices.
+- An isolated Android test app imports the actual collection/datasource classes
+  and uses the real Firebase SDK with a local demo database. Emulator checks
+  passed for first offline edits, local SDK queue values, reconnect, two
+  independent Firebase clients, same-sticker conflict ordering, repeated and
+  concurrent imports, retained legacy source, and permission-denied rollback.
+  Disposable probe files/logs are under ignored `build/sync_probe/` and
+  `build/audit/`. Production Firebase configuration and user data were untouched.
+- Pending: process-kill/restart persistence and verification on a physical phone.
+  Automatic approval review rejected the emulator restart command without a
+  specific reason. The S24 Ultra disconnected during both installation attempts;
+  reconnect checks therefore used the emulator, not the phone. Two clients in
+  the emulator are not a substitute for two physical devices and live auth rules.
 
 ## Branding assets
 

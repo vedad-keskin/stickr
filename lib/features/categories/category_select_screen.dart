@@ -141,6 +141,7 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                     collectedCount: collection.collectedCount,
                     totalStickers: collection.totalStickers,
                     username: auth.username ?? 'Player',
+                    syncError: collection.syncError,
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
                     trailing: GestureDetector(
