@@ -143,6 +143,8 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
     final categories = StickerRepository.categories;
+    final compactCopy = MediaQuery.sizeOf(context).width < 340 ||
+        MediaQuery.textScalerOf(context).scale(9) > 12;
 
     return Scaffold(
       body: Stack(
@@ -166,8 +168,18 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                       child: TextButton.icon(
                         onPressed: _canCopyMissing(collection)
                             ? () => _copyMissing(collection) : null,
-                        icon: const Icon(Icons.copy_rounded, size: 16),
-                        label: const Text('COPY MISSING'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.textMuted,
+                          disabledForegroundColor: AppColors.textMuted.withValues(alpha: 0.45),
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          minimumSize: const Size(0, 32),
+                          textStyle: GoogleFonts.orbitron(
+                            fontSize: 9, fontWeight: FontWeight.w600,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        icon: const Icon(Icons.copy_rounded, size: 13),
+                        label: Text(compactCopy ? 'COPY' : 'COPY MISSING', maxLines: 1),
                       ),
                     ),
                   );

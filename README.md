@@ -213,18 +213,23 @@ Implemented on 2026-12-10:
   and reports a clipboard failure accurately. Leaving the screen during the
   clipboard operation does not access a disposed context.
 - Long existing usernames truncate within available space on both headers.
-  Copy Missing has its own row, keeping navigation reachable with enlarged text;
-  no existing account name is rejected or changed.
+  Copy Missing stays beside the username with compact text, shortening to Copy
+  on narrow screens or at enlarged text sizes. No account name is changed.
+- The home loading strip reserves its height when idle, keeping albums in the
+  same position before/after refresh. Logout uses a branded confirmation dialog;
+  cancel preserves the session, and sign-out failure preserves the collection.
 - Sticker tiles expose one accessible button with the sticker ID/name, a tap
   action, and toggled collected/uncollected state. Existing tap animations and
   collection behavior are preserved.
 
 Verification:
 
-- `flutter test --no-pub`: 47 tests pass. New checks cover remote/empty/offline
+- `flutter test --no-pub`: 49 tests pass. New checks cover remote/empty/offline
   overview refresh, timeout/late results, export readiness across sessions and
   migration, actual clipboard contents/failures, disposal during async work,
   long names at 360 logical pixels and 2x text, and accessibility-action toggling.
+  Follow-up checks cover inline/compact copy, stable loading layout, and logout
+  cancellation/confirmation/failure.
 - Analysis reports no errors/warnings and 44 informational notices (including
   the Flutter material deprecation in the new UI test). The Android debug APK
   builds successfully with the existing toolchain compatibility warnings.

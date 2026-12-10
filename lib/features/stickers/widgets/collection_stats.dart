@@ -69,12 +69,13 @@ class CollectionStats extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.orbitron(
                       color: AppColors.textPrimary,
-                      fontSize: 14,
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
+                      letterSpacing: 1.2,
                     ),
                   ),
                 ),
+                if (trailing != null) Flexible(child: trailing!),
                 if (onLogout != null)
                   IconButton(
                     onPressed: onLogout,
@@ -92,8 +93,6 @@ class CollectionStats extends StatelessWidget {
                   ),
               ],
             ),
-            if (trailing != null)
-              Align(alignment: Alignment.centerRight, child: trailing),
             const SizedBox(height: 6),
 
             // Row 2: Full-width progress bar

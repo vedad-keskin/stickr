@@ -133,13 +133,67 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
     }
   }
 
-  void _onLogout(BuildContext context) {
-    _progressGeneration++;
+  Future<void> _onLogout(BuildContext context) async {
     final auth = context.read<AuthService>();
+    if (!auth.isLoggedIn) return;
+    final uid = auth.uid;
     final collection = context.read<CollectionService>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+          side: const BorderSide(color: AppColors.cardBorderUncollected),
+        ),
+        icon: const Icon(Icons.logout, color: AppColors.pitchGreenGlow),
+        title: Text('LOG OUT?', style: GoogleFonts.orbitron(
+          color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.bold,
+          letterSpacing: 1,
+        )),
+        content: Text('YOU’LL NEED TO SIGN IN AGAIN TO ACCESS YOUR COLLECTION.',
+          style: GoogleFonts.orbitron(
+            color: AppColors.textSecondary, fontSize: 12, height: 1.6,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textSecondary,
+              textStyle: GoogleFonts.orbitron(fontSize: 12,
+                fontWeight: FontWeight.bold, letterSpacing: 1),
+            ),
+            child: const Text('CANCEL'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.pitchGreenLight,
+              foregroundColor: AppColors.textPrimary,
+              textStyle: GoogleFonts.orbitron(fontSize: 12,
+                fontWeight: FontWeight.bold, letterSpacing: 1),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusMd)),
+            ),
+            child: const Text('LOG OUT'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted || !auth.isLoggedIn || auth.uid != uid) return;
+    try {
+      await auth.logout();
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not log out. Please try again.')),
+      );
+      return;
+    }
+    _progressGeneration++;
     collection.stopListening();
     StickerRepository.clear();
-    auth.logout();
+    if (!context.mounted) return;
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
@@ -329,7 +383,12 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                 ),
                 const SizedBox(height: 24),
 
-                if (_refreshingProgress) const LinearProgressIndicator(),
+                SizedBox(
+                  height: 4,
+                  child: _refreshingProgress
+                      ? const LinearProgressIndicator(minHeight: 4)
+                      : null,
+                ),
 
                 // Album list
                 Expanded(

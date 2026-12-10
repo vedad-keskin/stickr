@@ -11,6 +11,7 @@ import 'package:stickr/data/repositories/sticker_repository.dart';
 import 'package:stickr/data/models/sticker.dart';
 import 'package:stickr/features/albums/album_select_screen.dart';
 import 'package:stickr/features/categories/category_select_screen.dart';
+import 'package:stickr/features/auth/login_screen.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
 import 'package:stickr/services/auth_service.dart';
@@ -18,8 +19,15 @@ import 'package:stickr/services/collection_service.dart';
 import 'support/test_fonts.dart';
 
 class _Auth extends ChangeNotifier implements AuthService {
+  int logoutCalls = 0;
+  bool loggedIn = true;
+  Object? logoutFailure;
   @override
-  bool get isLoggedIn => true;
+  bool get isLoggedIn => loggedIn;
+  @override
+  bool get isLoading => false;
+  @override
+  String? get error => null;
   @override
   String get uid => 'test';
   @override
@@ -27,10 +35,19 @@ class _Auth extends ChangeNotifier implements AuthService {
   @override
   String? get profileError => null;
   @override
+  Future<void> logout() async {
+    logoutCalls++;
+    if (logoutFailure != null) throw logoutFailure!;
+    loggedIn = false;
+    notifyListeners();
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Collection extends ChangeNotifier implements CollectionService {
+  int stops = 0;
   bool ready = false;
   String albumId = 'wc2026';
   final values = <String, bool>{};
@@ -54,6 +71,11 @@ class _Collection extends ChangeNotifier implements CollectionService {
   @override
   void startListening(String uid, String albumId, int totalStickers) {}
   @override
+  void stopListening() {
+    stops++;
+  }
+
+  @override
   Future<Map<String, int>> loadAlbumProgress(
     String uid,
     String albumId,
@@ -65,13 +87,14 @@ class _Collection extends ChangeNotifier implements CollectionService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Widget _screen(_Collection collection, Widget child) => MultiProvider(
-  providers: [
-    ChangeNotifierProvider<AuthService>(create: (_) => _Auth()),
-    ChangeNotifierProvider<CollectionService>.value(value: collection),
-  ],
-  child: MaterialApp(home: child),
-);
+Widget _screen(_Collection collection, Widget child, {_Auth? auth}) =>
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthService>(create: (_) => auth ?? _Auth()),
+        ChangeNotifierProvider<CollectionService>.value(value: collection),
+      ],
+      child: MaterialApp(home: child),
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -119,6 +142,19 @@ void main() {
       collection.notifyListeners();
       await tester.pump();
       expect(button().onPressed, isNotNull);
+      expect(
+        tester.getCenter(find.text('COPY MISSING')).dy,
+        closeTo(
+          tester
+              .getCenter(
+                find.text(
+                  'A long existing username that must remain supported',
+                ),
+              )
+              .dy,
+          1,
+        ),
+      );
       await tester.tap(find.text('COPY MISSING'));
       await tester.pump();
       expect(clipboard, ids.skip(1).join(', '));
@@ -126,6 +162,13 @@ void main() {
         find.text('Copied ${ids.length - 1} missing stickers'),
         findsOneWidget,
       );
+      expect(tester.takeException(), isNull);
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pump();
+      expect(find.text('COPY'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       collection.dispose();
@@ -194,6 +237,14 @@ void main() {
       expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(find.text('1/992'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      final albumsTop = tester.getTopLeft(find.byType(RefreshIndicator)).dy;
+      collection.progressGate!.complete({'collected': 10, 'total': 432});
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getTopLeft(find.byType(RefreshIndicator)).dy, albumsTop);
+      collection.progressGate = Completer<Map<String, int>>();
+      await tester.tap(find.byTooltip('Refresh progress'));
+      await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
       collection.progressGate!.complete({'collected': 10, 'total': 432});
       await tester.pump();
@@ -202,6 +253,70 @@ void main() {
       StickerRepository.clear();
     },
   );
+
+  testWidgets(
+    'logout cancel preserves the session; confirmation logs out once',
+    (tester) async {
+      final collection = _Collection();
+      final auth = _Auth();
+      await tester.pumpWidget(
+        _screen(collection, const AlbumSelectScreen(), auth: auth),
+      );
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
+      await tester.tap(find.byTooltip('Logout'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('LOG OUT?'), findsOneWidget);
+      expect(auth.logoutCalls, 0);
+      expect(collection.stops, 0);
+      await tester.tap(find.text('CANCEL'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.logoutCalls, 0);
+      expect(collection.stops, 0);
+      await tester.tap(find.byTooltip('Logout'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.tap(find.text('LOG OUT'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(auth.logoutCalls, 1);
+      expect(collection.stops, 1);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      collection.dispose();
+    },
+  );
+
+  testWidgets('failed logout keeps the collection and reports an error', (
+    tester,
+  ) async {
+    final collection = _Collection();
+    final auth = _Auth()..logoutFailure = StateError('sign-out failed');
+    await tester.pumpWidget(
+      _screen(collection, const AlbumSelectScreen(), auth: auth),
+    );
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump();
+    await tester.tap(find.byTooltip('Logout'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.tap(find.text('LOG OUT'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(auth.isLoggedIn, isTrue);
+    expect(collection.stops, 0);
+    expect(find.text('Could not log out. Please try again.'), findsOneWidget);
+    expect(find.byType(AlbumSelectScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    collection.dispose();
+  });
 
   testWidgets(
     'long usernames keep navigation and export controls reachable at large text',
