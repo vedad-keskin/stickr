@@ -10,8 +10,8 @@ import 'package:stickr/data/repositories/sticker_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final first = AlbumRepository.albums.first;
-  final second = AlbumRepository.albums.last;
+  final first = AlbumRepository.albums.singleWhere((a) => a.id == 'wc2026');
+  final second = AlbumRepository.albums.singleWhere((a) => a.id == 'paniniwc2026');
   late Completer<ByteData?> delayedSecond;
 
   ByteData bytesFor(String asset) =>

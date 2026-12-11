@@ -21,6 +21,23 @@ class AppStrings {
   }
 
   static const _bosnian = {
+    'CHOOSE YOUR USERNAME': 'ODABERITE KORISNIČKO IME',
+    'EDIT USERNAME': 'UREDI KORISNIČKO IME',
+    'SAVE & CONTINUE': 'SAČUVAJ I NASTAVI',
+    'SAVE USERNAME': 'SAČUVAJ IME',
+    'Edit username': 'Uredi korisničko ime',
+    'YOUR PROFILE': 'VAŠ PROFIL',
+    'Loading your username...': 'Učitavanje korisničkog imena...',
+    'Your name in Stickr. You can change it in Account.':
+        'Vaše ime u Stickru. Možete ga promijeniti u postavkama računa.',
+    '3–64 characters. Duplicate names are allowed.':
+        '3–64 znaka. Imena ne moraju biti jedinstvena.',
+    'Username cannot contain control characters.':
+        'Ime ne smije sadržavati kontrolne znakove.',
+    'Could not load your username. Check your connection and retry.':
+        'Ime nije učitano. Provjerite vezu i pokušajte ponovo.',
+    'Could not confirm username save. Check your connection and retry.':
+        'Čuvanje imena nije potvrđeno. Provjerite vezu i pokušajte ponovo.',
     'Guest': 'Gost',
     'Account': 'Račun',
     'Continue as guest': 'Nastavi kao gost',
@@ -28,8 +45,6 @@ class AppStrings {
     'Continue with Google to keep your collections and access them on another phone.':
         'Nastavite putem Googlea da sačuvate svoje kolekcije i pristupite im na drugom telefonu.',
     'Connect Google': 'Poveži Google',
-    'Connect Google to protect your collection':
-        'Povežite Google da sačuvate kolekciju',
     'Guest collection': 'Kolekcija gosta',
     'Connected to Google': 'Povezano s Googleom',
     'Guest progress belongs to this installation. Connect Google to restore it or use it on other devices.':

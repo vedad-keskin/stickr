@@ -48,6 +48,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && !_openingAlbum) {
+      context.read<AuthService>().loadProfile();
       _loadAllAlbumProgress();
     }
   }
@@ -178,7 +179,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
         title: Text(
           context.tr('LOG OUT?'),
           style: GoogleFonts.orbitron(
-            color: AppColors.textPrimary,
+            color: AppColors.brandCream,
             fontSize: 18,
             fontWeight: FontWeight.bold,
             letterSpacing: 1,
@@ -258,21 +259,12 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
 
   Future<void> _openAccount() async {
     final auth = context.read<AuthService>();
-    final previousUid = auth.uid;
     auth.clearError();
+    auth.loadProfile();
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
-    if (!mounted || !auth.isLoggedIn || auth.uid == previousUid) return;
-    _progressGeneration++;
-    context.read<CollectionService>().stopListening();
-    StickerRepository.clear();
-    setState(() {
-      _albumProgress.clear();
-      _loadingProgress = true;
-      _refreshingProgress = false;
-    });
-    await _loadAllAlbumProgress();
+    if (mounted) await _loadAllAlbumProgress();
   }
 
   Future<void> _openAlbum(BuildContext context, Album album) async {
@@ -473,18 +465,6 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                if (auth.isGuest)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: TextButton.icon(
-                      onPressed: auth.isLoading ? null : _openAccount,
-                      icon: const Icon(Icons.cloud_upload_outlined),
-                      label: Text(
-                        context.tr('Connect Google to protect your collection'),
-                      ),
-                    ),
-                  ),
 
                 // Title
                 Text(

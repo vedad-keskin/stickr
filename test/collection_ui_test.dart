@@ -50,6 +50,12 @@ class _Auth extends ChangeNotifier implements AuthService {
   @override
   bool get isGuest => guest;
   @override
+  String? get profileError => null;
+  @override
+  bool get isProfileLoading => false;
+  @override
+  Future<void> loadProfile() async {}
+  @override
   User? get user => null;
   @override
   bool get hasGoogleConflict => conflict;
@@ -207,7 +213,7 @@ void main() {
     await tester.runAsync(() => GoogleFonts.pendingFonts());
     await tester.pump();
     expect(find.byTooltip('Logout'), findsNothing);
-    expect(find.text('Connect Google to protect your collection'), findsOneWidget);
+    expect(find.text('Connect Google to protect your collection'), findsNothing);
     await tester.tap(find.byTooltip('Account'));
     await advance();
     expect(find.byType(AccountScreen), findsOneWidget);
@@ -229,8 +235,11 @@ void main() {
     expect(collection.stops, 1);
     expect(find.byType(AccountScreen), findsNothing);
     expect(find.byTooltip('Logout'), findsOneWidget);
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump();
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
     collection.dispose();
   });
 
@@ -608,7 +617,7 @@ void main() {
   testWidgets(
     'copy is disabled for partial/wrong albums and exports the known collection',
     (tester) async {
-      final album = AlbumRepository.albums.first;
+      final album = AlbumRepository.albums.singleWhere((a) => a.id == 'wc2026');
       await tester.runAsync(() => StickerRepository.loadAlbum(album));
       final ids = StickerRepository.categories
           .expand(
@@ -696,7 +705,7 @@ void main() {
   testWidgets(
     'clipboard failures do not claim success or access disposed screens',
     (tester) async {
-      final album = AlbumRepository.albums.first;
+      final album = AlbumRepository.albums.singleWhere((a) => a.id == 'wc2026');
       await tester.runAsync(() => StickerRepository.loadAlbum(album));
       final collection = _Collection()..ready = true;
       final write = Completer<void>();
@@ -754,6 +763,10 @@ void main() {
       expect(find.byTooltip('Refresh progress'), findsNothing);
       expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(find.text('1/992'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('PANINI WORLD CUP 2026')).dy,
+        lessThan(tester.getTopLeft(find.text('WORLD CUP 2026')).dy),
+      );
       expect(tester.takeException(), isNull);
       final albumsTop = tester.getTopLeft(find.byType(RefreshIndicator)).dy;
       collection.progressGate!.complete({'collected': 10, 'total': 432});

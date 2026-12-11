@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/core/widgets/account_layout.dart';
 import 'package:stickr/core/localization/app_strings.dart';
 import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/services/collection_service.dart';
+import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/features/auth/username_screen.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -16,6 +22,7 @@ class AccountScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        icon: const Icon(Icons.cloud_outlined, color: AppColors.pitchGreenGlow),
         title: Text(context.tr('Open Google collection?')),
         content: Text(
           context.tr(
@@ -36,6 +43,8 @@ class AccountScreen extends StatelessWidget {
     );
     if (confirmed == true && context.mounted) {
       if (await auth.openGoogleCollection() && context.mounted) {
+        context.read<CollectionService>().stopListening();
+        StickerRepository.clear();
         Navigator.of(context).pop();
       }
     }
@@ -44,79 +53,120 @@ class AccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
-    return PopScope(
-      canPop: !auth.isLoading,
-      child: Scaffold(
-        appBar: AppBar(title: Text(context.tr('Account'))),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Icon(
-                auth.isGuest ? Icons.cloud_outlined : Icons.cloud_done,
-                size: 48,
-              ),
-              const SizedBox(height: 16),
-              Text(
+    return AccountLayout(
+      title: context.tr('Account').toUpperCase(),
+      busy: auth.isLoading,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Icon(
+            auth.isGuest ? Icons.cloud_outlined : Icons.cloud_done,
+            color: AppColors.pitchGreenGlow,
+            size: 48,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            auth.username ??
                 context.tr(
                   auth.isGuest ? 'Guest collection' : 'Connected to Google',
                 ),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                context.tr(
-                  auth.isGuest
-                      ? 'Guest progress belongs to this installation. Connect Google to restore it or use it on other devices.'
-                      : 'Sign in with the same Google account on any device to use this collection.',
-                ),
-              ),
-              if (auth.isGuest) ...[
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: auth.isLoading
-                      ? null
-                      : () => _connect(context, auth),
-                  child: Text(context.tr('Connect Google')),
-                ),
-              ] else if (auth.user?.email != null) ...[
-                const SizedBox(height: 16),
-                Text(auth.user!.email!),
-              ],
-              if (auth.isLoading)
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              if (auth.error != null)
-                Semantics(
-                  liveRegion: true,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Text(
-                      context.tr(auth.error!),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+            style: GoogleFonts.orbitron(
+              color: AppColors.brandCream,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (!auth.isGuest && auth.username != null) ...[
+            TextButton.icon(
+              onPressed: auth.isLoading
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UsernameScreen(),
                       ),
                     ),
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(context.tr('Edit username')),
+            ),
+            const SizedBox(height: 12),
+            Text(context.tr('Connected to Google')),
+          ],
+          const SizedBox(height: 12),
+          Text(
+            context.tr(
+              auth.isGuest
+                  ? 'Guest progress belongs to this installation. Connect Google to restore it or use it on other devices.'
+                  : 'Sign in with the same Google account on any device to use this collection.',
+            ),
+          ),
+          if (auth.isGuest) ...[
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: auth.isLoading ? null : () => _connect(context, auth),
+              child: Text(context.tr('Connect Google')),
+            ),
+          ] else if (auth.user?.email != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              auth.user!.email!,
+              style: GoogleFonts.orbitron(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+                height: 1.6,
+              ),
+            ),
+          ],
+          if (!auth.isGuest && auth.profileError != null) ...[
+            const SizedBox(height: 16),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                context.tr(auth.profileError!),
+                style: GoogleFonts.orbitron(
+                  color: AppColors.error,
+                  fontSize: 12,
+                  height: 1.6,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: auth.isProfileLoading ? null : auth.loadProfile,
+              child: Text(context.tr('Retry')),
+            ),
+          ],
+          if (auth.isLoading)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          if (auth.error != null)
+            Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(
+                  context.tr(auth.error!),
+                  style: GoogleFonts.orbitron(
+                    color: AppColors.error,
+                    fontSize: 12,
+                    height: 1.6,
                   ),
                 ),
-              if (auth.hasGoogleConflict) ...[
-                TextButton(
-                  onPressed: auth.isLoading
-                      ? null
-                      : () => _openExisting(context, auth),
-                  child: Text(context.tr('Open Google collection')),
-                ),
-                TextButton(
-                  onPressed: auth.isLoading ? null : auth.clearError,
-                  child: Text(context.tr('Keep guest collection')),
-                ),
-              ],
-            ],
-          ),
-        ),
+              ),
+            ),
+          if (auth.hasGoogleConflict) ...[
+            TextButton(
+              onPressed: auth.isLoading
+                  ? null
+                  : () => _openExisting(context, auth),
+              child: Text(context.tr('Open Google collection')),
+            ),
+            TextButton(
+              onPressed: auth.isLoading ? null : auth.clearError,
+              child: Text(context.tr('Keep guest collection')),
+            ),
+          ],
+        ],
       ),
     );
   }

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stickr/data/datasources/firebase_datasource.dart';
 import 'package:stickr/services/auth_service.dart';
 
 class _GoogleProvider extends Fake implements UserInfo {
@@ -33,6 +35,33 @@ class _Credential extends Fake implements UserCredential {
   _Credential(this.user);
   @override
   final User user;
+}
+
+class _Profiles extends Fake implements FirebaseDatasource {
+  final names = <String, String>{};
+  final reads = <String, Completer<String?>>{};
+  Object? failure;
+  int writes = 0;
+  Completer<void>? writeGate;
+  @override
+  Future<String?> getUsername(String uid) async {
+    if (failure != null) throw failure!;
+    return reads[uid] == null ? names[uid] : await reads[uid]!.future;
+  }
+
+  @override
+  Future<void> initializeUser(String uid, String name) async {
+    writes++;
+    await writeGate?.future;
+    if (failure != null) throw failure!;
+    names[uid] = name;
+  }
+}
+
+Future<void> settle() async {
+  for (var i = 0; i < 8; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
 }
 
 class _Auth extends Fake implements FirebaseAuth {
@@ -69,17 +98,158 @@ class _Auth extends Fake implements FirebaseAuth {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late _Auth backend;
+  late _Profiles profiles;
   late AuthService auth;
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     backend = _Auth();
+    profiles = _Profiles();
     auth = AuthService(
       auth: backend,
+      datasource: profiles,
       googleCredential: () async =>
           GoogleAuthProvider.credential(idToken: 'test'),
     );
   });
   tearDown(() => auth.dispose());
+
+  test(
+    'username validation trims edges, supports Bosnian and rejects controls',
+    () {
+      expect(AuthService.validateUsername('  Čiča Šime  '), isNull);
+      expect(AuthService.validateUsername('a' * 64), isNull);
+      for (final name in ['', ' ', '\u00a0\u2003\u3000', ' ab ']) {
+        expect(AuthService.validateUsername(name), 'Min 3 characters');
+      }
+      expect(AuthService.validateUsername('a' * 65), 'Max 64 characters');
+      for (final code in [
+        ...List.generate(32, (i) => i),
+        ...List.generate(33, (i) => i + 127),
+      ]) {
+        expect(
+          AuthService.validateUsername('A${String.fromCharCode(code)}B'),
+          'Username cannot contain control characters.',
+        );
+      }
+    },
+  );
+
+  test(
+    'confirmed missing name prompts once; save is trimmed, cached and reused',
+    () async {
+      await auth.signInWithGoogle();
+      await settle();
+      expect(auth.needsUsername, isTrue);
+      expect(await auth.saveUsername('  Čiča Šime  '), isTrue);
+      expect(auth.username, 'Čiča Šime');
+      expect(profiles.names['google'], 'Čiča Šime');
+      expect(auth.needsUsername, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('username_google'), 'Čiča Šime');
+      await auth.logout();
+      await auth.signInWithGoogle();
+      await settle();
+      expect(auth.username, 'Čiča Šime');
+      expect(auth.needsUsername, isFalse);
+    },
+  );
+
+  test('failed lookup cannot show setup or write a replacement name', () async {
+    profiles.failure = StateError('offline');
+    await auth.signInWithGoogle();
+    await settle();
+    expect(auth.needsUsername, isFalse);
+    expect(auth.profileError, isNotNull);
+    expect(await auth.saveUsername('New name'), isFalse);
+    expect(profiles.writes, 0);
+    profiles.failure = null;
+    profiles.names['google'] = 'Existing name';
+    await auth.loadProfile();
+    expect(auth.username, 'Existing name');
+    expect(auth.profileError, isNull);
+  });
+
+  test(
+    'restored cached name is usable offline and refreshes from another device',
+    () async {
+      auth.dispose();
+      SharedPreferences.setMockInitialValues({
+        'username_google': 'Cached name',
+      });
+      backend.currentUser = backend.google;
+      profiles.failure = StateError('offline');
+      auth = AuthService(auth: backend, datasource: profiles);
+      await settle();
+      expect(auth.username, 'Cached name');
+      expect(auth.needsUsername, isFalse);
+      profiles.failure = null;
+      profiles.names['google'] = 'New device name';
+      await auth.loadProfile();
+      expect(auth.username, 'New device name');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('username_google'), 'New device name');
+    },
+  );
+
+  test('username save failure keeps the old name and permits retry', () async {
+    profiles.names['google'] = 'Original';
+    await auth.signInWithGoogle();
+    await settle();
+    profiles.failure = StateError('permission-denied');
+    expect(await auth.saveUsername('Changed'), isFalse);
+    expect(auth.username, 'Original');
+    expect(auth.profileError, isNotNull);
+    profiles.failure = null;
+    expect(await auth.saveUsername('Changed'), isTrue);
+    expect(auth.username, 'Changed');
+  });
+
+  test(
+    'late username reads cannot overwrite edits or another session',
+    () async {
+      profiles.names['google'] = 'Original';
+      await auth.signInWithGoogle();
+      await settle();
+      final oldRead = Completer<String?>();
+      profiles.reads['google'] = oldRead;
+      final read = auth.loadProfile();
+      await settle();
+      expect(await auth.saveUsername('Edited'), isTrue);
+      oldRead.complete('Old value');
+      await read;
+      expect(auth.username, 'Edited');
+      final pending = Completer<String?>();
+      profiles.reads['google'] = pending;
+      final oldSession = auth.loadProfile();
+      await auth.logout();
+      await auth.continueAsGuest();
+      pending.complete('Previous account');
+      await oldSession;
+      expect(auth.username, isNull);
+      expect(auth.uid, 'guest');
+    },
+  );
+
+  testWidgets(
+    'a stalled lookup is bounded and late data cannot defeat a retry',
+    (tester) async {
+      profiles.reads['google'] = Completer<String?>();
+      await auth.signInWithGoogle();
+      await tester.runAsync(settle);
+      await tester.pump(const Duration(seconds: 9));
+      expect(auth.isProfileLoading, isFalse);
+      expect(auth.needsUsername, isFalse);
+      expect(auth.profileError, isNotNull);
+      final oldRead = profiles.reads.remove('google')!;
+      profiles.names['google'] = 'Fresh name';
+      await auth.loadProfile();
+      oldRead.complete('Late name');
+      await tester.pump();
+      expect(auth.username, 'Fresh name');
+    },
+  );
 
   test(
     'guest creation and repeated entry reuse the installation UID',
@@ -95,7 +265,7 @@ void main() {
   test('restoring a session needs no network or new anonymous account', () {
     auth.dispose();
     backend.currentUser = backend.guest;
-    auth = AuthService(auth: backend);
+    auth = AuthService(auth: backend, datasource: profiles);
     expect(auth.uid, 'guest');
     expect(backend.creations, 0);
   });
@@ -107,7 +277,9 @@ void main() {
       expect(await auth.signInWithGoogle(), isTrue);
       expect(auth.uid, 'guest');
       expect(auth.isGuest, isFalse);
-      expect(auth.username, 'Collector');
+      await settle();
+      expect(auth.username, isNull);
+      expect(auth.needsUsername, isTrue);
       expect(backend.guest.links, 1);
       expect(backend.logins, 0);
       expect(backend.creations, 1);
@@ -165,6 +337,7 @@ void main() {
       var canceled = true;
       auth = AuthService(
         auth: backend,
+        datasource: profiles,
         googleCredential: () async {
           if (canceled) {
             throw const GoogleSignInException(

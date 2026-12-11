@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/features/auth/widgets/stadium_intro.dart';
-import 'package:stickr/features/albums/album_select_screen.dart';
+import 'package:stickr/features/auth/profile_gate.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -14,7 +14,7 @@ class LoginScreen extends StatelessWidget {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 800),
-        pageBuilder: (_, a, b) => const AlbumSelectScreen(),
+        pageBuilder: (_, a, b) => const ProfileGate(),
         transitionsBuilder: (_, animation, a2, child) {
           return FadeTransition(
             opacity: CurvedAnimation(
@@ -146,7 +146,9 @@ class LoginScreen extends StatelessWidget {
                                   ),
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.orbitron(
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.brandCream.withValues(
+                                      alpha: 0.75,
+                                    ),
                                     fontSize: 12,
                                     height: 1.6,
                                   ),

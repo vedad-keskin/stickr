@@ -123,6 +123,27 @@ Verified on 2026-12-08:
   sessions, collisions, cancellation, failures/retries and duplicate requests.
   UI checks cover guest controls and confirmation before collection switching.
 
+## Usernames and account presentation (2026-12-11)
+
+- Google users choose a Stickr username when their profile has no valid name;
+  guests remain Guest. Account includes username editing. The app uses
+  `users/{uid}/username`, not the Google display name, throughout collections.
+- Names are 3–64 UTF-16 code units after trimming, support Unicode and interior
+  spaces, and need not be unique. Controls and line separators are rejected.
+  Firebase enforces canonical trimmed names, including Unicode whitespace.
+- Confirmed names are cached per UID. Failed/slow lookups show retry rather
+  than creating an empty profile. Cached names work offline; saves require
+  server confirmation and show a retry message after eight seconds without it.
+  Late responses cannot overwrite an edit or a different account's UI/cache.
+- Account, username and startup recovery share the stadium background, cream
+  Orbitron text, outlined panels and green actions. Dialog styling is shared.
+- Username-only rules were published and read back after emulator verification;
+  backups are in ignored `build/rules-before-username.json`. Existing isolation
+  and collection validation rules are unchanged. The current CLI requires
+  a `.json` rules filename for deployment: copy `database.rules` to a JSON file
+  and reference it from a temporary config, as done in
+  `build/firebase-username-deploy.json`.
+
 ## Logic hardening: step 4A
 
 Implemented on 2026-12-09:
@@ -290,11 +311,10 @@ the audit as a comparison baseline. Independent live retrieval was unavailable
   Both rule sets ran 189 scenarios each, plus profile-recovery checks. Tests write
   all 432 + 992 bundled sticker IDs and reject invalid prefixes, ranges, leading
   zeros, cross-album IDs and attempts through parent/atomic writes.
-- Usernames have a 64-character maximum in the rules and new-registration
-  validation. Existing account sign-in is not capped or silently truncated.
-  Registration reports the limit before creating an account. The basic
-  minimum-length/ASCII-blank check still counts raw characters rather than the
-  trimmed minimum. Own-data deletion stays allowed;
+- Username setup now validates 3–64 trimmed characters in the app and canonical
+  values in Firebase, with Unicode support and rejection of control characters
+  and line separators (see the current username section above). The original
+  registration flow has been retired. Own-data deletion stays allowed;
   Firebase skips `.validate` for deleted values. New albums require a rules
   update. Legacy cards accept only IDs 1 through 432. The importer skips unknown
   source IDs (including the zero index) while retaining the original legacy data

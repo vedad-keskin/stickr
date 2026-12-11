@@ -19,36 +19,54 @@ class AppTheme {
         onSurface: AppColors.textPrimary,
       ),
       useMaterial3: true,
-      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).copyWith(
-        headlineLarge: GoogleFonts.outfit(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.bold,
-          fontSize: 28,
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.cardBorderUncollected),
         ),
-        headlineMedium: GoogleFonts.outfit(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.bold,
-          fontSize: 22,
-        ),
-        titleLarge: GoogleFonts.outfit(
-          color: AppColors.textPrimary,
+        titleTextStyle: GoogleFonts.orbitron(
+          color: AppColors.brandCream,
+          fontSize: 17,
           fontWeight: FontWeight.w600,
-          fontSize: 18,
         ),
-        bodyLarge: GoogleFonts.inter(
-          color: AppColors.textPrimary,
-          fontSize: 16,
-        ),
-        bodyMedium: GoogleFonts.inter(
+        contentTextStyle: GoogleFonts.orbitron(
           color: AppColors.textSecondary,
-          fontSize: 14,
-        ),
-        labelLarge: GoogleFonts.orbitron(
-          color: AppColors.goalGold,
-          fontWeight: FontWeight.bold,
-          fontSize: 14,
+          fontSize: 12,
+          height: 1.7,
         ),
       ),
+      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme)
+          .copyWith(
+            headlineLarge: GoogleFonts.outfit(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 28,
+            ),
+            headlineMedium: GoogleFonts.outfit(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: 22,
+            ),
+            titleLarge: GoogleFonts.outfit(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+              fontSize: 18,
+            ),
+            bodyLarge: GoogleFonts.inter(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+            ),
+            bodyMedium: GoogleFonts.inter(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
+            labelLarge: GoogleFonts.orbitron(
+              color: AppColors.goalGold,
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+          ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
@@ -62,7 +80,10 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-          borderSide: const BorderSide(color: AppColors.pitchGreenLight, width: 2),
+          borderSide: const BorderSide(
+            color: AppColors.pitchGreenLight,
+            width: 2,
+          ),
         ),
         hintStyle: GoogleFonts.inter(color: AppColors.textMuted),
         labelStyle: GoogleFonts.inter(color: AppColors.textSecondary),

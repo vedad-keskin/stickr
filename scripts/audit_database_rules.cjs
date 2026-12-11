@@ -64,6 +64,12 @@ async function main() {
     ['Unicode username at maximum is allowed', 'normal', 'PUT', `${A}/username`, '\u010d'.repeat(64), a.token, true],
     ['username containing only t stays supported', 'normal', 'PUT', `${A}/username`, 'ttt', a.token, true],
     ['Unicode username stays supported', 'normal', 'PUT', `${A}/username`, '\u010d\u0107\u0161', a.token, true],
+    ['username with interior spaces is allowed', 'normal', 'PUT', `${A}/username`, 'A Č Š', a.token, true],
+    ['username with emoji is allowed', 'normal', 'PUT', `${A}/username`, 'A⚽😀', a.token, true],
+    ...['A\u2028B', 'A\u2029B'].map(name =>
+      [`reject line separator ${JSON.stringify(name)}`, 'validation', 'PUT', `${A}/username`, name, a.token, false]),
+    ...[' Alice', 'Alice ', '\u00a0Alice', 'Alice\u00a0', '\u2003Alice', 'Alice\u2003', '\ufeffAlice', 'Alice\ufeff', '\u3000\u3000\u3000', 'A\tB', 'A\nB', 'A\rB', 'A\x00B', 'A\x1fB', 'A\x7fB', 'A\x85B', 'A\x9fB'].map(name =>
+      [`reject noncanonical/control username ${JSON.stringify(name)}`, 'validation', 'PUT', `${A}/username`, name, a.token, false]),
     ['collected true is allowed', 'normal', 'PUT', `${A}/albums/wc2026/2`, true, a.token, true],
     ['explicit false is allowed', 'normal', 'PUT', `${A}/albums/wc2026/1`, false, a.token, true],
     ['second album numeric-string ID is allowed', 'normal', 'PUT', `${A}/albums/paniniwc2026/00`, false, a.token, true],

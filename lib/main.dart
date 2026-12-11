@@ -6,7 +6,9 @@ import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/splash/stickr_splash.dart';
 import 'package:stickr/features/auth/login_screen.dart';
-import 'package:stickr/features/albums/album_select_screen.dart';
+import 'package:stickr/features/auth/profile_gate.dart';
+import 'package:stickr/core/widgets/account_layout.dart';
+import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/localization/app_strings.dart';
 import 'package:stickr/services/language_service.dart';
 
@@ -80,7 +82,7 @@ class _HomeRouter extends StatelessWidget {
     return Consumer<AuthService>(
       builder: (context, auth, _) {
         if (auth.isLoggedIn) {
-          return const AlbumSelectScreen();
+          return const ProfileGate();
         }
         return const LoginScreen();
       },
@@ -95,36 +97,23 @@ class _StartupErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.refresh, size: 64, color: Colors.white38),
-              const SizedBox(height: 24),
-              Text(
-                context.tr('Unable to start Stickr'),
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                context.tr(
-                  'Something went wrong while starting the app. Please try again.',
-                ),
-                style: Theme.of(context).textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: onRetry,
-                child: Text(context.tr('Retry')),
-              ),
-            ],
+    return AccountLayout(
+      title: context.tr('Unable to start Stickr'),
+      showBack: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.refresh, size: 48, color: AppColors.pitchGreenGlow),
+          const SizedBox(height: 24),
+          Text(
+            context.tr(
+              'Something went wrong while starting the app. Please try again.',
+            ),
+            textAlign: TextAlign.center,
           ),
-        ),
+          const SizedBox(height: 24),
+          FilledButton(onPressed: onRetry, child: Text(context.tr('Retry'))),
+        ],
       ),
     );
   }
