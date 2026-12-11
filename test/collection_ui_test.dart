@@ -18,6 +18,7 @@ import 'package:stickr/features/credits/credits_screen.dart';
 import 'package:stickr/features/categories/category_select_screen.dart';
 import 'package:stickr/features/auth/login_screen.dart';
 import 'package:stickr/features/auth/account_screen.dart';
+import 'package:stickr/features/auth/profile_gate.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
 import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
@@ -184,6 +185,7 @@ void main() {
       data: const MediaQueryData(textScaler: TextScaler.linear(2)),
       child: Scaffold(body: SizedBox(width: 360, child: CollectionStats(
         username: 'nami', collectedCount: 432, totalStickers: 432,
+        onProfile: () {},
         onBack: () {},
         trailing: LayoutBuilder(builder: (context, constraints) => SizedBox(
           width: constraints.maxWidth,
@@ -197,6 +199,80 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  Future<void> advanceProfile(WidgetTester tester) async {
+    await tester.pump();
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  for (final page in ['home', 'categories', 'stickers']) {
+    testWidgets('$page username opens Account and returns to the same page', (tester) async {
+      final album = AlbumRepository.albums.first;
+      await tester.runAsync(() async {
+        await Future.wait(AlbumRepository.albums.map(StickerRepository.loadAlbumCounts));
+        await StickerRepository.loadAlbum(album);
+      });
+      final collection = _Collection();
+      final auth = _Auth()..displayName = 'Collector';
+      final screen = switch (page) {
+        'home' => const AlbumSelectScreen(),
+        'categories' => CategorySelectScreen(album: album),
+        _ => StickerPageScreen(album: album, initialPage: 2),
+      };
+      await tester.pumpWidget(_screen(collection, screen, auth: auth));
+      await advanceProfile(tester);
+      await tester.tap(find.text('Collector'));
+      await advanceProfile(tester);
+      expect(find.byType(AccountScreen), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await advanceProfile(tester);
+      expect(find.byType(AccountScreen), findsNothing);
+      expect(find.text('Collector'), findsOneWidget);
+      if (page == 'stickers') {
+        expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 2);
+      }
+      expect(collection.stops, 0);
+      expect(collection.toggleCalls, 0);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      collection.dispose();
+      StickerRepository.clear();
+    });
+  }
+
+  testWidgets('switching accounts from a category returns home without stale collection pages', (tester) async {
+    await tester.runAsync(() => Future.wait(
+      AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
+    ));
+    final collection = _Collection();
+    final auth = _Auth()..guest = true;
+    await tester.pumpWidget(_screen(collection, const ProfileGate(), auth: auth));
+    await advanceProfile(tester);
+    await tester.tap(find.text('WORLD CUP 2026'));
+    await advanceProfile(tester);
+    expect(find.byType(CategorySelectScreen), findsOneWidget);
+    await tester.tap(find.text(auth.displayName));
+    await advanceProfile(tester);
+    await tester.tap(find.text('Connect Google'));
+    await advanceProfile(tester);
+    await tester.tap(find.text('Open Google collection'));
+    await advanceProfile(tester);
+    await tester.tap(find.text('Open collection'));
+    await advanceProfile(tester);
+    expect(find.byType(CategorySelectScreen), findsNothing);
+    expect(find.byType(AccountScreen), findsNothing);
+    expect(find.byType(AlbumSelectScreen), findsOneWidget);
+    expect(collection.stops, 1);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    collection.dispose();
+    StickerRepository.clear();
+  });
 
   testWidgets('guest account controls require confirmation before switching collections', (tester) async {
     Future<void> advance() async {
@@ -871,6 +947,7 @@ void main() {
                     'A very long existing username that must remain supported',
                 onBack: () {},
                 onLogout: () {},
+                onProfile: () {},
                 trailing: TextButton(
                   onPressed: () {},
                   child: const Text('COPY MISSING'),

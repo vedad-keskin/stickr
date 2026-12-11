@@ -10,6 +10,7 @@ import 'package:stickr/core/widgets/loading_indicator.dart';
 import 'package:stickr/data/models/album.dart';
 import 'package:stickr/data/repositories/sticker_repository.dart';
 import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/features/auth/account_screen.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
@@ -24,6 +25,7 @@ class CategorySelectScreen extends StatefulWidget {
 }
 
 class _CategorySelectScreenState extends State<CategorySelectScreen> {
+  late final _sessionUid = context.read<AuthService>().uid;
   @override
   void initState() {
     super.initState();
@@ -31,7 +33,7 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
       if (!mounted) return;
       final auth = context.read<AuthService>();
       final collection = context.read<CollectionService>();
-      if (auth.isLoggedIn) {
+      if (auth.isLoggedIn && auth.uid == _sessionUid) {
         collection.startListening(
           auth.uid,
           widget.album.id,
@@ -151,6 +153,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
+    if (!auth.isLoggedIn || auth.uid != _sessionUid) {
+      return const SizedBox.shrink();
+    }
     final categories = StickerRepository.categories;
 
     return Scaffold(
@@ -168,6 +173,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                         auth.username ??
                         context.tr(auth.isGuest ? 'Guest' : 'Player'),
                     syncError: collection.syncError,
+                    onProfile: auth.isLoading
+                        ? null
+                        : () => AccountScreen.open(context),
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
                     trailing: Tooltip(

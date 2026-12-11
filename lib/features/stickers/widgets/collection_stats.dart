@@ -9,6 +9,7 @@ class CollectionStats extends StatelessWidget {
   final int collectedCount;
   final int totalStickers;
   final String username;
+  final VoidCallback? onProfile;
   final VoidCallback? onLogout;
   final VoidCallback? onBack;
   final Widget? trailing;
@@ -19,6 +20,7 @@ class CollectionStats extends StatelessWidget {
     required this.collectedCount,
     required this.totalStickers,
     required this.username,
+    this.onProfile,
     this.onLogout,
     this.onBack,
     this.trailing,
@@ -48,7 +50,7 @@ class CollectionStats extends StatelessWidget {
                   0.0,
                   double.infinity,
                 );
-                final nameLabel = Text(
+                final nameText = Text(
                   username,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -59,6 +61,17 @@ class CollectionStats extends StatelessWidget {
                     letterSpacing: 1.2,
                   ),
                 );
+                final nameLabel = onProfile == null
+                    ? nameText
+                    : TextButton(
+                        onPressed: onProfile,
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(48, 48),
+                          alignment: Alignment.centerLeft,
+                        ),
+                        child: nameText,
+                      );
                 return Row(
                   children: [
                     if (onBack != null) ...[

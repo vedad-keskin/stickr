@@ -8,6 +8,7 @@ import 'package:stickr/core/widgets/loading_indicator.dart';
 import 'package:stickr/data/models/album.dart';
 import 'package:stickr/data/repositories/sticker_repository.dart';
 import 'package:stickr/services/auth_service.dart';
+import 'package:stickr/features/auth/account_screen.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/stickers/sticker_page_transition.dart';
 import 'package:stickr/features/stickers/widgets/sticker_page.dart';
@@ -30,6 +31,7 @@ class StickerPageScreen extends StatefulWidget {
 }
 
 class _StickerPageScreenState extends State<StickerPageScreen> {
+  late final _sessionUid = context.read<AuthService>().uid;
   late PageController _pageController;
   late int _currentPage;
 
@@ -49,6 +51,9 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
+    if (!auth.isLoggedIn || auth.uid != _sessionUid) {
+      return const SizedBox.shrink();
+    }
     final totalPages = StickerRepository.totalPages;
 
     return Scaffold(
@@ -66,6 +71,9 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                         auth.username ??
                         context.tr(auth.isGuest ? 'Guest' : 'Player'),
                     syncError: collection.syncError,
+                    onProfile: auth.isLoading
+                        ? null
+                        : () => AccountScreen.open(context),
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
                   );

@@ -258,12 +258,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
   }
 
   Future<void> _openAccount() async {
-    final auth = context.read<AuthService>();
-    auth.clearError();
-    auth.loadProfile();
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
+    await AccountScreen.open(context);
     if (mounted) await _loadAllAlbumProgress();
   }
 
@@ -393,16 +388,24 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          auth.username ??
-                              context.tr(auth.isGuest ? 'Guest' : 'Player'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.orbitron(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
+                        child: TextButton(
+                          onPressed: auth.isLoading ? null : _openAccount,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(48, 48),
+                            alignment: Alignment.centerLeft,
+                          ),
+                          child: Text(
+                            auth.username ??
+                                context.tr(auth.isGuest ? 'Guest' : 'Player'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.orbitron(
+                              color: AppColors.textPrimary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 2,
+                            ),
                           ),
                         ),
                       ),

@@ -12,6 +12,25 @@ import 'package:stickr/features/auth/username_screen.dart';
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
+  static Future<void> open(BuildContext context) async {
+    final auth = context.read<AuthService>();
+    if (!auth.isLoggedIn || auth.isLoading) return;
+    final uid = auth.uid;
+    final wasGuest = auth.isGuest;
+    final navigator = Navigator.of(context);
+    auth.clearError();
+    auth.loadProfile();
+    await navigator.push(
+      MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
+    );
+    if (navigator.mounted &&
+        auth.isLoggedIn &&
+        (auth.uid != uid || (wasGuest && !auth.isGuest))) {
+      // Resolve the new profile at home before reopening a collection.
+      navigator.popUntil((route) => route.isFirst);
+    }
+  }
+
   Future<void> _connect(BuildContext context, AuthService auth) async {
     if (await auth.signInWithGoogle() && context.mounted) {
       Navigator.of(context).pop();
