@@ -23,11 +23,13 @@ and navy `#020B22`; the artwork is the visual source of truth.
 - Google Play / Android first, with the current English interface.
 - Existing albums: World Cup 2026 (`wc2026`) and Panini World Cup 2026
   (`paniniwc2026`). Content and artwork usage rights remain a release review task.
-- Preserve existing accounts, user IDs, album IDs, and collection progress.
+- Guest access uses Firebase Anonymous Authentication; Google sign-in is optional
+  for recovery and simultaneous access from multiple devices.
 - Keep the existing Firebase project and data. Changing the Android ID requires
   matching Firebase app configuration, not a new database or new user accounts.
-- Preserve compatibility with the current `@packvault.local` login mapping until
-  a tested account migration is explicitly implemented.
+- Username/password login and registration are discontinued by the owner's
+  decision on 2026-12-11. Existing authenticated installations can connect Google;
+  no bulk account/data deletion is part of this change.
 - Confirm distribution countries, target audience, support contact, and account
   recovery approach before completing the store setup.
 
@@ -57,8 +59,8 @@ ignored by Git. The approved master in `design/brand/` remains versioned.
 - The existing iOS app already displays Stickr. Its registered bundle ID
   `com.packvault.app` is retained with its matching Firebase iOS configuration;
   an iOS bundle-ID migration is outside this Android release step.
-- Firebase project ID `pack-vault-be672`, database/storage URLs, and the
-  `@packvault.local` authentication domain are intentional compatibility values.
+- Firebase project ID `pack-vault-be672` and database/storage URLs are unchanged.
+  The retired `@packvault.local` login mapping is no longer used by the app.
 - The owner registered `com.stickr.app` in the existing Firebase project and
   supplied its issued SDK configuration. Both `google-services.json` copies,
   `lib/firebase_options.dart`, and `firebase.json` now use Android Firebase app
@@ -90,6 +92,36 @@ Verified on 2026-12-08:
 - The old `com.packvault.app` installation remains installed alongside Stickr.
 - These were startup smoke tests; collection/synchronization flows still need
   the step-4 logic audit.
+
+## Guest access and Google sign-in (2026-12-11)
+
+- Welcome offers **Continue as guest** or **Continue with Google**. Initial
+  guest creation requires internet; restored sessions reuse the installation's
+  Firebase UID and the existing collection cache/offline queue.
+- Album screen > Account connects Google to the current UID, preserving all
+  albums. Guests cannot log out accidentally. Google users can sign out and
+  sign back in on any number of devices; same-sticker conflicts keep the last
+  server-accepted value.
+- If Google already belongs to another UID, linking leaves the guest intact.
+  Opening the existing Google collection requires an explicit warning and
+  confirmation. Guest progress is not merged or copied; the old guest UID is
+  left behind. Cancel/retry keeps the current collection.
+- Firebase Anonymous and Google providers are enabled. Email/password sign-in
+  is disabled. Android SHA-1 and SHA-256 fingerprints for this machine's debug
+  key are registered, and both Android SDK config copies include Google OAuth.
+- Before Play testing, register **Play Console > App integrity > App signing >
+  App signing key certificate** SHA-1 and SHA-256 in the Firebase Android app.
+  Register the release/upload key too if installing builds signed with it
+  directly. Download the updated `google-services.json` after adding keys.
+- Google native sign-in still needs a real Android device check. No Android
+  device was attached during this change. iOS Google client/URL-scheme setup
+  remains outside this Android release.
+- Deletion, privacy pages and Data safety declarations remain deferred release
+  tasks. Anonymous guest data is cloud-backed, not local-only.
+- Automated checks: `flutter test`; `flutter analyze --no-fatal-infos`;
+  `flutter build apk --debug`. Auth tests cover UID preservation, restored
+  sessions, collisions, cancellation, failures/retries and duplicate requests.
+  UI checks cover guest controls and confirmation before collection switching.
 
 ## Logic hardening: step 4A
 

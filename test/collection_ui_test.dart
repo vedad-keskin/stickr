@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -16,6 +17,7 @@ import 'package:stickr/features/albums/album_select_screen.dart';
 import 'package:stickr/features/credits/credits_screen.dart';
 import 'package:stickr/features/categories/category_select_screen.dart';
 import 'package:stickr/features/auth/login_screen.dart';
+import 'package:stickr/features/auth/account_screen.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
 import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
@@ -29,6 +31,11 @@ class _Auth extends ChangeNotifier implements AuthService {
   String displayName = 'A long existing username that must remain supported';
   int logoutCalls = 0;
   bool loggedIn = true;
+  bool guest = false;
+  bool conflict = false;
+  String currentUid = 'test';
+  int googleCalls = 0;
+  int switches = 0;
   Object? logoutFailure;
   @override
   bool get isLoggedIn => loggedIn;
@@ -37,11 +44,33 @@ class _Auth extends ChangeNotifier implements AuthService {
   @override
   String? get error => null;
   @override
-  String get uid => 'test';
+  String get uid => currentUid;
   @override
   String get username => displayName;
   @override
-  String? get profileError => null;
+  bool get isGuest => guest;
+  @override
+  User? get user => null;
+  @override
+  bool get hasGoogleConflict => conflict;
+  @override
+  void clearError() { conflict = false; notifyListeners(); }
+  @override
+  Future<bool> signInWithGoogle() async {
+    googleCalls++;
+    conflict = true;
+    notifyListeners();
+    return false;
+  }
+  @override
+  Future<bool> openGoogleCollection() async {
+    switches++;
+    currentUid = 'google';
+    guest = false;
+    conflict = false;
+    notifyListeners();
+    return true;
+  }
   @override
   Future<void> logout() async {
     logoutCalls++;
@@ -162,6 +191,68 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('guest account controls require confirmation before switching collections', (tester) async {
+    Future<void> advance() async {
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+    }
+    await tester.runAsync(() => Future.wait(
+      AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
+    ));
+    final auth = _Auth()..guest = true;
+    final collection = _Collection();
+    await tester.pumpWidget(_screen(collection, const AlbumSelectScreen(), auth: auth));
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump();
+    expect(find.byTooltip('Logout'), findsNothing);
+    expect(find.text('Connect Google to protect your collection'), findsOneWidget);
+    await tester.tap(find.byTooltip('Account'));
+    await advance();
+    expect(find.byType(AccountScreen), findsOneWidget);
+    expect(find.textContaining('Guest progress belongs'), findsOneWidget);
+    await tester.tap(find.text('Connect Google'));
+    await advance();
+    expect(auth.googleCalls, 1);
+    expect(auth.currentUid, 'test');
+    await tester.tap(find.text('Open Google collection'));
+    await advance();
+    await tester.tap(find.text('CANCEL'));
+    await advance();
+    expect(auth.switches, 0);
+    await tester.tap(find.text('Open Google collection'));
+    await advance();
+    await tester.tap(find.text('Open collection'));
+    await advance();
+    expect(auth.switches, 1);
+    expect(collection.stops, 1);
+    expect(find.byType(AccountScreen), findsNothing);
+    expect(find.byTooltip('Logout'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    collection.dispose();
+  });
+
+  testWidgets('welcome offers guest and Google entry without password fields at large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final collection = _Collection();
+    await tester.pumpWidget(_screen(collection, const MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(2)),
+      child: LoginScreen(),
+    )));
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump();
+    expect(find.text('Continue as guest'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    collection.dispose();
+  });
 
   for (final album in AlbumRepository.albums) {
     testWidgets('${album.id} short slow swipes turn pages without toggling stickers', (tester) async {
@@ -502,7 +593,7 @@ void main() {
       await tester.pump();
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(selector, findsNothing);
-      expect(find.text('KORISNIČKO IME'), findsOneWidget);
+      expect(find.text('Nastavi kao gost'), findsOneWidget);
       final restarted = LanguageService(deviceLocale: const Locale('en'));
       await restarted.load();
       expect(restarted.locale, const Locale('bs'));

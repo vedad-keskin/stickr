@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/features/auth/widgets/stadium_intro.dart';
-import 'package:stickr/features/auth/widgets/login_form.dart';
-import 'package:stickr/features/auth/register_screen.dart';
 import 'package:stickr/features/albums/album_select_screen.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -30,25 +28,11 @@ class LoginScreen extends StatelessWidget {
     );
   }
 
-  void _navigateToRegister(BuildContext context) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, a, b) => const RegisterScreen(),
-        transitionsBuilder: (_, animation, __, child) {
-          return SlideTransition(
-            position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
-                .animate(
-                  CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                  ),
-                ),
-            child: child,
-          );
-        },
-      ),
-    );
+  Future<void> _enter(
+    BuildContext context,
+    Future<bool> Function() signIn,
+  ) async {
+    if (await signIn() && context.mounted) _navigateToAlbum(context);
   }
 
   @override
@@ -116,53 +100,85 @@ class LoginScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
 
-                    // Login form
                     Consumer<AuthService>(
                       builder: (context, auth, _) {
-                        return LoginForm(
-                          isLoading: auth.isLoading,
-                          error: auth.error,
-                          onSubmit: (username, password) async {
-                            final success = await auth.login(
-                              username,
-                              password,
-                            );
-                            if (success && context.mounted) {
-                              _navigateToAlbum(context);
-                            }
-                            return success;
-                          },
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Register link
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          context.tr("Don't have an account? "),
-                          style: GoogleFonts.orbitron(
-                            color: AppColors.textMuted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => _navigateToRegister(context),
-                          child: Text(
-                            context.tr('SIGN UP'),
-                            style: GoogleFonts.orbitron(
-                              color: AppColors.goalGold,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 2,
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 400),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  context.tr('YOUR STICKER COLLECTION'),
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.orbitron(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                const SizedBox(height: 24),
+                                FilledButton(
+                                  onPressed: auth.isLoading
+                                      ? null
+                                      : () => _enter(
+                                          context,
+                                          auth.continueAsGuest,
+                                        ),
+                                  child: Text(context.tr('Continue as guest')),
+                                ),
+                                const SizedBox(height: 12),
+                                OutlinedButton(
+                                  onPressed: auth.isLoading
+                                      ? null
+                                      : () => _enter(
+                                          context,
+                                          auth.signInWithGoogle,
+                                        ),
+                                  child: Text(
+                                    context.tr('Continue with Google'),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  context.tr(
+                                    'Continue with Google to keep your collections and access them on another phone.',
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.orbitron(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12,
+                                    height: 1.6,
+                                  ),
+                                ),
+                                if (auth.isLoading)
+                                  const Padding(
+                                    padding: EdgeInsets.all(16),
+                                    child: Center(
+                                      child: CircularProgressIndicator(),
+                                    ),
+                                  ),
+                                if (auth.error != null)
+                                  Semantics(
+                                    liveRegion: true,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 16),
+                                      child: Text(
+                                        context.tr(auth.error!),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.error,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ],
                 ),

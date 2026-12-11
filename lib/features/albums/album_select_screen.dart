@@ -13,6 +13,7 @@ import 'package:stickr/data/repositories/sticker_repository.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/auth/login_screen.dart';
+import 'package:stickr/features/auth/account_screen.dart';
 import 'package:stickr/features/categories/category_select_screen.dart';
 import 'package:stickr/services/language_service.dart';
 import 'package:stickr/core/localization/app_strings.dart';
@@ -255,6 +256,25 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
     );
   }
 
+  Future<void> _openAccount() async {
+    final auth = context.read<AuthService>();
+    final previousUid = auth.uid;
+    auth.clearError();
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const AccountScreen()));
+    if (!mounted || !auth.isLoggedIn || auth.uid == previousUid) return;
+    _progressGeneration++;
+    context.read<CollectionService>().stopListening();
+    StickerRepository.clear();
+    setState(() {
+      _albumProgress.clear();
+      _loadingProgress = true;
+      _refreshingProgress = false;
+    });
+    await _loadAllAlbumProgress();
+  }
+
   Future<void> _openAlbum(BuildContext context, Album album) async {
     if (_openingAlbum) return;
     final auth = context.read<AuthService>();
@@ -382,7 +402,8 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          auth.username ?? context.tr('Player'),
+                          auth.username ??
+                              context.tr(auth.isGuest ? 'Guest' : 'Player'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.orbitron(
@@ -426,37 +447,41 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                         },
                       ),
                       IconButton(
-                        onPressed: () => _onLogout(context),
-                        icon: const Icon(
-                          Icons.logout,
-                          color: AppColors.textMuted,
+                        onPressed: auth.isLoading ? null : _openAccount,
+                        icon: Icon(
+                          auth.isGuest
+                              ? Icons.cloud_outlined
+                              : Icons.cloud_done,
+                          color: AppColors.pitchGreenGlow,
                           size: 20,
                         ),
-                        tooltip: context.tr('Logout'),
+                        tooltip: context.tr('Account'),
                       ),
+                      if (!auth.isGuest)
+                        IconButton(
+                          onPressed: auth.isLoading
+                              ? null
+                              : () => _onLogout(context),
+                          icon: const Icon(
+                            Icons.logout,
+                            color: AppColors.textMuted,
+                            size: 20,
+                          ),
+                          tooltip: context.tr('Logout'),
+                        ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
 
-                if (auth.profileError != null)
+                if (auth.isGuest)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Column(
-                        children: [
-                          Text(
-                            context.tr(auth.profileError!),
-                            textAlign: TextAlign.center,
-                          ),
-                          TextButton(
-                            onPressed: auth.isProfileSyncing
-                                ? null
-                                : auth.retryProfile,
-                            child: Text(context.tr('Retry profile save')),
-                          ),
-                        ],
+                    child: TextButton.icon(
+                      onPressed: auth.isLoading ? null : _openAccount,
+                      icon: const Icon(Icons.cloud_upload_outlined),
+                      label: Text(
+                        context.tr('Connect Google to protect your collection'),
                       ),
                     ),
                   ),

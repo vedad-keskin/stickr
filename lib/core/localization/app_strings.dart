@@ -21,6 +21,36 @@ class AppStrings {
   }
 
   static const _bosnian = {
+    'Guest': 'Gost',
+    'Account': 'Račun',
+    'Continue as guest': 'Nastavi kao gost',
+    'Continue with Google': 'Nastavi putem Googlea',
+    'Continue with Google to keep your collections and access them on another phone.':
+        'Nastavite putem Googlea da sačuvate svoje kolekcije i pristupite im na drugom telefonu.',
+    'Connect Google': 'Poveži Google',
+    'Connect Google to protect your collection':
+        'Povežite Google da sačuvate kolekciju',
+    'Guest collection': 'Kolekcija gosta',
+    'Connected to Google': 'Povezano s Googleom',
+    'Guest progress belongs to this installation. Connect Google to restore it or use it on other devices.':
+        'Napredak gosta vezan je za ovu instalaciju. Povežite Google da ga vratite ili koristite na drugim uređajima.',
+    'Sign in with the same Google account on any device to use this collection.':
+        'Prijavite se istim Google računom na bilo kojem uređaju da koristite ovu kolekciju.',
+    'Open Google collection?': 'Otvoriti Google kolekciju?',
+    'Your guest progress will not be copied. You will leave this guest collection and open the collection already connected to Google.':
+        'Napredak gosta neće biti kopiran. Napustit ćete ovu kolekciju gosta i otvoriti kolekciju koja je već povezana s Googleom.',
+    'Open collection': 'Otvori kolekciju',
+    'Open Google collection': 'Otvori Google kolekciju',
+    'Keep guest collection': 'Zadrži kolekciju gosta',
+    'This Google account already has a collection.':
+        'Ovaj Google račun već ima kolekciju.',
+    'This sign-in method is not enabled yet.':
+        'Ovaj način prijave još nije omogućen.',
+    'Could not sign in. Please try again.':
+        'Prijava nije uspjela. Pokušajte ponovo.',
+    'Google sign-in was canceled.': 'Google prijava je otkazana.',
+    'Google sign-in is not configured yet.':
+        'Google prijava još nije podešena.',
     'Credits': 'Autori',
     'Hold for 5 seconds to view credits': 'Držite 5 sekundi za prikaz autora',
     'CREDITS': 'AUTORI',

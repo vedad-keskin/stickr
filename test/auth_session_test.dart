@@ -1,17 +1,32 @@
 import 'dart:async';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:stickr/data/datasources/firebase_datasource.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:stickr/services/auth_service.dart';
 
+class _GoogleProvider extends Fake implements UserInfo {
+  @override
+  String get providerId => 'google.com';
+}
+
 class _User extends Fake implements User {
-  _User(this.uid, this.email);
+  _User(this.uid, {this.google = false});
   @override
   final String uid;
+  bool google;
+  int links = 0;
+  Object? linkFailure;
   @override
-  final String email;
+  String? get displayName => google ? 'Collector' : null;
+  @override
+  List<UserInfo> get providerData => [if (google) _GoogleProvider()];
+  @override
+  Future<UserCredential> linkWithCredential(AuthCredential credential) async {
+    links++;
+    if (linkFailure != null) throw linkFailure!;
+    google = true;
+    return _Credential(this);
+  }
 }
 
 class _Credential extends Fake implements UserCredential {
@@ -23,240 +38,191 @@ class _Credential extends Fake implements UserCredential {
 class _Auth extends Fake implements FirebaseAuth {
   @override
   User? currentUser;
-  User nextUser = _User('A', 'alice@packvault.local');
+  final guest = _User('guest');
+  final google = _User('google', google: true);
   int creations = 0;
   int logins = 0;
-  String? submittedEmail;
+  Object? failure;
   Completer<void>? gate;
-
   @override
-  Future<UserCredential> createUserWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {
+  Future<UserCredential> signInAnonymously() async {
     creations++;
-    submittedEmail = email;
     await gate?.future;
-    currentUser = nextUser;
-    return _Credential(nextUser);
+    if (failure != null) throw failure!;
+    currentUser = guest;
+    return _Credential(guest);
   }
 
   @override
-  Future<UserCredential> signInWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {
+  Future<UserCredential> signInWithCredential(AuthCredential credential) async {
     logins++;
-    submittedEmail = email;
-    await gate?.future;
-    currentUser = nextUser;
-    return _Credential(nextUser);
+    if (failure != null) throw failure!;
+    currentUser = google;
+    return _Credential(google);
   }
 
   @override
   Future<void> signOut() async {
+    if (failure != null) throw failure!;
     currentUser = null;
   }
 }
 
-class _Profiles extends Fake implements FirebaseDatasource {
-  final names = <String, String>{};
-  final reads = <String, Completer<String?>>{};
-  Object? failure;
-  Completer<void>? writeGate;
-  int writes = 0;
-
-  @override
-  Future<String?> getUsername(String uid) async =>
-      reads[uid] == null ? names[uid] : await reads[uid]!.future;
-
-  @override
-  Future<void> initializeUser(String uid, String username) async {
-    writes++;
-    await writeGate?.future;
-    if (failure != null) throw failure!;
-    names[uid] = username;
-  }
-}
-
-Future<void> settle() async {
-  for (var i = 0; i < 8; i++) {
-    await Future<void>.delayed(Duration.zero);
-  }
-}
-
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
   late _Auth backend;
-  late _Profiles profiles;
   late AuthService auth;
-
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
     backend = _Auth();
-    profiles = _Profiles();
+    auth = AuthService(
+      auth: backend,
+      googleCredential: () async =>
+          GoogleAuthProvider.credential(idToken: 'test'),
+    );
   });
   tearDown(() => auth.dispose());
 
   test(
-    'registration rejects an oversized username before creating an account',
+    'guest creation and repeated entry reuse the installation UID',
     () async {
-      auth = AuthService(auth: backend, datasource: profiles);
-      expect(await auth.register('a' * 65, 'password'), isFalse);
-      expect(auth.error, 'Max 64 characters');
-      expect(backend.creations, 0);
-      expect(profiles.writes, 0);
-      expect(auth.isLoading, isFalse);
+      expect(await auth.continueAsGuest(), isTrue);
+      expect(auth.uid, 'guest');
+      expect(auth.isGuest, isTrue);
+      expect(await auth.continueAsGuest(), isTrue);
+      expect(backend.creations, 1);
     },
   );
 
-  test('registration accepts the trimmed username maximum', () async {
-    auth = AuthService(auth: backend, datasource: profiles);
-    expect(await auth.register(' ${'a' * 64} ', 'password'), isTrue);
-    await settle();
-    expect(profiles.names['A'], 'a' * 64);
-    expect(backend.creations, 1);
+  test('restoring a session needs no network or new anonymous account', () {
+    auth.dispose();
+    backend.currentUser = backend.guest;
+    auth = AuthService(auth: backend);
+    expect(auth.uid, 'guest');
+    expect(backend.creations, 0);
   });
 
-  test('existing accounts with longer usernames can still sign in', () async {
-    auth = AuthService(auth: backend, datasource: profiles);
-    expect(await auth.login('a' * 65, 'password'), isTrue);
-    await settle();
+  test(
+    'connecting Google retains the guest UID without a new sign-in',
+    () async {
+      await auth.continueAsGuest();
+      expect(await auth.signInWithGoogle(), isTrue);
+      expect(auth.uid, 'guest');
+      expect(auth.isGuest, isFalse);
+      expect(auth.username, 'Collector');
+      expect(backend.guest.links, 1);
+      expect(backend.logins, 0);
+      expect(backend.creations, 1);
+    },
+  );
+
+  test('Google entry without a guest opens its existing collection', () async {
+    expect(await auth.signInWithGoogle(), isTrue);
+    expect(auth.uid, 'google');
     expect(backend.logins, 1);
-    expect(backend.submittedEmail, '${'a' * 65}@packvault.local');
+    expect(backend.creations, 0);
   });
 
   test(
-    'profile failure does not turn successful account creation into failure',
+    'an existing Google collection never silently replaces the guest',
     () async {
-      profiles.failure = StateError('permission-denied');
-      auth = AuthService(auth: backend, datasource: profiles);
-      expect(await auth.register(' Alice ', 'password'), isTrue);
-      await settle();
-      expect(auth.isLoggedIn, isTrue);
-      expect(auth.uid, 'A');
-      expect(auth.error, isNull);
-      expect(backend.creations, 1);
-      expect(backend.submittedEmail, 'alice@packvault.local');
+      await auth.continueAsGuest();
+      backend.guest.linkFailure = FirebaseAuthException(
+        code: 'credential-already-in-use',
+      );
+      expect(await auth.signInWithGoogle(), isFalse);
+      expect(auth.uid, 'guest');
+      expect(auth.hasGoogleConflict, isTrue);
+      expect(backend.logins, 0);
+      auth.clearError();
+      expect(auth.hasGoogleConflict, isFalse);
+      expect(await auth.openGoogleCollection(), isFalse);
+      expect(auth.uid, 'guest');
     },
   );
 
   test(
-    'registration completes while the profile write is still queued',
+    'confirmed switch opens Google; failed switch keeps the guest and can retry',
     () async {
-      profiles.writeGate = Completer<void>();
-      auth = AuthService(auth: backend, datasource: profiles);
-      var completed = false;
-      final registration = auth.register('Alice', 'password').then((value) {
-        completed = value;
-      });
-      await settle();
-      final completedBeforeAcknowledgement = completed;
-      profiles.writeGate!.complete();
-      await registration;
-      expect(completedBeforeAcknowledgement, isTrue);
+      await auth.continueAsGuest();
+      backend.guest.linkFailure = FirebaseAuthException(
+        code: 'credential-already-in-use',
+      );
+      await auth.signInWithGoogle();
+      backend.failure = FirebaseAuthException(code: 'network-request-failed');
+      expect(await auth.openGoogleCollection(), isFalse);
+      expect(auth.uid, 'guest');
+      expect(auth.hasGoogleConflict, isTrue);
+      backend.failure = null;
+      expect(await auth.openGoogleCollection(), isTrue);
+      expect(auth.uid, 'google');
+      expect(auth.hasGoogleConflict, isFalse);
     },
   );
 
   test(
-    'profile retry repairs the same UID without creating another account',
+    'canceled Google picker preserves the guest and permits retry',
     () async {
-      profiles.failure = StateError('permission-denied');
-      auth = AuthService(auth: backend, datasource: profiles);
-      expect(await auth.register('Alice', 'password'), isTrue);
-      await settle();
-      expect(auth.profileError, isNotNull);
-      profiles.failure = null;
-      await auth.retryProfile();
-      expect(auth.uid, 'A');
-      expect(profiles.names['A'], 'Alice');
-      expect(auth.profileError, isNull);
-      expect(auth.isProfileSyncing, isFalse);
-      expect(backend.creations, 1);
+      auth.dispose();
+      var canceled = true;
+      auth = AuthService(
+        auth: backend,
+        googleCredential: () async {
+          if (canceled) {
+            throw const GoogleSignInException(
+              code: GoogleSignInExceptionCode.canceled,
+            );
+          }
+          return GoogleAuthProvider.credential(idToken: 'test');
+        },
+      );
+      await auth.continueAsGuest();
+      expect(await auth.signInWithGoogle(), isFalse);
+      expect(auth.uid, 'guest');
+      expect(auth.error, 'Google sign-in was canceled.');
+      expect(auth.isLoading, isFalse);
+      canceled = false;
+      expect(await auth.signInWithGoogle(), isTrue);
     },
   );
 
-  test(
-    'a restored account repairs a missing profile from its compatible email',
-    () async {
-      backend.currentUser = _User('A', 'alice@packvault.local');
-      auth = AuthService(auth: backend, datasource: profiles);
-      await settle();
-      expect(auth.isLoggedIn, isTrue);
-      expect(auth.username, 'alice');
-      expect(profiles.names['A'], 'alice');
-      expect(backend.creations, 0);
-    },
-  );
-
-  test(
-    'the same UID logging in again invalidates the earlier username read',
-    () async {
-      backend.currentUser = _User('A', 'alice@packvault.local');
-      final oldRead = Completer<String?>();
-      profiles.reads['A'] = oldRead;
-      auth = AuthService(auth: backend, datasource: profiles);
-      await settle();
-      await auth.logout();
-      profiles.reads.remove('A');
-      profiles.names['A'] = 'Current Alice';
-      expect(await auth.login('Alice', 'password'), isTrue);
-      await settle();
-      oldRead.complete('Old Alice');
-      await settle();
-      expect(auth.username, 'Current Alice');
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('username_A'), 'Current Alice');
-    },
-  );
-
-  test('logout supersedes a pending authentication request', () async {
-    backend.gate = Completer<void>();
-    auth = AuthService(auth: backend, datasource: profiles);
-    final login = auth.login('Alice', 'password');
-    await auth.logout();
-    expect(await auth.login('Bob', 'password'), isFalse);
-    backend.gate!.complete();
-    expect(await login, isFalse);
+  test('disabled anonymous sign-in is visible and retryable', () async {
+    backend.failure = FirebaseAuthException(code: 'operation-not-allowed');
+    expect(await auth.continueAsGuest(), isFalse);
+    expect(auth.error, 'This sign-in method is not enabled yet.');
     expect(auth.isLoggedIn, isFalse);
-    expect(backend.currentUser, isNull);
-    expect(profiles.writes, 0);
+    backend.failure = null;
+    expect(await auth.continueAsGuest(), isTrue);
+    expect(auth.error, isNull);
   });
 
   test(
-    'late account-A username cannot overwrite account-B display or cache',
-    () async {
-      backend.currentUser = _User('A', 'alice@packvault.local');
-      profiles.reads['A'] = Completer<String?>();
-      profiles.names['B'] = 'Bob';
-      auth = AuthService(auth: backend, datasource: profiles);
-      await settle();
-      await auth.logout();
-      backend.nextUser = _User('B', 'bob@packvault.local');
-      expect(await auth.login('Bob', 'password'), isTrue);
-      await settle();
-      profiles.reads['A']!.complete('Alice');
-      await settle();
-      final prefs = await SharedPreferences.getInstance();
-      expect(auth.uid, 'B');
-      expect(auth.username, 'Bob');
-      expect(prefs.getString('username_B'), 'Bob');
-    },
-  );
-
-  test(
-    'keyboard and button submissions share one in-flight auth operation',
+    'duplicate submissions and logout cannot interrupt a pending sign-in',
     () async {
       backend.gate = Completer<void>();
-      auth = AuthService(auth: backend, datasource: profiles);
-      final first = auth.login('Alice', 'password');
-      final duplicate = auth.register('Other', 'password');
+      final first = auth.continueAsGuest();
+      expect(await auth.continueAsGuest(), isFalse);
+      expect(await auth.signInWithGoogle(), isFalse);
+      await expectLater(auth.logout(), throwsStateError);
       backend.gate!.complete();
       expect(await first, isTrue);
-      expect(await duplicate, isFalse);
-      expect(backend.logins, 1);
-      expect(backend.creations, 0);
-      await settle();
+      expect(backend.creations, 1);
+      expect(backend.logins, 0);
+    },
+  );
+
+  test(
+    'guest logout is blocked; connected logout failure retains the session',
+    () async {
+      await auth.continueAsGuest();
+      await expectLater(auth.logout(), throwsStateError);
+      expect(auth.uid, 'guest');
+      await auth.signInWithGoogle();
+      backend.failure = StateError('sign-out failed');
+      await expectLater(auth.logout(), throwsStateError);
+      expect(auth.uid, 'guest');
+      expect(auth.isLoading, isFalse);
+      backend.failure = null;
+      await auth.logout();
+      expect(auth.isLoggedIn, isFalse);
     },
   );
 }

@@ -13,7 +13,20 @@
           "package_name": "com.stickr.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "696407003370-eb0ih293ecmeog20jh6bqptigh8jc0l9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.stickr.app",
+            "certificate_hash": "405ca4d21e627ccb4dfb8b3c751e6f77c2729c95"
+          }
+        },
+        {
+          "client_id": "696407003370-jlcgal03pa2v2ra6pak58lhedsqi6kq9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyB7AblVZQuTRyOnpTkLINeJgBMMG0gnl4A"
@@ -21,7 +34,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "696407003370-jlcgal03pa2v2ra6pak58lhedsqi6kq9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
