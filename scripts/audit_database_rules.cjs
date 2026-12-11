@@ -20,10 +20,10 @@ async function request(method, location, value, token) {
   });
   return {status: response.status, value: await response.json()};
 }
-async function account(name) {
+async function account(name, anonymous = false) {
   const response = await fetch('http://127.0.0.1:9197/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake', {
     method: 'POST', signal: AbortSignal.timeout(10000), headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({email: `${name}-${Date.now()}@example.test`, password: 'Audit-only-password-941', returnSecureToken: true}),
+    body: JSON.stringify(anonymous ? {returnSecureToken: true} : {email: `${name}-${Date.now()}@example.test`, password: 'Audit-only-password-941', returnSecureToken: true}),
   });
   const value = await response.json();
   assert.equal(response.status, 200, 'Auth emulator signup must succeed');
@@ -159,6 +159,33 @@ async function main() {
     assert.equal((await request('PUT', `${A}/username`, 'Alice', a.token)).status, 200);
     assert.equal((await request('GET', `${A}/albums/wc2026/1`, undefined, a.token)).value, true);
     assert.equal((await request('GET', `${A}/albums/wc2026/2`, undefined, a.token)).value, false);
+    if (name === 'current') {
+      const guest = await account('guest', true);
+      const target = `deletionRequests/${guest.uid}`;
+      const timestamp = {requestedAt: {'.sv': 'timestamp'}};
+      assert.equal((await request('PUT', target, timestamp, null)).status, 401);
+      assert.equal((await request('PUT', target, timestamp, a.token)).status, 401);
+      for (const invalid of [{}, {requestedAt: 'now'}, {requestedAt: 0}, {requestedAt: Date.now() + 60000}, {requestedAt: Date.now(), email: 'injected@example.test'}]) {
+        assert.equal((await request('PUT', target, invalid, guest.token)).status, 401);
+      }
+      assert.equal((await request('PUT', target, timestamp, guest.token)).status, 200, 'Authenticated guests can request deletion');
+      const saved = await request('GET', target, undefined, guest.token);
+      assert.ok(Number.isSafeInteger(saved.value.requestedAt));
+      assert.equal((await request('GET', target, undefined, a.token)).status, 401);
+      assert.equal((await request('GET', 'deletionRequests', undefined, guest.token)).status, 401);
+      assert.equal((await request('PUT', target, timestamp, guest.token)).status, 401, 'Requests are immutable');
+      assert.equal((await request('DELETE', target, undefined, guest.token)).status, 401);
+      const marker = `deletedAccounts/${a.uid}`;
+      assert.equal((await request('PUT', marker, {status: 'processing'}, a.token)).status, 401);
+      assert.equal((await request('PUT', marker, {startedAt: Date.now(), status: 'processing'}, 'owner')).status, 200);
+      assert.equal((await request('GET', marker, undefined, a.token)).status, 401, 'Markers stay private');
+      assert.equal((await request('GET', A, undefined, a.token)).status, 401);
+      assert.equal((await request('PUT', `${A}/albums/wc2026/1`, true, a.token)).status, 401, 'Old tokens cannot recreate collection data');
+      assert.equal((await request('PATCH', '', {[`${A}/username`]: 'Recreated'}, a.token)).status, 401);
+      assert.equal((await request('PUT', `deletionRequests/${a.uid}`, timestamp, a.token)).status, 401);
+      assert.equal((await request('GET', B, undefined, b.token)).status, 200, 'Other accounts are unaffected');
+      console.log('Deletion requests: anonymous ownership, malformed/cross-account writes, immutability and deletion-marker isolation passed.');
+    }
     const rows = results.filter(r => r.rules === name);
     console.log(`${name}: ${rows.length} cases; isolation failures ${rows.filter(r=>r.group==='isolation'&&!r.secureOutcome).length}; normal-flow failures ${rows.filter(r=>r.group==='normal'&&!r.secureOutcome).length}; validation gaps ${rows.filter(r=>r.group==='validation'&&!r.secureOutcome).length}; partial-profile repair passed`);
   }
@@ -167,4 +194,4 @@ async function main() {
   fs.writeFileSync(output, JSON.stringify({date: new Date().toISOString(), scope: 'local emulators only; two emulated Auth accounts; owner-supplied previous rules versus repository rules; live state not verified', results}, null, 2));
   console.log('No live Firebase accounts/data/rules were accessed or modified by these tests.');
 }
-main().catch(e => { console.error('Security audit failed:', e.message); process.exitCode = 1; });
+main().catch(e => { console.error('Security audit failed:', e.stack); process.exitCode = 1; });

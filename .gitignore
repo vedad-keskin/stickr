@@ -34,6 +34,10 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/stickr_web/node_modules/
+/stickr_web/dist/
+/stickr_web/.angular/
+/stickr_web/.vercel/
 /.firebase/
 
 # Packaged app exports (source assets and platform projects stay tracked).

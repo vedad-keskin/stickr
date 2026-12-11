@@ -21,6 +21,27 @@ class AppStrings {
   }
 
   static const _bosnian = {
+    'Privacy policy': 'Politika privatnosti',
+    'Account deletion': 'Brisanje računa',
+    'Request deletion': 'Zatraži brisanje',
+    'View deletion instructions': 'Upute za brisanje',
+    'Account reference': 'Referenca računa',
+    'Request recorded': 'Zahtjev je zabilježen',
+    'Open email draft': 'Otvori nacrt emaila',
+    'Close': 'Zatvori',
+    'Contact Nightfall Studio': 'Kontaktirajte Nightfall Studio',
+    'The public website is not configured yet.':
+        'Javna web stranica još nije konfigurirana.',
+    'Could not open the link. Copy the address below.':
+        'Link nije otvoren. Kopirajte adresu ispod.',
+    'Deletion is handled manually by Nightfall Studio. Confirm to record your request, then send the email draft. No email is sent automatically.':
+        'Nightfall Studio ručno obrađuje brisanje. Potvrdite da zabilježite zahtjev, zatim pošaljite nacrt emaila. Email se ne šalje automatski.',
+    'Your cloud profile and all collections will be deleted for every device using this account. Your Google account will not be deleted.':
+        'Profil i sve kolekcije u oblaku bit će izbrisani za svaki uređaj koji koristi ovaj račun. Vaš Google račun se ne briše.',
+    'Your authenticated request is recorded. Email support so we can contact you and confirm completion. Recording a request does not delete the account immediately.':
+        'Vaš autentificirani zahtjev je zabilježen. Pošaljite email podršci da vas možemo kontaktirati i potvrditi izvršenje. Bilježenje zahtjeva ne briše račun odmah.',
+    'Could not confirm the deletion request. Check your connection and retry.':
+        'Zahtjev za brisanje nije potvrđen. Provjerite vezu i pokušajte ponovo.',
     'CHOOSE YOUR USERNAME': 'ODABERITE KORISNIČKO IME',
     'EDIT USERNAME': 'UREDI KORISNIČKO IME',
     'SAVE & CONTINUE': 'SAČUVAJ I NASTAVI',

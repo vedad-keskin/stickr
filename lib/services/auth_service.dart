@@ -293,6 +293,27 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Future<bool> requestAccountDeletion() async {
+    if (!isLoggedIn || isLoading || _disposed) return false;
+    final uid = _user!.uid;
+    _isLoading = true;
+    _error = null;
+    _notify();
+    try {
+      await _datasource
+          .requestAccountDeletion(uid)
+          .timeout(const Duration(seconds: 8));
+      return !_disposed && _user?.uid == uid;
+    } catch (_) {
+      _error =
+          'Could not confirm the deletion request. Check your connection and retry.';
+      return false;
+    } finally {
+      _isLoading = false;
+      _notify();
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;

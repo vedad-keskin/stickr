@@ -40,6 +40,12 @@ class _Auth extends Fake implements FirebaseAuth {
 }
 
 class _Profiles extends Fake implements FirebaseDatasource {
+  int deletionRequests = 0;
+  @override
+  Future<void> requestAccountDeletion(String uid) async {
+    deletionRequests++;
+  }
+
   String? name;
   Object? failure;
   @override
@@ -131,6 +137,38 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
   }
+
+  testWidgets(
+    'profile has both public controls and deletion only records after confirmation',
+    (tester) async {
+      profiles.name = 'Collector';
+      auth.dispose();
+      auth = AuthService(auth: _Auth(), datasource: profiles);
+      await show(tester, const AccountScreen());
+      expect(find.byKey(const ValueKey('privacy-policy')), findsOneWidget);
+      final deletion = find.byKey(const ValueKey('account-deletion'));
+      await tester.ensureVisible(deletion);
+      await tester.tap(deletion);
+      await advance(tester);
+      await tester.tap(find.text('CANCEL'));
+      await advance(tester);
+      expect(profiles.deletionRequests, 0);
+      await tester.tap(deletion);
+      await advance(tester);
+      await tester.tap(find.text('Request deletion'));
+      await advance(tester);
+      expect(profiles.deletionRequests, 1);
+      expect(find.text('Request recorded'), findsOneWidget);
+      expect(
+        find.textContaining('does not delete the account immediately'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Close'));
+      await advance(tester);
+      expect(auth.isLoggedIn, isTrue);
+      await cleanup(tester);
+    },
+  );
 
   testWidgets(
     'missing username opens setup, validates and shows the saved name in albums',

@@ -13,9 +13,7 @@ class FirebaseDatasource {
   static Future<void> enablePersistence() async {
     if (!_persistenceEnabled) {
       FirebaseDatabase.instance.setPersistenceEnabled(true);
-      FirebaseDatabase.instance.setPersistenceCacheSizeBytes(
-        10000000,
-      ); // 10MB
+      FirebaseDatabase.instance.setPersistenceCacheSizeBytes(10000000); // 10MB
       _persistenceEnabled = true;
     }
   }
@@ -46,6 +44,18 @@ class FirebaseDatasource {
   Future<String?> getUsername(String uid) async {
     final snapshot = await _db.child('users/$uid/username').get();
     return snapshot.value as String?;
+  }
+
+  /// A private, authenticated request; fulfilment remains a manual support task.
+  Future<void> requestAccountDeletion(String uid) async {
+    await _db
+        .child('deletionRequests/$uid')
+        .runTransaction(
+          (current) => current == null
+              ? Transaction.success({'requestedAt': ServerValue.timestamp})
+              : Transaction.abort(),
+          applyLocally: false,
+        );
   }
 
   /// Listen to sticker changes for a specific album in real-time.

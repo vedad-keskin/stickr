@@ -38,6 +38,13 @@ class _Credential extends Fake implements UserCredential {
 }
 
 class _Profiles extends Fake implements FirebaseDatasource {
+  int deletionRequests = 0;
+  @override
+  Future<void> requestAccountDeletion(String uid) async {
+    if (failure != null) throw failure!;
+    deletionRequests++;
+  }
+
   final names = <String, String>{};
   final reads = <String, Completer<String?>>{};
   Object? failure;
@@ -114,6 +121,25 @@ void main() {
     );
   });
   tearDown(() => auth.dispose());
+
+  test(
+    'guest deletion requests require a session and report retryable failure',
+    () async {
+      expect(await auth.requestAccountDeletion(), isFalse);
+      await auth.continueAsGuest();
+      profiles.failure = StateError('offline');
+      expect(await auth.requestAccountDeletion(), isFalse);
+      expect(
+        auth.error,
+        'Could not confirm the deletion request. Check your connection and retry.',
+      );
+      expect(auth.isLoading, isFalse);
+      profiles.failure = null;
+      expect(await auth.requestAccountDeletion(), isTrue);
+      expect(profiles.deletionRequests, 1);
+      expect(auth.isLoggedIn, isTrue);
+    },
+  );
 
   test(
     'username validation trims edges, supports Bosnian and rejects controls',
