@@ -39,24 +39,30 @@ email drafts, copy-email fallback, mobile layout and keyboard focus. The build
 checker covers rendered content, local assets and email links; browser preview
 was unavailable in the agent environment. No SPA catch-all rewrite is needed.
 
-Put the deployed `/privacy` and `/delete-account` URLs into Play Console.
+Public origin: https://stickrweb.vercel.app/.
+Use these URLs in Play Console:
 
-## Connect the app after you know the domain
+- Privacy policy: https://stickrweb.vercel.app/privacy
+- Account deletion: https://stickrweb.vercel.app/delete-account
+
+## App links
 
 From the Flutter repository root:
 
 ```powershell
-flutter build appbundle --release --dart-define=STICKR_PUBLIC_URL=https://YOUR-DEPLOYED-DOMAIN
+flutter build appbundle --release
 ```
 
+The app defaults to `https://stickrweb.vercel.app`. To change the domain later,
+build with `--dart-define=STICKR_PUBLIC_URL=https://NEW-DOMAIN`.
 Use the deployed origin, not a policy path. HTTPS is required; no credentials,
 query or fragment are accepted. Bosnian app links use `/bs/`. Account IDs/emails
 are not added to website URLs. A user-chosen email draft can contain a reference;
 the app never sends it automatically.
 
-Until the domain is configured, Privacy shows the support address and explains
-the missing website. Authenticated deletion requests and support-email fallback
-work without a domain. Do not publish the phone release with an empty URL.
+An invalid or explicitly empty domain override shows the support fallback.
+Authenticated deletion requests and support-email fallback also work without a
+domain. Do not publish the phone release with an invalid override.
 
 ## Copy and operations
 

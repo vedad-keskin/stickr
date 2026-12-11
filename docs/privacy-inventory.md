@@ -2,7 +2,7 @@
 
 Source/configuration inventory for the privacy pages and later Play Data safety.
 No private collection records were needed. Final Console answers still need the
-release SDK/manifest and network review, audience declarations and public domain.
+release SDK/manifest and network review and audience declarations.
 
 ## Cloud records owned by the app
 
@@ -79,7 +79,10 @@ data to leave live/backup systems.
 
 ## Release decisions
 
-- Deployed public origin, tested app links and Play Console URLs.
+- Public origin: https://stickrweb.vercel.app/. The app uses this by default.
+  Play Console privacy URL: https://stickrweb.vercel.app/privacy; deletion URL:
+  https://stickrweb.vercel.app/delete-account. Check external browser navigation
+  on a device with the updated app before release.
 - Publisher chose a 13+ audience for this release, excluding under-13s from the
   intended audience. For all people aged 13 and over, the corresponding Play
   Console target groups are 13–15, 16–17 and 18+. Distribution countries still

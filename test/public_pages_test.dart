@@ -8,12 +8,15 @@ void main() {
       if (PublicPages.baseUrl.isEmpty) {
         expect(PublicPages.page('privacy', 'en'), isNull);
       } else {
-        expect(PublicPages.page('privacy', 'en')!.path, '/privacy');
-        expect(
-          PublicPages.page('delete-account', 'bs')!.path,
-          '/bs/delete-account',
-        );
-        expect(PublicPages.page('privacy', 'en')!.query, isEmpty);
+        for (final language in ['en', 'bs']) {
+          for (final page in ['privacy', 'delete-account']) {
+            final url = PublicPages.page(page, language)!;
+            final path = language == 'bs' ? '/bs/$page' : '/$page';
+            expect(url, Uri.parse(PublicPages.baseUrl).resolve(path));
+            expect(url.query, isEmpty);
+            expect(url.fragment, isEmpty);
+          }
+        }
       }
       final email = PublicPages.deletionEmail('test_uid');
       expect(email.scheme, 'mailto');

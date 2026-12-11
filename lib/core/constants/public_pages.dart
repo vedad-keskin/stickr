@@ -1,7 +1,10 @@
 class PublicPages {
   PublicPages._();
   static const supportEmail = 'nightfall.project.info@gmail.com';
-  static const baseUrl = String.fromEnvironment('STICKR_PUBLIC_URL');
+  static const baseUrl = String.fromEnvironment(
+    'STICKR_PUBLIC_URL',
+    defaultValue: 'https://stickrweb.vercel.app',
+  );
 
   static Uri? page(String path, String language) {
     final base = Uri.tryParse(baseUrl);
