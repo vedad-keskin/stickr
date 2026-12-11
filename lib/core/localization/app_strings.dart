@@ -48,6 +48,7 @@ class AppStrings {
     'Enter a username': 'Unesite korisničko ime',
     'Enter a password': 'Unesite lozinku',
     'Min 3 characters': 'Najmanje 3 znaka',
+    'Max 64 characters': 'Najviše 64 znaka',
     'Min 4 characters': 'Najmanje 4 znaka',
     'Min 6 characters': 'Najmanje 6 znakova',
     "Passwords don't match": 'Lozinke se ne podudaraju',

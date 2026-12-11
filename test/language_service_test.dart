@@ -89,5 +89,6 @@ void main() {
     );
     expect(bs.text('Unknown name'), 'Unknown name');
     expect(AppStrings.english.text('MY ALBUMS'), 'MY ALBUMS');
+    expect(bs.text('Max 64 characters'), 'Najviše 64 znaka');
   });
 }

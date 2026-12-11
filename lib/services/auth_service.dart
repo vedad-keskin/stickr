@@ -7,6 +7,8 @@ import 'package:stickr/data/datasources/firebase_datasource.dart';
 /// Authentication keeps the existing synthetic email mapping for old accounts.
 /// Profile completion is recoverable and never blocks an authenticated session.
 class AuthService extends ChangeNotifier {
+  static const maxUsernameLength = 64;
+
   final FirebaseAuth _auth;
   final FirebaseDatasource _datasource;
   User? _user;
@@ -114,6 +116,12 @@ class AuthService extends ChangeNotifier {
     required bool registering,
   }) async {
     if (_isLoading || _disposed || isLoggedIn) return false;
+    // Keep old account names usable for sign-in; limit new registrations.
+    if (registering && username.trim().length > maxUsernameLength) {
+      _error = 'Max $maxUsernameLength characters';
+      _notify();
+      return false;
+    }
     final generation = ++_generation;
     _isLoading = true;
     _error = null;

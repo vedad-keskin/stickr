@@ -4,6 +4,8 @@
 *.pyc
 *.swp
 .DS_Store
+desktop.ini
+Thumbs.db
 .atom/
 .build/
 .buildlog/
@@ -32,6 +34,12 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/.firebase/
+
+# Packaged app exports (source assets and platform projects stay tracked).
+*.apk
+*.aab
+*.ipa
 
 # Symbolication related
 app.*.symbols

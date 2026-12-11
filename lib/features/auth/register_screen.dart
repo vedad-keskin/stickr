@@ -201,6 +201,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       return context.tr('Enter a username');
                                     if (v.trim().length < 3)
                                       return context.tr('Min 3 characters');
+                                    if (v.trim().length >
+                                        AuthService.maxUsernameLength)
+                                      return context.tr('Max 64 characters');
                                     return null;
                                   },
                                   textInputAction: TextInputAction.next,

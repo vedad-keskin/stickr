@@ -3,7 +3,29 @@
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && auth.uid == $uid"
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren()",
+        "username": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 64 && newData.val().replace(' ', '').replace('\\t', '').replace('\\r', '').replace('\\n', '').length > 0"
+        },
+        "albums": {
+          ".validate": "newData.hasChildren()",
+          "$albumId": {
+            ".validate": "($albumId == 'wc2026' || $albumId == 'paniniwc2026') && newData.hasChildren()",
+            "$stickerId": {
+              ".validate": "newData.isBoolean() && (($albumId == 'wc2026' && $stickerId.matches(/^([1-9][0-9]?|[1-3][0-9][0-9]|4[0-2][0-9]|43[0-2])$/)) || ($albumId == 'paniniwc2026' && $stickerId.matches(/^(00|FWC([1-9]|1[0-9])|CC([1-9]|1[0-2])|(MEX|RSA|KOR|CZE|CAN|BIH|QAT|SUI|BRA|MAR|HAI|SCO|USA|PAR|AUS|TUR|GER|CUW|CIV|ECU|NED|JPN|SWE|TUN|BEL|EGY|IRN|NZL|ESP|CPV|KSA|URU|FRA|SEN|IRQ|NOR|ARG|ALG|AUT|JOR|POR|COD|UZB|COL|ENG|CRO|GHA|PAN)([1-9]|1[0-9]|20))$/)))"
+            }
+          }
+        },
+        "cards": {
+          ".validate": "newData.hasChildren()",
+          "$stickerId": {
+            ".validate": "newData.isBoolean() && $stickerId.matches(/^([1-9][0-9]?|[1-3][0-9][0-9]|4[0-2][0-9]|43[0-2])$/)"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

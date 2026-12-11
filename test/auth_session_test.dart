@@ -99,6 +99,34 @@ void main() {
   tearDown(() => auth.dispose());
 
   test(
+    'registration rejects an oversized username before creating an account',
+    () async {
+      auth = AuthService(auth: backend, datasource: profiles);
+      expect(await auth.register('a' * 65, 'password'), isFalse);
+      expect(auth.error, 'Max 64 characters');
+      expect(backend.creations, 0);
+      expect(profiles.writes, 0);
+      expect(auth.isLoading, isFalse);
+    },
+  );
+
+  test('registration accepts the trimmed username maximum', () async {
+    auth = AuthService(auth: backend, datasource: profiles);
+    expect(await auth.register(' ${'a' * 64} ', 'password'), isTrue);
+    await settle();
+    expect(profiles.names['A'], 'a' * 64);
+    expect(backend.creations, 1);
+  });
+
+  test('existing accounts with longer usernames can still sign in', () async {
+    auth = AuthService(auth: backend, datasource: profiles);
+    expect(await auth.login('a' * 65, 'password'), isTrue);
+    await settle();
+    expect(backend.logins, 1);
+    expect(backend.submittedEmail, '${'a' * 65}@packvault.local');
+  });
+
+  test(
     'profile failure does not turn successful account creation into failure',
     () async {
       profiles.failure = StateError('permission-denied');

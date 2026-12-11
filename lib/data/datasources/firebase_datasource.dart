@@ -69,6 +69,11 @@ class FirebaseDatasource {
   /// Keep the source for rollback and retries after offline restarts.
   Future<void> migrateLegacyCards(String uid) async {
     final legacy = await getLegacyCards(uid);
+    // Import only catalogue IDs; retain the original source for rollback.
+    legacy.removeWhere((key, _) {
+      final id = int.tryParse(key);
+      return id == null || id < 1 || id > 432 || '$id' != key;
+    });
     if (legacy.isEmpty) return;
 
     await _db.child('users/$uid/albums/wc2026').runTransaction((value) {

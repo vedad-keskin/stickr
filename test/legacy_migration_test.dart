@@ -70,13 +70,13 @@ void main() {
     'profile completion writes only the username child and preserves progress',
     () async {
       final data = <String, Object?>{
-        targetPath: {'s1': true},
+        targetPath: {'1': true},
       };
       final source = FirebaseDatasource(root: _Reference(data));
       await source.initializeUser('A', 'Alice');
       await source.initializeUser('A', 'Alice');
       expect(data, {
-        targetPath: {'s1': true},
+        targetPath: {'1': true},
         'users/A/username': 'Alice',
       });
     },
@@ -86,28 +86,18 @@ void main() {
     'legacy import fills gaps and preserves newer true and false values',
     () async {
       final data = <String, Object?>{
-        legacyPath: {'s1': true, 's2': true, 's3': false},
-        targetPath: {'s1': false, 'new': true},
+        legacyPath: {'1': true, '2': true, '3': false},
+        targetPath: {'1': false, '4': true},
       };
       final root = _Reference(data);
       final source = FirebaseDatasource(root: root);
       await source.migrateLegacyCards('A');
-      expect(data[targetPath], {
-        's1': false,
-        's2': true,
-        's3': false,
-        'new': true,
-      });
-      expect(data[legacyPath], {'s1': true, 's2': true, 's3': false});
+      expect(data[targetPath], {'1': false, '2': true, '3': false, '4': true});
+      expect(data[legacyPath], {'1': true, '2': true, '3': false});
       expect(root.transactionReference.localEvents, isFalse);
       await source.migrateLegacyCards('A');
       expect(root.transactionReference.commits, 0);
-      expect(data[targetPath], {
-        's1': false,
-        's2': true,
-        's3': false,
-        'new': true,
-      });
+      expect(data[targetPath], {'1': false, '2': true, '3': false, '4': true});
     },
   );
 
@@ -115,12 +105,11 @@ void main() {
     'a concurrent update is preserved when the transaction retries',
     () async {
       final data = <String, Object?>{
-        legacyPath: {'s1': true, 's2': true},
+        legacyPath: {'1': true, '2': true},
       };
-      final root = _Reference(data)
-        ..concurrentValue = {'s1': false, 'otherDevice': true};
+      final root = _Reference(data)..concurrentValue = {'1': false, '4': true};
       await FirebaseDatasource(root: root).migrateLegacyCards('A');
-      expect(data[targetPath], {'s1': false, 's2': true, 'otherDevice': true});
+      expect(data[targetPath], {'1': false, '2': true, '4': true});
       expect(data[legacyPath], isNotNull);
     },
   );
@@ -129,27 +118,58 @@ void main() {
     'failed import is recoverable and leaves source and target unchanged',
     () async {
       final data = <String, Object?>{
-        legacyPath: {'s1': true},
-        targetPath: {'s2': true},
+        legacyPath: {'1': true},
+        targetPath: {'2': true},
       };
       final root = _Reference(data)..reject = true;
       final source = FirebaseDatasource(root: root);
       await expectLater(source.migrateLegacyCards('A'), throwsStateError);
-      expect(data[legacyPath], {'s1': true});
-      expect(data[targetPath], {'s2': true});
+      expect(data[legacyPath], {'1': true});
+      expect(data[targetPath], {'2': true});
       root.reject = false;
       await source.migrateLegacyCards('A');
-      expect(data[targetPath], {'s1': true, 's2': true});
+      expect(data[targetPath], {'1': true, '2': true});
     },
   );
 
   test('legacy numeric lists remain compatible', () async {
     final data = <String, Object?>{
       legacyPath: [true, null, true],
-      targetPath: [false, true],
+      targetPath: [null, true],
     };
     await FirebaseDatasource(root: _Reference(data)).migrateLegacyCards('A');
-    expect(data[targetPath], {'0': false, '1': true, '2': true});
+    expect(data[targetPath], {'1': true, '2': true});
     expect(data[legacyPath], [true, null, true]);
   });
+
+  test('unknown legacy IDs are skipped without modifying the source', () async {
+    final legacy = {
+      '0': true,
+      '01': true,
+      '433': true,
+      'FWC1': true,
+      '1': true,
+      '432': false,
+    };
+    final data = <String, Object?>{legacyPath: legacy};
+    final source = FirebaseDatasource(root: _Reference(data));
+    await source.migrateLegacyCards('A');
+    expect(data[targetPath], {'1': true, '432': false});
+    expect(data[legacyPath], same(legacy));
+    expect(legacy.length, 6);
+    await source.migrateLegacyCards('A');
+    expect(data[targetPath], {'1': true, '432': false});
+  });
+
+  test(
+    'an unknown-only legacy record does not create an empty album',
+    () async {
+      final data = <String, Object?>{
+        legacyPath: {'0': true, '433': false},
+      };
+      await FirebaseDatasource(root: _Reference(data)).migrateLegacyCards('A');
+      expect(data.containsKey(targetPath), isFalse);
+      expect(data[legacyPath], {'0': true, '433': false});
+    },
+  );
 }

@@ -239,6 +239,69 @@ Verification:
   restart persistence, and the full two-device release matrix remain pending.
 - No production accounts or collections were modified during verification.
 
+## Backend security: step 5A
+
+Audited and implemented locally on 2026-12-11. `database.rules` now contains the
+tested validation rules. The owner-supplied previous rules remain embedded in
+the audit as a comparison baseline. Independent live retrieval was unavailable
+(permission errors); no production rules, accounts or collections were changed.
+
+- Local tests with two Firebase Auth emulator accounts confirmed account
+  isolation: unsigned access, cross-account reads/writes/deletes, parent reads,
+  parent replacement and mixed-account atomic updates are denied.
+- The previous rules allowed all tested malformed own-account writes, including
+  boolean/object/blank usernames, non-boolean sticker values, scalar records,
+  unexpected profile fields and unsupported albums. UID isolation alone does
+  not validate data.
+- `database.rules` rejects all 155 tested invalid writes, preserves normal writes and legacy cards,
+  and allows missing-profile recovery without losing existing stickers.
+  Both rule sets ran 189 scenarios each, plus profile-recovery checks. Tests write
+  all 432 + 992 bundled sticker IDs and reject invalid prefixes, ranges, leading
+  zeros, cross-album IDs and attempts through parent/atomic writes.
+- Usernames have a 64-character maximum in the rules and new-registration
+  validation. Existing account sign-in is not capped or silently truncated.
+  Registration reports the limit before creating an account. The basic
+  minimum-length/ASCII-blank check still counts raw characters rather than the
+  trimmed minimum. Own-data deletion stays allowed;
+  Firebase skips `.validate` for deleted values. New albums require a rules
+  update. Legacy cards accept only IDs 1 through 432. The importer skips unknown
+  source IDs (including the zero index) while retaining the original legacy data
+  and newer target states. Existing live records were not inspected or cleaned;
+  invalid target records may need repair before a full-record write succeeds.
+- Publishing is manual: copy all of `database.rules` into Firebase Realtime
+  Database > Rules, then Publish. Keep the previous rules for rollback. Existing
+  malformed records may require repair before further writes are accepted.
+  `docs/security/database.rules.proposed.json` is the original proposal snapshot;
+  `database.rules` is the source of truth. No deploy command is part of this audit.
+
+Re-run locally with Node 18+, Firebase CLI and a compatible Java runtime
+(current Firebase CLI requires Java 21). From the repository root, start the
+isolated demo emulators in one terminal:
+
+```powershell
+firebase.cmd emulators:start --only "auth,database" --project demo-stickr-security-audit --config firebase.audit.json
+```
+
+Then, in another terminal:
+
+```powershell
+node scripts/audit_database_rules.cjs
+```
+
+The script uses only loopback addresses and the demo namespace. It replaces
+fixtures/rules there, creates two disposable emulated accounts, and saves
+token-free results under ignored `build/audit/step5a-security-results.json`.
+Baseline validation gaps are reproduced intentionally; current-rule
+validation regressions, isolation failures and normal-flow failures fail the
+run. This audit used the cached Database emulator v4.11.2 with Java 17, started
+directly, and the Firebase CLI Auth emulator; re-run against the current
+emulators before publishing. Focused Flutter checks cover the registration
+boundaries, longer existing-account sign-in, valid legacy import, unknown IDs,
+retry/concurrent-update preservation and the translated validation message.
+
+References: [Realtime Database rule conditions and validation](https://firebase.google.com/docs/database/security/rules-conditions),
+[rule scope and cascading permissions](https://firebase.google.com/docs/database/security/core-syntax).
+
 ## Branding assets
 
 - `assets/logo.png` is an exact copy of the approved master. Splash, login,

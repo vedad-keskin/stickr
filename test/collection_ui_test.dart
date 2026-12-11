@@ -17,6 +17,7 @@ import 'package:stickr/features/credits/credits_screen.dart';
 import 'package:stickr/features/categories/category_select_screen.dart';
 import 'package:stickr/features/auth/login_screen.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
+import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
@@ -54,6 +55,7 @@ class _Auth extends ChangeNotifier implements AuthService {
 }
 
 class _Collection extends ChangeNotifier implements CollectionService {
+  int toggleCalls = 0;
   int stops = 0;
   bool ready = false;
   String albumId = 'wc2026';
@@ -75,6 +77,12 @@ class _Collection extends ChangeNotifier implements CollectionService {
   String? get syncError => null;
   @override
   bool isCollected(String id) => values[id] ?? false;
+  @override
+  Future<void> toggleSticker(String id) async {
+    toggleCalls++;
+    values[id] = !isCollected(id);
+    notifyListeners();
+  }
   @override
   void startListening(String uid, String albumId, int totalStickers) {}
   @override
@@ -154,6 +162,69 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final album in AlbumRepository.albums) {
+    testWidgets('${album.id} short slow swipes turn pages without toggling stickers', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(() => StickerRepository.loadAlbum(album));
+      final collection = _Collection();
+      await tester.pumpWidget(_screen(collection, StickerPageScreen(album: album, initialPage: 2)));
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump(const Duration(seconds: 1));
+      final pager = find.byType(PageView);
+      final controller = tester.widget<PageView>(pager).controller!;
+      expect(controller.page, 2);
+      await tester.timedDrag(pager, const Offset(-40, 0), const Duration(milliseconds: 800));
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, 3);
+      await tester.timedDrag(pager, const Offset(40, 0), const Duration(milliseconds: 800));
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, 2);
+      expect(collection.toggleCalls, 0);
+      final heldSwipe = await tester.startGesture(tester.getCenter(pager));
+      await heldSwipe.moveBy(const Offset(-25, 0));
+      await tester.pump(const Duration(milliseconds: 100));
+      await heldSwipe.moveBy(const Offset(-10, 0));
+      await tester.pump(const Duration(milliseconds: 400));
+      await heldSwipe.up();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, 3);
+      await tester.fling(pager, const Offset(100, 0), 1200);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, 2);
+      await tester.fling(pager, const Offset(-100, 0), 1200);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, 3);
+      controller.jumpToPage(2);
+      await tester.pump(const Duration(seconds: 1));
+      // Vertical movement in the page content must not turn a page.
+      await tester.drag(find.byType(StickerTile).first, const Offset(0, -50));
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, 2);
+      await tester.tap(find.byType(StickerTile).first);
+      await tester.pump(const Duration(seconds: 1));
+      expect(collection.toggleCalls, 1);
+      expect(controller.page, 2);
+      // Outward swipes stop at the first/last album pages.
+      controller.jumpToPage(0);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.timedDrag(pager, const Offset(40, 0), const Duration(milliseconds: 800));
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, 0);
+      controller.jumpToPage(StickerRepository.totalPages - 1);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.timedDrag(pager, const Offset(-40, 0), const Duration(milliseconds: 800));
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.page, StickerRepository.totalPages - 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets(
     'home credits sit below the footer and open only after a five-second hold',

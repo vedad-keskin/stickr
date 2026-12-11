@@ -1,5 +1,6 @@
 import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:provider/provider.dart';
 
 import 'package:stickr/core/widgets/football_background.dart';
@@ -79,6 +80,8 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
 
                     return PageView.builder(
                       controller: _pageController,
+                      pageSnapping: false,
+                      physics: const _StickerPagePhysics(),
                       itemCount: totalPages,
                       onPageChanged: (page) {
                         setState(() => _currentPage = page);
@@ -117,6 +120,44 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Finish even a short, slow swipe in its direction instead of snapping back.
+class _StickerPagePhysics extends PageScrollPhysics {
+  const _StickerPagePhysics({super.parent});
+
+  @override
+  _StickerPagePhysics applyTo(ScrollPhysics? ancestor) =>
+      _StickerPagePhysics(parent: buildParent(ancestor));
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    if (position is! ScrollPosition ||
+        position.userScrollDirection == ScrollDirection.idle ||
+        position.outOfRange ||
+        position.viewportDimension == 0) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final page = position.pixels / position.viewportDimension;
+    final targetPage = position.userScrollDirection == ScrollDirection.reverse
+        ? page.ceil()
+        : page.floor();
+    final target = (targetPage * position.viewportDimension).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (target == position.pixels) return null;
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      target,
+      velocity,
+      tolerance: toleranceFor(position),
     );
   }
 }
