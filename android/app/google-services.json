@@ -15,11 +15,35 @@
       },
       "oauth_client": [
         {
+          "client_id": "696407003370-0795425foubu1g8ps425r73092f042d2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.stickr",
+            "certificate_hash": "96355374f5031ec66f669ea5357c8ada05120041"
+          }
+        },
+        {
+          "client_id": "696407003370-7r1mavamhs0cdvpga5rsuu19vl31s78u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.stickr",
+            "certificate_hash": "6719e21e53cbd24eb81796a4490b23db0d388046"
+          }
+        },
+        {
           "client_id": "696407003370-bvcis5rs89h8ggumq2f8ip1vt8encrjd.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "app.stickr",
             "certificate_hash": "405ca4d21e627ccb4dfb8b3c751e6f77c2729c95"
+          }
+        },
+        {
+          "client_id": "696407003370-g4f42b84jis0msd0um1l3m4dm85fe3vd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.stickr",
+            "certificate_hash": "b5d4c315592814bd24a7c8e6d86f9a7f806ef5be"
           }
         },
         {

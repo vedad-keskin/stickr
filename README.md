@@ -69,7 +69,9 @@ ignored by Git. The approved master in `design/brand/` remains versioned.
   project. Both issued `google-services.json` copies, `lib/firebase_options.dart`
   and `firebase.json` use Firebase app ID
   `1:696407003370:android:bb8b907da221c785c04793`. Debug and upload certificate
-  SHA-1/SHA-256 hashes are registered. Play app-signing hashes follow first upload.
+  SHA-1/SHA-256 hashes are registered. All three Play signing certificates'
+  SHA-1/SHA-256 fingerprints were registered on 2026-12-12; see the submission
+  pack for values and device-verification status.
 - Android ID change (2026-12-12): the previous Firebase Android registration is
   retained. Database paths/rules, Auth accounts, iOS and desktop IDs are unchanged.
   The new Android package installs separately: connect an old guest installation

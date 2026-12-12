@@ -51,7 +51,8 @@ Upload certificate (public metadata, not a password):
 - SHA-1: `19:7F:D2:88:F0:13:01:D5:F5:2E:D2:15:24:B3:E7:00:4C:60:D2:0E`
 - SHA-256: `8F:7B:91:B5:22:69:0F:33:9C:52:07:0C:1B:28:FF:CA:60:91:8A:15:78:4A:C2:30:49:1F:D3:58:22:2F:72:E8`
 
-After the first upload, find **App integrity > App signing** and copy the
+After the first upload, find **Protected with Play > Play Store protection >
+Manage Play app signing** and copy the
 **app signing certificate** SHA-1 and SHA-256. These are different from the
 upload certificate. Add them to Firebase's Android app `app.stickr` in
 project `pack-vault-be672`, then refresh the Android SDK configuration if needed.
@@ -63,6 +64,34 @@ The issued SDK JSON can include both registrations; Gradle selects `app.stickr`.
 Test Google sign-in using an app installed from the Play internal-testing link.
 Internal app sharing can use another certificate; use the correct certificate
 for the actual distribution path.
+
+### Play sign-in certificate fix (12 December 2026)
+
+The closed-testing build showed “Google sign-in was canceled” after choosing an
+account. Firebase previously held only the debug/upload fingerprints, leaving
+the Play signing certificates unregistered. All six owner-supplied Play
+fingerprints have now been registered and read back successfully for `app.stickr`:
+
+- SHA-1: `B5:D4:C3:15:59:28:14:BD:24:A7:C8:E6:D8:6F:9A:7F:80:6E:F5:BE`
+- SHA-1: `67:19:E2:1E:53:CB:D2:4E:B8:17:96:A4:49:0B:23:DB:0D:38:80:46`
+- SHA-1: `96:35:53:74:F5:03:1E:C6:6F:66:9E:A5:35:7C:8A:DA:05:12:00:41`
+- SHA-256: `61:9C:75:4D:6F:42:66:CE:B2:6A:D8:77:1A:A1:93:DC:85:C5:18:DC:16:14:35:80:21:04:34:92:2A:1E:C5:A2`
+- SHA-256: `D2:7A:3B:7D:79:B3:A5:28:F3:4E:91:91:C4:86:80:5B:10:79:77:14:0A:93:D1:C6:F5:DE:F0:F9:F1:3F:99:BE`
+- SHA-256: `2C:0C:D3:AB:4B:74:4C:7F:6D:B4:6A:5A:AC:5A:A0:D0:12:02:91:2B:E7:0F:F9:60:E5:EA:6E:58:4F:EA:1A:7F`
+
+These cover the three Play signing certificates used by the quantum-ready
+configuration and older devices. The existing debug/upload registrations remain.
+Firebase's issued SDK config now includes the corresponding Android OAuth
+clients. Both JSON copies were refreshed; the project, Firebase app ID, API key
+and compiled web OAuth client ID were verified unchanged. The identity check
+passes. No database-rule or authentication-code change was made. A new app
+upload is not needed for this server-side certificate registration; retry the
+existing Play installation. Device confirmation is still pending.
+
+When signing keys change, copy **all certificate fingerprints**, including
+previous keys. Registering just the upload key or just the new hybrid keys is
+insufficient for the other distribution/device signing paths. See
+[Google's signing guidance](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en).
 
 ## Store listing text and graphics
 
