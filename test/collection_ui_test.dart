@@ -340,6 +340,38 @@ void main() {
   });
 
   for (final album in AlbumRepository.albums) {
+    testWidgets('${album.id} first tap on an arriving page registers', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(() => StickerRepository.loadAlbum(album));
+      final collection = _Collection();
+      await tester.pumpWidget(_screen(collection, StickerPageScreen(album: album, initialPage: 2)));
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump(const Duration(seconds: 1));
+      final pager = find.byType(PageView);
+      final controller = tester.widget<PageView>(pager).controller!;
+      for (final dx in [-100.0, 100.0]) {
+        final togglesBeforeSwipe = collection.toggleCalls;
+        await tester.timedDrag(pager, Offset(dx, 0), const Duration(milliseconds: 300));
+        await tester.pump();
+        // Tap as soon as the page arrives, without the old one-second wait.
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(controller.page, dx < 0 ? 3 : 2);
+        expect(collection.toggleCalls, togglesBeforeSwipe);
+        final tile = find.byType(StickerTile).hitTestable().first;
+        final id = tester.widget<StickerTile>(tile).sticker.id;
+        final wasCollected = collection.isCollected(id);
+        await tester.tap(tile);
+        await tester.pump();
+        expect(collection.toggleCalls, togglesBeforeSwipe + 1);
+        expect(collection.isCollected(id), !wasCollected);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      collection.dispose();
+    });
+
     testWidgets('${album.id} short slow swipes turn pages without toggling stickers', (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;

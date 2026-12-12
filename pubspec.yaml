@@ -2,7 +2,7 @@ name: stickr
 description: "Sticker Album Collection Tracker"
 publish_to: 'none'
 
-version: 1.0.2+1
+version: 1.0.3+2
 
 environment:
   sdk: ^3.10.8

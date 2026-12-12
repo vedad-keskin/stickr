@@ -1,5 +1,9 @@
 # Stickr: Google Play submission pack
 
+For repeat releases, give Codex [google-play-release.md](google-play-release.md).
+It covers version selection, signed bundles, splash and credits, translations,
+and the **Open latest Play bundle.cmd** Explorer shortcut in the project root.
+
 Prepared 12 December 2026. This is a preparation pack, not a submission receipt.
 The Android package is now `app.stickr`, selected after `com.stickr.app` was
 reported unavailable. Confirm availability with the first accepted Play upload.

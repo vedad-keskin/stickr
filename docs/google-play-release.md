@@ -1,0 +1,91 @@
+# Prepare a Stickr Google Play release
+
+Give this file to Codex and say: **Prepare a new Google Play release using this document.**
+Optionally include a version, the highest version code already uploaded to Play,
+and anything specific to mention in the release notes.
+
+## Instructions for Codex
+
+Complete the release preparation in this repository. Build the current app,
+including the user's existing changes. Preserve unrelated work.
+
+1. Read `pubspec.yaml`, `android/app/build.gradle.kts`,
+   `scripts/verify_play_release.py`, and the previous release notes in
+   `output/google-play/`. Use the user's supplied changes when available;
+   otherwise compare commits and diffs against the previous release tag,
+   recorded source commit, or release notes. Include uncommitted changes going
+   into the bundle. Do not assume the latest commit was the last release.
+   Describe only changes actually included; state any uncertainty about the
+   previous release baseline instead of inventing a changelog.
+2. Choose the version from the actual changes: increment patch for fixes and
+   small refinements, minor for new functionality, and major for breaking
+   changes. Follow an explicit version override if supplied. Update
+   `pubspec.yaml`. Set the build number above every known previous version code
+   in the project, exported bundles, and any Play information supplied by the
+   user. Never reuse an uploaded version code. If Play cannot be checked, state
+   that the chosen code is based on the available local history.
+3. Update `pubspec.yaml` with that version and build number. Keep the Android
+   package `app.stickr`, Firebase identity, and existing release upload key.
+   Never print or copy signing passwords or private keys into release files.
+   Check the splash screen and credits show the installed package version.
+   Reuse their `PackageInfo.fromPlatform()` behavior instead of hardcoding
+   another version string; verify both with the existing widget tests.
+4. Run `flutter pub get`, `flutter test --no-pub`, and
+   `flutter analyze --no-pub --no-fatal-infos`. Fix failures caused by the
+   release changes. Report remaining informational analyzer notices briefly.
+5. Build with `flutter build appbundle --release --no-pub`, then run
+   `python scripts/verify_play_release.py`. Reuse the existing official
+   bundletool JAR in `build/`; if it is missing, obtain the official tool.
+   Confirm the actual bundle version and code match `pubspec.yaml`.
+6. Only export a successfully built and verified bundle. Copy it to
+   `output/google-play/Stickr-VERSION-BUILDCODE.aab`. Preserve older exports.
+   Record its SHA-256, version, code, date, included changes, and validation
+   results in `output/google-play/Stickr-VERSION-BUILDCODE.md`.
+7. In that release document and the final reply, provide a descriptive release
+   name based on those changes, followed by the version, in its own copyable
+   code block. Example: `Faster Swipes and Sticker Taps - 1.0.3`.
+   Do not use the generic `Whats New - VERSION` as the release name.
+   Provide the "What's new" descriptions in ONE copyable block, in this order:
+
+   ```text
+   <en-US>
+   English release notes
+   </en-US>
+   <sr>
+   Serbian release notes
+   </sr>
+   <hr>
+   Croatian release notes
+   </hr>
+   ```
+
+   Use Serbian Latin script unless requested otherwise. Keep each language
+   below 500 characters. Describe supported behavior accurately; translations
+   of release notes do not mean those languages were added inside the app.
+   Use the locale tags actually shown by the user's Console if they differ.
+   Do not split the translations into separate untagged blocks unless asked.
+8. Open Explorer with the exported AAB selected. Give the user a clickable
+   absolute link to the AAB and to the release document. Point out the root
+   `Open latest Play bundle.cmd` shortcut, which selects the newest export.
+   Include a short Windows Run command as a fallback:
+   `explorer.exe /select,"ABSOLUTE_BUNDLE_PATH"`.
+
+Prepare the local release files. Uploading or rolling out a release requires
+a separate instruction from the user. Do not claim an upload or device test
+unless it actually happened. If signing, building, or validation is blocked,
+report the blocker and do not present an old bundle as a new release.
+
+## Finding the bundle
+
+Double-click **Open latest Play bundle.cmd** in the project root to select the
+newest exported AAB in Explorer. In the IDE, you can also right-click the AAB
+under **output > google-play** and choose **Reveal in File Explorer**.
+
+## Play Console fields
+
+The release name identifies the release in Play Console. Put the translated
+descriptions in "What's new in this release?". Add the corresponding store
+listing translations if the language tags are not offered by the Console.
+Each language allows up to 500 Unicode characters.
+
+Reference: [Google Play release instructions](https://support.google.com/googleplay/android-developer/answer/9859348?hl=en).

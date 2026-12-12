@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stickr/features/splash/stickr_splash.dart';
 import 'package:stickr/main.dart';
@@ -12,7 +13,16 @@ import 'support/test_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(installTestFonts);
+  setUpAll(() {
+    installTestFonts();
+    PackageInfo.setMockInitialValues(
+      appName: 'Stickr',
+      packageName: 'app.stickr',
+      version: '2.3.4',
+      buildNumber: '12',
+      buildSignature: '',
+    );
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<void> finishSplash(WidgetTester tester) async {
@@ -78,6 +88,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(routed, 0);
+      expect(find.text('Stickr  v2.3.4'), findsOneWidget);
       initialize.complete();
       await finishSplash(tester);
       expect(find.text('Collection ready'), findsOneWidget);

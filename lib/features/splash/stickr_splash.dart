@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:stickr/firebase_options.dart';
 import 'package:stickr/core/constants/app_constants.dart';
@@ -34,6 +35,7 @@ class StickrSplash extends StatefulWidget {
 
 class _StickrSplashState extends State<StickrSplash>
     with SingleTickerProviderStateMixin {
+  late final _packageInfo = PackageInfo.fromPlatform();
   late final AnimationController _controller;
   bool _navigated = false;
   bool _firebaseReady = false;
@@ -348,14 +350,19 @@ class _StickrSplashState extends State<StickrSplash>
                       : 1.0;
                   return Opacity(
                     opacity: (vFade * fadeOut).clamp(0.0, 1.0),
-                    child: Text(
-                      'Stickr  v1.0.2',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.orbitron(
-                        fontSize: 10,
-                        color: AppColors.textMuted.withValues(alpha: 0.4),
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.w400,
+                    child: FutureBuilder<PackageInfo>(
+                      future: _packageInfo,
+                      builder: (_, snapshot) => Text(
+                        snapshot.hasData
+                            ? 'Stickr  v${snapshot.data!.version}'
+                            : 'Stickr',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.orbitron(
+                          fontSize: 10,
+                          color: AppColors.textMuted.withValues(alpha: 0.4),
+                          letterSpacing: 2,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
                   );

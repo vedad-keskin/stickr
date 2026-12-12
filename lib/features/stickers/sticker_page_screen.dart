@@ -138,6 +138,12 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
 class _StickerPagePhysics extends PageScrollPhysics {
   const _StickerPagePhysics({super.parent});
 
+  // Finish promptly: Flutter suppresses sticker taps until the spring settles.
+  @override
+  SpringDescription get spring => SpringDescription.withDurationAndBounce(
+    duration: const Duration(milliseconds: 200),
+  );
+
   @override
   _StickerPagePhysics applyTo(ScrollPhysics? ancestor) =>
       _StickerPagePhysics(parent: buildParent(ancestor));
