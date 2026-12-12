@@ -16,7 +16,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyB7AblVZQuTRyOnpTkLINeJgBMMG0gnl4A',
-    appId: '1:696407003370:android:2ef7a39a9301daaac04793',
+    appId: '1:696407003370:android:bb8b907da221c785c04793',
     messagingSenderId: '696407003370',
     projectId: 'pack-vault-be672',
     databaseURL: 'https://pack-vault-be672-default-rtdb.europe-west1.firebasedatabase.app',

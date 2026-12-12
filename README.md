@@ -6,9 +6,9 @@ A football sticker album collection tracker built with Flutter and Firebase.
 
 - Public app name: **Stickr**.
 - Dart package name: `stickr`; root widget: `StickrApp`; splash: `StickrSplash`.
-- Final Android application ID: **`com.stickr.app`**. The owner confirmed that
-  this app has never been uploaded to Google Play. Android namespace, activity,
-  and the matching Firebase Android registration now use this ID.
+- Android application ID: **`app.stickr`**, selected by the owner after Play
+  reported `com.stickr.app` unavailable. Android namespace, activity and Firebase
+  registration use this ID. Play availability is confirmed on upload.
 - Approved logo master: [design/brand/stickr-master.png](design/brand/stickr-master.png).
   Use this exact 1254 x 1254 attached artwork, not an exploration variant.
 - Master SHA-256: `AFEA4BDEB15801F29E10D85A58877C893211693FF2255F4451DEBD3DA68EB99E`.
@@ -20,6 +20,9 @@ and navy `#020B22`; the artwork is the visual source of truth.
 
 ## First-release baseline
 
+Current upload instructions, EN/BS listing text, Data safety draft and remaining
+Console steps are in [the Google Play submission pack](docs/google-play-submission.md).
+
 - Google Play / Android first, with the current English interface.
 - Existing albums: World Cup 2026 (`wc2026`) and Panini World Cup 2026
   (`paniniwc2026`). Content and artwork usage rights remain a release review task.
@@ -30,14 +33,15 @@ and navy `#020B22`; the artwork is the visual source of truth.
 - Username/password login and registration are discontinued by the owner's
   decision on 2026-12-11. Existing authenticated installations can connect Google;
   no bulk account/data deletion is part of this change.
-- Confirm distribution countries, target audience, support contact, and account
-  recovery approach before completing the store setup.
+- Intended audience is 13+; public support is nightfall.project.info@gmail.com.
+  Guest/Google recovery and public privacy/deletion pages are implemented.
+  Distribution countries and the final Console declarations still need review.
 
 ## Release sequence
 
 1. Lock identity and approved artwork (recorded above).
-2. Rename the application and configure `com.stickr.app` in Android/Firebase
-   (complete; debug APK built and launched on the connected S24 Ultra).
+2. Configure Android/Firebase identity (current ID `app.stickr`; the earlier
+   `com.stickr.app` build was the one launched on the connected S24 Ultra).
 3. Generate platform icons and update native/Flutter splash and auth branding
    (complete; launch sequence and system icon visually checked on Galaxy S21).
 4. Audit app logic, offline synchronization, migrations, and regression checks
@@ -61,10 +65,18 @@ ignored by Git. The approved master in `design/brand/` remains versioned.
   an iOS bundle-ID migration is outside this Android release step.
 - Firebase project ID `pack-vault-be672` and database/storage URLs are unchanged.
   The retired `@packvault.local` login mapping is no longer used by the app.
-- The owner registered `com.stickr.app` in the existing Firebase project and
-  supplied its issued SDK configuration. Both `google-services.json` copies,
-  `lib/firebase_options.dart`, and `firebase.json` now use Android Firebase app
-  ID `1:696407003370:android:2ef7a39a9301daaac04793`.
+- The current `app.stickr` Android registration uses the existing Firebase
+  project. Both issued `google-services.json` copies, `lib/firebase_options.dart`
+  and `firebase.json` use Firebase app ID
+  `1:696407003370:android:bb8b907da221c785c04793`. Debug and upload certificate
+  SHA-1/SHA-256 hashes are registered. Play app-signing hashes follow first upload.
+- Android ID change (2026-12-12): the previous Firebase Android registration is
+  retained. Database paths/rules, Auth accounts, iOS and desktop IDs are unchanged.
+  The new Android package installs separately: connect an old guest installation
+  to Google before uninstalling it, then use the same Google account in the new
+  app. Unlinked guest sessions/local caches do not move between packages.
+  Rollback before publishing: restore the earlier Android namespace/activity,
+  SDK configs, Firebase app IDs and identity checks together; keep cloud data.
 - Run `flutter pub get`, `flutter test`, and `flutter analyze --no-fatal-infos`.
   The release-identity test rejects a mismatched Android/Firebase pair.
 - Android build tools meet Flutter 3.50's minimums: Gradle 9.3.1, Android Gradle
@@ -116,8 +128,9 @@ Verified on 2026-12-08:
 - Google native sign-in still needs a real Android device check. No Android
   device was attached during this change. iOS Google client/URL-scheme setup
   remains outside this Android release.
-- Deletion, privacy pages and Data safety declarations remain deferred release
-  tasks. Anonymous guest data is cloud-backed, not local-only.
+- Manual deletion requests and public privacy/deletion pages are implemented.
+  Data safety draft answers are in the submission pack; final SDK classification
+  and owner certification remain. Anonymous guest data is cloud-backed.
 - Automated checks: `flutter test`; `flutter analyze --no-fatal-infos`;
   `flutter build apk --debug`. Auth tests cover UID preservation, restored
   sessions, collisions, cancellation, failures/retries and duplicate requests.

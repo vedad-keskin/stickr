@@ -1,8 +1,10 @@
-# Stickr data inventory — 11 December 2026
+# Stickr data inventory — 12 December 2026
 
 Source/configuration inventory for the privacy pages and later Play Data safety.
 No private collection records were needed. Final Console answers still need the
-release SDK/manifest and network review and audience declarations.
+runtime network/SDK classification review and audience declarations. Release
+dependency and merged-manifest inspection was completed on 12 December 2026;
+see [the submission pack](google-play-submission.md) for draft Console answers.
 
 ## Cloud records owned by the app
 
@@ -49,7 +51,16 @@ report local sync/startup errors; no remote app log/crash collector was found.
   its own Orbitron/Inter fonts and their OFL licences.
 - No ads, Firebase Analytics or Crashlytics integration was found. The source
   manifest requests Internet, not location, camera, contacts or microphone.
-  Recheck the final merged manifest and SDK updates before final declarations.
+  The resolved release classpath also contains no Firebase Performance,
+  Messaging, Installations or advertising SDK. Auth is 24.0.1, Database 22.0.1
+  and Firebase Common 22.0.1. Credential Manager 1.6.0 and Google ID 1.2.0
+  implement the Google flow. Dependency presence alone is not collection proof.
+- The signed AAB's merged manifest additionally requests ACCESS_NETWORK_STATE,
+  USE_BIOMETRIC, USE_FINGERPRINT, READ_GSERVICES and the app's signature-only
+  dynamic receiver permission. Biometric permissions originate in AndroidX
+  Biometric; READ_GSERVICES comes from Firebase Auth's transitive reCAPTCHA SDK.
+  No app biometric/phone-auth/reCAPTCHA Enterprise flow is invoked in the source.
+  No AD_ID, location, camera, microphone or contacts permission is present.
 - `url_launcher` opens browser pages and user-chosen email drafts. It never sends
   email. No UID or email is attached to a public website URL.
 
@@ -92,7 +103,9 @@ data to leave live/backup systems.
   assessing the audience. Keep those consistent with the 13+ audience. Local
   definitions of children can differ; 13+ is not a universal exemption from
   child-privacy obligations. Reassess safeguards before targeting younger users.
-- Final merged SDK/manifest and network verification for Data safety.
+- Final runtime SDK/network classification and owner review of Data safety.
+  No Android device was connected during the final release check. Do not
+  substitute dependency absence for a complete network audit.
 - Support-inbox/request-queue review and mailbox-verification routine.
 - Content and artwork usage rights.
 

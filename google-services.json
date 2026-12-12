@@ -8,6 +8,51 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:696407003370:android:bb8b907da221c785c04793",
+        "android_client_info": {
+          "package_name": "app.stickr"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "696407003370-bvcis5rs89h8ggumq2f8ip1vt8encrjd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.stickr",
+            "certificate_hash": "405ca4d21e627ccb4dfb8b3c751e6f77c2729c95"
+          }
+        },
+        {
+          "client_id": "696407003370-hcq0u88v9u4hmtn6kl2norh4d871491v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.stickr",
+            "certificate_hash": "197fd288f01301d5f52ed21524b3e7004c60d20e"
+          }
+        },
+        {
+          "client_id": "696407003370-jlcgal03pa2v2ra6pak58lhedsqi6kq9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB7AblVZQuTRyOnpTkLINeJgBMMG0gnl4A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "696407003370-jlcgal03pa2v2ra6pak58lhedsqi6kq9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:696407003370:android:2ef7a39a9301daaac04793",
         "android_client_info": {
           "package_name": "com.stickr.app"
@@ -20,6 +65,14 @@
           "android_info": {
             "package_name": "com.stickr.app",
             "certificate_hash": "405ca4d21e627ccb4dfb8b3c751e6f77c2729c95"
+          }
+        },
+        {
+          "client_id": "696407003370-v5ese64qqjahqo2opra2qqul74apepnb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.stickr.app",
+            "certificate_hash": "197fd288f01301d5f52ed21524b3e7004c60d20e"
           }
         },
         {

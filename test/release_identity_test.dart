@@ -13,11 +13,11 @@ void main() {
     final packageId = RegExp(
       r'applicationId\s*=\s*"([^"]+)"',
     ).firstMatch(gradle)!.group(1)!;
-    expect(packageId, 'com.stickr.app');
+    expect(packageId, 'app.stickr');
     expect(gradle, contains('namespace = "$packageId"'));
     expect(
       File(
-        'android/app/src/main/kotlin/com/stickr/app/MainActivity.kt',
+        'android/app/src/main/kotlin/app/stickr/MainActivity.kt',
       ).readAsStringSync(),
       startsWith('package $packageId'),
     );
@@ -34,7 +34,7 @@ void main() {
       matchingClients,
       hasLength(1),
       reason:
-          'Download the SDK config for the registered com.stickr.app app; '
+          'Download the SDK config for the registered app.stickr app; '
           'do not edit the old Firebase client package name by hand.',
     );
 
@@ -52,6 +52,10 @@ void main() {
     final firebase = jsonDecode(File('firebase.json').readAsStringSync());
     expect(
       firebase['flutter']['platforms']['android']['default']['appId'],
+      options.appId,
+    );
+    expect(
+      firebase['flutter']['platforms']['dart']['lib/firebase_options.dart']['configurations']['android'],
       options.appId,
     );
     expect(jsonDecode(File('google-services.json').readAsStringSync()), config);
