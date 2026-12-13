@@ -17,13 +17,17 @@ reused. Every item has its printed VD code, name and source image URL in
 filenames except sticky notes: Hogwarts is VD423 and the train is VD422, checked
 against the [original-series code checklist](https://www.collexstash.com/en/collections/kinder/kinder-joy-harry-potter).
 
-Pictures use the larger [catalogue images](https://www.collexstash.com/en/collections/kinder/kinder-joy-harry-potter)
-selected by the user in preference to the 106 × 115 logo-free thumbnails. Original
-logos and photo backgrounds are retained where present. Some accessory images
-are catalogue photographs rather than isolated renders. Source URLs are recorded
-per item. Artwork fits transparent 320 × 320 canvases, WebP quality 85.
+All toys use transparent cutouts. The ten characters whose larger pictures had
+separate Pop!/Funko logos use the official Kinder logo-free thumbnails; these
+sources are smaller (106 × 115). Luna and Trelawney keep their larger clean art.
+The two logo-bearing bookmarks and six accessories with opaque backgrounds use
+existing cutouts from [Gyűjtőklub](https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter).
+The other clean catalogue pictures are retained. These are source replacements,
+not generated toys or retouched images; markings printed on the toys stay intact.
+Source URLs are recorded per item. Artwork fits transparent 320 × 320 canvases,
+WebP quality 85, with consistent framing.
 The cover is a portrait crop of the official promotional banner, 220 × 260,
-quality 84. Total bundled artwork: **382,850 bytes (374 KiB)**. No new app
+quality 84. Total bundled artwork: **381,780 bytes (373 KiB)**. No new app
 dependencies or image network requests are required.
 
 Before shipping, publish the updated `database.rules`: only the 24 supported

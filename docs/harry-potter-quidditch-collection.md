@@ -13,12 +13,16 @@ so previously collected pieces and future edits remain separated.
 Eighteen images come from the [official Kinder Quidditch page](https://www.kinder.com/uk/en/kinder-joy/harry-potter-quidditch).
 Eight supplementary catalogue images cover Draco/Harry cable holders, Ron's
 pop-it, Ginny's pen holder and clip, the sticker holder, Gryffindor sticky notes,
-and matt gold Harry. Photo backgrounds are retained where present; no toy images
-were invented or substituted from another wave. Full image URLs are in the JSON.
+and matt gold Harry. Ron's pop-it (VT405), Ginny's pen holder (VT408), the sticker
+holder (VT410), and Gryffindor sticky notes (VT412) use existing transparent
+cutouts from [Gyűjtőklub](https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter-quidditch),
+replacing the four pictures with opaque white backgrounds. All items now have
+transparent backgrounds. No toy images were invented or substituted from another
+wave; printed markings on the products are retained. Full image URLs are in the JSON.
 
 Pictures are consistently framed on 320 × 320 canvases, WebP quality 85.
 The 220 × 260 cover uses the official banner. All 27 pictures total
-**349,144 bytes (341 KiB)** and work offline. No new app dependencies are needed.
+**384,856 bytes (376 KiB)** and work offline. No new app dependencies are needed.
 The home card allows three title lines so the full edition name remains visible.
 
 Publish the updated `database.rules` before release. Only this edition's 26

@@ -128,7 +128,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotterquidditch2024/VT405.webp",
-      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT405.webp"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter-quidditch/VT405.webp"
     },
     {
       "id": "VT406",
@@ -152,7 +152,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotterquidditch2024/VT408.webp",
-      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT408.webp"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter-quidditch/VT408.webp"
     },
     {
       "id": "VT410",
@@ -160,7 +160,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotterquidditch2024/VT410.webp",
-      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT410.webp"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter-quidditch/VT410.webp"
     },
     {
       "id": "VT411",
@@ -176,7 +176,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotterquidditch2024/VT412.webp",
-      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT412.webp"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter-quidditch/VT412.webp"
     },
     {
       "id": "VT413",
@@ -218,5 +218,8 @@
       "imageAsset": "assets/figurines/harrypotterquidditch2024/VT443.webp",
       "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_gadgets_02_klebezettel_363x328_0.png"
     }
+  ],
+  "additionalSources": [
+    "https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter-quidditch"
   ]
 }
