@@ -25,7 +25,8 @@ Console steps are in [the Google Play submission pack](docs/google-play-submissi
 
 - Google Play / Android first, with the current English interface.
 - Existing albums: World Cup 2026 (`wc2026`) and Panini World Cup 2026
-  (`paniniwc2026`). Content and artwork usage rights remain a release review task.
+  (`paniniwc2026`), plus the [One Piece Kinder Joy collection](docs/one-piece-collection.md)
+  (`onepiece`). Content and artwork usage rights remain a release review task.
 - Guest access uses Firebase Anonymous Authentication; Google sign-in is optional
   for recovery and simultaneous access from multiple devices.
 - Keep the existing Firebase project and data. Changing the Android ID requires

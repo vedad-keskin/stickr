@@ -7,6 +7,13 @@ class AlbumRepository {
   // Newest albums first.
   static const List<Album> albums = [
     Album(
+      id: 'onepiece',
+      name: 'Kinder Joy One Piece Funko Pop',
+      dataAsset: 'lib/data/albums/onepiece.json',
+      isFigurineCollection: true,
+      coverImageAsset: 'assets/albums/onepiece.webp',
+    ),
+    Album(
       id: 'paniniwc2026',
       name: 'Panini World Cup 2026',
       dataAsset: 'lib/data/albums/paniniwc2026.json',

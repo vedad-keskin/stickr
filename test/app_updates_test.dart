@@ -361,7 +361,7 @@ void main() {
       locale = const Locale('en');
       await open();
 
-      final album = AlbumRepository.albums.first;
+      final album = AlbumRepository.albums.firstWhere((a) => !a.isFigurineCollection);
       await tester.runAsync(() => StickerRepository.loadAlbum(album));
       addTearDown(StickerRepository.clear);
       page = StickerPageScreen(album: album);

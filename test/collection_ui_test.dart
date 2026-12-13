@@ -97,6 +97,7 @@ class _Collection extends ChangeNotifier implements CollectionService {
   int stops = 0;
   bool ready = false;
   String albumId = 'wc2026';
+  int itemCount = 432;
   final values = <String, bool>{};
   Completer<Map<String, int>>? progressGate;
   @override
@@ -108,7 +109,7 @@ class _Collection extends ChangeNotifier implements CollectionService {
   @override
   Map<String, bool> get stickers => values;
   @override
-  int get totalStickers => 432;
+  int get totalStickers => itemCount;
   @override
   int get collectedCount => values.values.where((v) => v).length;
   @override
@@ -210,6 +211,120 @@ void main() {
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('One Piece opens directly, toggles figures and copies missing names', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+    final album = AlbumRepository.albums.singleWhere((a) => a.id == 'onepiece');
+    await tester.runAsync(() => Future.wait(
+      AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
+    ));
+    final collection = _Collection()
+      ..albumId = album.id
+      ..itemCount = 23
+      ..ready = true;
+    String? clipboard;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          clipboard = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.pumpWidget(_screen(collection, const AlbumSelectScreen()));
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(() => StickerRepository.loadAlbum(album));
+    expect(album.name, 'Kinder Joy One Piece Funko Pop');
+    expect(find.text('FUNKO POP!'), findsNothing);
+    await tester.tap(find.text(album.name.toUpperCase()));
+    await tester.pump();
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(StickerTile), findsWidgets);
+    await tester.runAsync(() => Future.wait(
+      StickerRepository.stickersForCategory(1).map((s) => precacheImage(
+        AssetImage(s.imageAsset!), tester.element(find.byType(GridView)),
+      )),
+    ));
+    await tester.pump();
+    expect(find.byType(PageView), findsNothing);
+    expect(find.text(album.name), findsNothing);
+    expect(find.textContaining('Tap a figure'), findsNothing);
+    final first = find.byKey(const ValueKey('VS326'));
+    expect(find.descendant(of: first, matching: find.text('#VS326')), findsOneWidget);
+    final picture = find.descendant(of: first, matching: find.byType(Image));
+    final check = find.descendant(of: first, matching: find.byIcon(Icons.radio_button_unchecked));
+    expect(tester.getRect(find.text('#VS326')).bottom, lessThan(tester.getRect(picture).top));
+    expect(tester.getRect(picture).bottom, lessThanOrEqualTo(tester.getRect(check).top));
+    expect(tester.getSemantics(first).label, 'Figurine VS326, Buggy');
+    semantics.dispose();
+    expect(tester.widget<StickerTile>(first).isCollected, isFalse);
+    await tester.tap(first);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.widget<StickerTile>(first).isCollected, isTrue);
+    expect(collection.toggleCalls, 1);
+    await tester.tap(find.widgetWithIcon(TextButton, Icons.copy_rounded));
+    await tester.pump();
+    expect(clipboard!.split('\n'), hasLength(22));
+    expect(clipboard, contains('VS329 — Luffy (Wanted)'));
+    expect(clipboard, contains('VS504 — Luffy (Gold)'));
+    expect(clipboard, isNot(contains('VS326')));
+    collection.albumId = 'wc2026';
+    collection.notifyListeners();
+    await tester.pump();
+    await tester.tap(first);
+    expect(collection.toggleCalls, 1);
+    collection.albumId = album.id;
+    await tester.drag(find.byType(GridView), const Offset(0, -2000));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('VS504')).hitTestable(), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(StickerTile), findsNothing);
+    expect(find.text('1/23'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    collection.dispose();
+    StickerRepository.clear();
+  });
+
+  for (final locale in ['en', 'bs']) {
+    testWidgets('One Piece $locale fits narrow and landscape screens at large text', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final album = AlbumRepository.albums.singleWhere((a) => a.id == 'onepiece');
+      await tester.runAsync(() => StickerRepository.loadAlbum(album));
+      final collection = _Collection()..albumId = album.id..itemCount = 23;
+      for (final size in [const Size(320, 640), const Size(640, 320)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpWidget(_screen(collection, MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: CategorySelectScreen(album: album),
+        ), language: LanguageService(deviceLocale: Locale(locale))));
+        await tester.runAsync(() => GoogleFonts.pendingFonts());
+        await tester.pump(const Duration(seconds: 1));
+        final grid = tester.widget<GridView>(find.byType(GridView));
+        expect(grid.childrenDelegate.estimatedChildCount, 23);
+        final tile = find.byType(StickerTile).first;
+        expect(tester.getSize(tile).width, greaterThanOrEqualTo(96));
+        expect(find.byType(PageView), findsNothing);
+        expect(tester.takeException(), isNull);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      collection.dispose();
+      StickerRepository.clear();
+    });
+  }
+
   Future<void> advanceProfile(WidgetTester tester) async {
     await tester.pump();
     await tester.runAsync(() => GoogleFonts.pendingFonts());
@@ -220,7 +335,7 @@ void main() {
 
   for (final page in ['home', 'categories', 'stickers']) {
     testWidgets('$page username opens Account and returns to the same page', (tester) async {
-      final album = AlbumRepository.albums.first;
+      final album = AlbumRepository.albums.firstWhere((a) => !a.isFigurineCollection);
       await tester.runAsync(() async {
         await Future.wait(AlbumRepository.albums.map(StickerRepository.loadAlbumCounts));
         await StickerRepository.loadAlbum(album);
@@ -349,7 +464,7 @@ void main() {
     collection.dispose();
   });
 
-  for (final album in AlbumRepository.albums) {
+  for (final album in AlbumRepository.albums.where((a) => !a.isFigurineCollection)) {
     for (final locale in ['en', 'bs']) {
       testWidgets('${album.id} $locale compact page completion on a narrow screen', (tester) async {
         tester.view.physicalSize = const Size(320, 800);
@@ -773,7 +888,7 @@ void main() {
       expect(find.text('English'), findsOneWidget);
       await tester.tap(find.byType(CheckedPopupMenuItem<String>).last);
       await advance();
-      expect(find.text('MOJI ALBUMI'), findsOneWidget);
+      expect(find.text('MOJE KOLEKCIJE'), findsOneWidget);
       expect(find.text('BS'), findsOneWidget);
       expect(language.locale, const Locale('bs'));
       expect(auth.logoutCalls, 0);

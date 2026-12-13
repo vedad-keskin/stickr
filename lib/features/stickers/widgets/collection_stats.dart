@@ -14,6 +14,7 @@ class CollectionStats extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? trailing;
   final String? syncError;
+  final IconData icon;
 
   const CollectionStats({
     super.key,
@@ -25,6 +26,7 @@ class CollectionStats extends StatelessWidget {
     this.onBack,
     this.trailing,
     this.syncError,
+    this.icon = Icons.sports_soccer,
   });
 
   @override
@@ -91,11 +93,7 @@ class CollectionStats extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                     ],
-                    const Icon(
-                      Icons.sports_soccer,
-                      color: AppColors.pitchGreenGlow,
-                      size: 20,
-                    ),
+                    Icon(icon, color: AppColors.pitchGreenGlow, size: 20),
                     const SizedBox(width: 8),
                     if (trailing == null)
                       Expanded(child: nameLabel)

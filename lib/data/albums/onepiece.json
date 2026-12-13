@@ -1,0 +1,198 @@
+{
+  "source": "https://www.kinder.com/hr/hr/xp/kinder-digital-catalogue/one-piece",
+  "codeReference": "https://www.bibelotmania.com/?idf=3&idm=12222&pag=cid508_alb",
+  "imageSourceBase": "https://ferrero-kube-stack-prod-static.s3.amazonaws.com/our-toys-com/2027/hr/",
+  "categories": [
+    {
+      "id": 1,
+      "name": "One Piece"
+    }
+  ],
+  "pages": [],
+  "stickers": [
+    {
+      "id": "VS326",
+      "name": "Buggy",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS326.webp",
+      "sourceImage": "kinderjoy_onepiece_VS364.webp"
+    },
+    {
+      "id": "VS329",
+      "name": "Luffy (Wanted)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS329.webp",
+      "sourceImage": "kinderjoy_onepiece_VS326.webp"
+    },
+    {
+      "id": "VS331",
+      "name": "Monkey D. Luffy",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS331.webp",
+      "sourceImage": "kinderjoy_onepiece_VS331.webp"
+    },
+    {
+      "id": "VS332",
+      "name": "Nami",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS332.webp",
+      "sourceImage": "kinderjoy_onepiece_VS368.webp"
+    },
+    {
+      "id": "VS333",
+      "name": "Sanji",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS333.webp",
+      "sourceImage": "kinderjoy_onepiece_VS379.webp"
+    },
+    {
+      "id": "VS334",
+      "name": "Tony Tony Chopper",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS334.webp",
+      "sourceImage": "kinderjoy_onepiece_VS340.webp"
+    },
+    {
+      "id": "VS335",
+      "name": "Roronoa Zoro",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS335.webp",
+      "sourceImage": "kinderjoy_onepiece_VS342.webp"
+    },
+    {
+      "id": "VS336",
+      "name": "Nico Robin",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS336.webp",
+      "sourceImage": "kinderjoy_onepiece_VS377.webp"
+    },
+    {
+      "id": "VS340",
+      "name": "Smoker",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS340.webp",
+      "sourceImage": "kinderjoy_onepiece_VS367.webp"
+    },
+    {
+      "id": "VS341",
+      "name": "Chopper (Reindeer Clip)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS341.webp",
+      "sourceImage": "kinderjoy_onepiece_VS336.webp"
+    },
+    {
+      "id": "VS342",
+      "name": "Chopper (Heavy Point Clip)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS342.webp",
+      "sourceImage": "kinderjoy_onepiece_VS378.webp"
+    },
+    {
+      "id": "VS343",
+      "name": "Going Merry",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS343.webp",
+      "sourceImage": "kinderjoy_onepiece_VS363.webp"
+    },
+    {
+      "id": "VS344",
+      "name": "Usopp",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS344.webp",
+      "sourceImage": "kinderjoy_onepiece_VS369.webp"
+    },
+    {
+      "id": "VS363",
+      "name": "Laboon (Clip)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS363.webp",
+      "sourceImage": "kinderjoy_onepiece_VS335.webp"
+    },
+    {
+      "id": "VS364",
+      "name": "Gomu Gomu no Mi",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS364.webp",
+      "sourceImage": "kinderjoy_onepiece_VS333.webp"
+    },
+    {
+      "id": "VS367",
+      "name": "Wapol",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS367.webp",
+      "sourceImage": "kinderjoy_onepiece_VS332.webp"
+    },
+    {
+      "id": "VS368",
+      "name": "Mr. 5",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS368.webp",
+      "sourceImage": "kinderjoy_onepiece_VS329.webp"
+    },
+    {
+      "id": "VS369",
+      "name": "Nefertari Vivi",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS369.webp",
+      "sourceImage": "kinderjoy_onepiece_VS344.webp"
+    },
+    {
+      "id": "VS376",
+      "name": "Usopp (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS376.webp",
+      "sourceImage": "kinderjoy_onepiece_VS334.webp"
+    },
+    {
+      "id": "VS377",
+      "name": "Hito Hito no Mi",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS377.webp",
+      "sourceImage": "kinderjoy_onepiece_VS376.webp"
+    },
+    {
+      "id": "VS378",
+      "name": "Crocodile",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS378.webp",
+      "sourceImage": "kinderjoy_onepiece_VS341.webp"
+    },
+    {
+      "id": "VS379",
+      "name": "Luffy (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS379.webp",
+      "sourceImage": "kinderjoy_onepiece_VS504.webp"
+    },
+    {
+      "id": "VS504",
+      "name": "Luffy (Gold)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/onepiece/VS504.webp",
+      "sourceImage": "kinderjoy_onepiece_VS343.webp"
+    }
+  ]
+}

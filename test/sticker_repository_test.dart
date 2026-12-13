@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,5 +92,33 @@ void main() {
     StickerRepository.clear();
     await StickerRepository.loadAlbumCounts(overview);
     expect(StickerRepository.isLoaded, isFalse);
+  });
+
+  test('One Piece has 23 distinct items with small bundled images and no pages', () async {
+    final album = AlbumRepository.albums.singleWhere((a) => a.id == 'onepiece');
+    await StickerRepository.loadAlbum(album);
+    final items = StickerRepository.categories
+        .expand((c) => StickerRepository.stickersForCategory(c.id)).toList();
+    expect(album.isFigurineCollection, isTrue);
+    expect(items, hasLength(23));
+    expect(items.map((s) => s.id).toSet(), hasLength(23));
+    expect(StickerRepository.totalPages, 0);
+    var imageBytes = 0;
+    for (final item in items) {
+      expect(item.name, isNotEmpty);
+      final bytes = File(item.imageAsset!).readAsBytesSync();
+      imageBytes += bytes.length;
+      final codec = await ui.instantiateImageCodec(bytes);
+      final image = (await codec.getNextFrame()).image;
+      expect(image.width, lessThanOrEqualTo(320));
+      expect(image.height, lessThanOrEqualTo(320));
+      image.dispose();
+      codec.dispose();
+    }
+    imageBytes += File(album.coverAsset).lengthSync();
+    expect(imageBytes, lessThan(300 * 1024));
+    await StickerRepository.loadAlbum(first);
+    expect(StickerRepository.totalStickers, 432);
+    expect(StickerRepository.activeAlbum!.isFigurineCollection, isFalse);
   });
 }

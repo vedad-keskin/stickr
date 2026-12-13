@@ -474,7 +474,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
 
                 // Title
                 Text(
-                  context.tr('MY ALBUMS'),
+                  context.tr('MY COLLECTIONS'),
                   style: GoogleFonts.orbitron(
                     color: AppColors.textPrimary,
                     fontSize: 20,
@@ -756,22 +756,26 @@ class _AlbumRowState extends State<_AlbumRow>
                       Row(
                         children: [
                           _StatLabel(
-                            icon: Icons.style,
+                            icon: widget.album.isFigurineCollection
+                                ? Icons.toys
+                                : Icons.style,
                             text: '${widget.total}',
                             color: AppColors.pitchGreenGlow,
                           ),
-                          const SizedBox(width: 14),
-                          _StatLabel(
-                            icon: Icons.flag,
-                            text: '${widget.totalCategories}',
-                            color: AppColors.goalGold,
-                          ),
-                          const SizedBox(width: 14),
-                          _StatLabel(
-                            icon: Icons.auto_stories,
-                            text: '${widget.totalPages}',
-                            color: AppColors.fireSecondary,
-                          ),
+                          if (!widget.album.isFigurineCollection) ...[
+                            const SizedBox(width: 14),
+                            _StatLabel(
+                              icon: Icons.flag,
+                              text: '${widget.totalCategories}',
+                              color: AppColors.goalGold,
+                            ),
+                            const SizedBox(width: 14),
+                            _StatLabel(
+                              icon: Icons.auto_stories,
+                              text: '${widget.totalPages}',
+                              color: AppColors.fireSecondary,
+                            ),
+                          ],
                         ],
                       ),
 
@@ -923,7 +927,7 @@ class _ComingSoonSection extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            context.tr('MORE ALBUMS COMING SOON'),
+            context.tr('MORE COLLECTIONS COMING SOON'),
             style: GoogleFonts.orbitron(
               color: AppColors.textMuted,
               fontSize: 11,

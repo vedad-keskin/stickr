@@ -63,8 +63,11 @@ class _StickerTileState extends State<StickerTile>
   Widget build(BuildContext context) {
     final collected = widget.isCollected;
     final big = widget.isBig;
+    final imageAsset = widget.sticker.imageAsset;
 
-    final numberSize = (big ? 22.0 : 17.0) * widget.stickerFontScale;
+    final numberSize = imageAsset != null
+        ? 14.0
+        : (big ? 22.0 : 17.0) * widget.stickerFontScale;
     final nameSize = (big ? 13.0 : 11.0) * widget.stickerFontScale;
     final iconSize = big ? 28.0 : 24.0;
 
@@ -126,7 +129,10 @@ class _StickerTileState extends State<StickerTile>
                 ),
               Center(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: big ? 8 : 4),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: big ? 8 : 4,
+                    vertical: imageAsset != null ? 12 : 0,
+                  ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -135,6 +141,8 @@ class _StickerTileState extends State<StickerTile>
                         style: GoogleFonts.orbitron(
                           color: collected
                               ? AppColors.goalGold
+                              : imageAsset != null
+                              ? AppColors.textSecondary
                               : AppColors.textMuted,
                           fontSize: numberSize,
                           fontWeight: FontWeight.bold,
@@ -144,12 +152,21 @@ class _StickerTileState extends State<StickerTile>
                       if (widget.sticker.name.isNotEmpty)
                         SizedBox(
                           // Always reserve space for exactly 2 lines
-                          height: nameSize * 2 * 1.3,
+                          height:
+                              (imageAsset != null
+                                  ? MediaQuery.textScalerOf(
+                                      context,
+                                    ).scale(nameSize)
+                                  : nameSize) *
+                              2 *
+                              1.3,
                           child: Text(
                             widget.sticker.name,
                             style: GoogleFonts.inter(
                               color: collected
                                   ? AppColors.textPrimary
+                                  : imageAsset != null
+                                  ? AppColors.textSecondary
                                   : AppColors.textMuted,
                               fontSize: nameSize,
                               fontWeight: big
@@ -160,6 +177,22 @@ class _StickerTileState extends State<StickerTile>
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      if (imageAsset != null)
+                        Expanded(
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Image.asset(
+                              imageAsset,
+                              fit: BoxFit.contain,
+                              cacheWidth: 320,
+                              excludeFromSemantics: true,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.toys,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
                           ),
                         ),
                       SizedBox(height: big ? 10 : 6),
@@ -194,10 +227,13 @@ class _StickerTileState extends State<StickerTile>
       container: true,
       button: true,
       toggled: collected,
-      label: context.tr('Sticker {id}{name}', {
-        'id': widget.sticker.id,
-        'name': widget.sticker.name.isEmpty ? '' : ', ${widget.sticker.name}',
-      }),
+      label: context.tr(
+        imageAsset != null ? 'Figurine {id}{name}' : 'Sticker {id}{name}',
+        {
+          'id': widget.sticker.id,
+          'name': widget.sticker.name.isEmpty ? '' : ', ${widget.sticker.name}',
+        },
+      ),
       onTap: _handleTap,
       excludeSemantics: true,
       child: tile,

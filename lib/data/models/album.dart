@@ -4,6 +4,9 @@ class Album {
   final String id;
   final String name;
   final String dataAsset;
+  final bool isFigurineCollection;
+  final String? coverImageAsset;
+
   /// Scale factor for sticker number font size (1.0 = default).
   final double stickerFontScale;
 
@@ -11,9 +14,11 @@ class Album {
     required this.id,
     required this.name,
     required this.dataAsset,
+    this.isFigurineCollection = false,
+    this.coverImageAsset,
     this.stickerFontScale = 1.0,
   });
 
   /// Cover image path for album selection grid.
-  String get coverAsset => 'assets/albums/$id.png';
+  String get coverAsset => coverImageAsset ?? 'assets/albums/$id.png';
 }

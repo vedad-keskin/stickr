@@ -21,6 +21,16 @@ class AppStrings {
   }
 
   static const _bosnian = {
+    'MY COLLECTIONS': 'MOJE KOLEKCIJE',
+    'MORE COLLECTIONS COMING SOON': 'USKORO NOVE KOLEKCIJE',
+    'Figurine {id}{name}': 'Figurica {id}{name}',
+    'Copy the missing figurines from this collection':
+        'Kopiraj figurice koje nedostaju u ovoj kolekciji',
+    'You have all figurines! 🎉': 'Imate sve figurice! 🎉',
+    'Could not copy the missing figurines. Please try again.':
+        'Figurice koje nedostaju nisu kopirane. Pokušajte ponovo.',
+    'Copied {count} missing figurines':
+        'Kopirano je {count} figurica koje nedostaju',
     'Downloading update…': 'Preuzimanje ažuriranja…',
     'Update ready': 'Ažuriranje je spremno',
     'Installing update…': 'Instaliranje ažuriranja…',

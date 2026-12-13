@@ -14,8 +14,9 @@ import 'package:stickr/features/auth/account_screen.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
+import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
 
-/// Grid showing all categories for the selected album.
+/// Category grid for albums, or a direct item grid for figurine collections.
 class CategorySelectScreen extends StatefulWidget {
   final Album album;
   const CategorySelectScreen({super.key, required this.album});
@@ -78,23 +79,24 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
 
   Future<void> _copyMissing(CollectionService collection) async {
     if (!_canCopyMissing(collection)) return;
-    // Gather all sticker IDs in album order
-    final allStickers = <String>[];
-    for (final cat in StickerRepository.categories) {
-      allStickers.addAll(
-        StickerRepository.stickersForCategory(cat.id).map((s) => s.id),
-      );
-    }
+    final figurines = widget.album.isFigurineCollection;
+    final allStickers = StickerRepository.categories.expand(
+      (cat) => StickerRepository.stickersForCategory(cat.id),
+    );
 
     // Filter uncollected (isCollected returns false for uninitialized too)
     final snapshot = Map<String, bool>.of(collection.stickers);
-    final missing = allStickers.where((id) => snapshot[id] != true).toList();
+    final missing = allStickers.where((s) => snapshot[s.id] != true).toList();
 
     if (missing.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            context.tr('You have all stickers! 🎉'),
+            context.tr(
+              figurines
+                  ? 'You have all figurines! 🎉'
+                  : 'You have all stickers! 🎉',
+            ),
             style: GoogleFonts.orbitron(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -111,7 +113,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
       return;
     }
 
-    final text = missing.join(', ');
+    final text = figurines
+        ? missing.map((s) => '${s.id} — ${s.name}').join('\n')
+        : missing.map((s) => s.id).join(', ');
     try {
       await Clipboard.setData(ClipboardData(text: text));
     } catch (_) {
@@ -120,7 +124,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
         SnackBar(
           content: Text(
             context.tr(
-              'Could not copy the missing stickers. Please try again.',
+              figurines
+                  ? 'Could not copy the missing figurines. Please try again.'
+                  : 'Could not copy the missing stickers. Please try again.',
             ),
           ),
         ),
@@ -132,9 +138,12 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          context.tr('Copied {count} missing stickers', {
-            'count': missing.length,
-          }),
+          context.tr(
+            figurines
+                ? 'Copied {count} missing figurines'
+                : 'Copied {count} missing stickers',
+            {'count': missing.length},
+          ),
           style: GoogleFonts.orbitron(
             fontSize: 11,
             fontWeight: FontWeight.bold,
@@ -157,16 +166,30 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
       return const SizedBox.shrink();
     }
     final categories = StickerRepository.categories;
+    final figurines = widget.album.isFigurineCollection;
 
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(child: FootballBackground()),
+          Positioned.fill(
+            child: figurines
+                ? const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [AppColors.pitchDark, AppColors.pitchDarker],
+                      ),
+                    ),
+                  )
+                : const FootballBackground(),
+          ),
           Column(
             children: [
               Consumer<CollectionService>(
                 builder: (context, collection, _) {
                   return CollectionStats(
+                    icon: figurines ? Icons.toys : Icons.sports_soccer,
                     collectedCount: collection.collectedCount,
                     totalStickers: collection.totalStickers,
                     username:
@@ -181,7 +204,9 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                     trailing: Tooltip(
                       message: _canCopyMissing(collection)
                           ? context.tr(
-                              'Copy the missing stickers from this collection',
+                              figurines
+                                  ? 'Copy the missing figurines from this collection'
+                                  : 'Copy the missing stickers from this collection',
                             )
                           : context.tr(
                               'Copy is available after the complete collection loads and sync errors are resolved.',
@@ -262,6 +287,61 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                     if (collection.isLoading) {
                       return LoadingIndicator(
                         message: context.tr('Loading your collection...'),
+                      );
+                    }
+
+                    if (figurines) {
+                      final items = categories
+                          .expand(
+                            (cat) =>
+                                StickerRepository.stickersForCategory(cat.id),
+                          )
+                          .toList();
+                      return LayoutBuilder(
+                        builder: (context, constraints) {
+                          final textScale = MediaQuery.textScalerOf(
+                            context,
+                          ).scale(1);
+                          final columns =
+                              ((constraints.maxWidth - 28) / (96 * textScale))
+                                  .floor()
+                                  .clamp(2, 6);
+                          final width =
+                              (constraints.maxWidth - 28 - 10 * (columns - 1)) /
+                              columns;
+                          return GridView.builder(
+                            padding: EdgeInsets.fromLTRB(
+                              14,
+                              4,
+                              14,
+                              20 + MediaQuery.paddingOf(context).bottom,
+                            ),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: columns,
+                                  mainAxisSpacing: 10,
+                                  crossAxisSpacing: 10,
+                                  mainAxisExtent: width + 92 * textScale,
+                                ),
+                            itemCount: items.length,
+                            itemBuilder: (context, index) {
+                              final item = items[index];
+                              return StickerTile(
+                                key: ValueKey(item.id),
+                                sticker: item,
+                                isCollected: collection.isCollected(item.id),
+                                onToggle: () {
+                                  if (collection.activeAlbumId ==
+                                          widget.album.id &&
+                                      StickerRepository.activeAlbum?.id ==
+                                          widget.album.id) {
+                                    collection.toggleSticker(item.id);
+                                  }
+                                },
+                              );
+                            },
+                          );
+                        },
                       );
                     }
 
