@@ -11,9 +11,9 @@
         "albums": {
           ".validate": "newData.hasChildren()",
           "$albumId": {
-            ".validate": "($albumId == 'wc2026' || $albumId == 'paniniwc2026' || $albumId == 'onepiece' || $albumId == 'harrypotter2024' || $albumId == 'dc') && newData.hasChildren()",
+            ".validate": "($albumId == 'wc2026' || $albumId == 'paniniwc2026' || $albumId == 'onepiece' || $albumId == 'harrypotter2024' || $albumId == 'harrypotterquidditch2024' || $albumId == 'dc') && newData.hasChildren()",
             "$stickerId": {
-              ".validate": "newData.isBoolean() && (($albumId == 'wc2026' && $stickerId.matches(/^([1-9][0-9]?|[1-3][0-9][0-9]|4[0-2][0-9]|43[0-2])$/)) || ($albumId == 'paniniwc2026' && $stickerId.matches(/^(00|FWC([1-9]|1[0-9])|CC([1-9]|1[0-2])|(MEX|RSA|KOR|CZE|CAN|BIH|QAT|SUI|BRA|MAR|HAI|SCO|USA|PAR|AUS|TUR|GER|CUW|CIV|ECU|NED|JPN|SWE|TUN|BEL|EGY|IRN|NZL|ESP|CPV|KSA|URU|FRA|SEN|IRQ|NOR|ARG|ALG|AUT|JOR|POR|COD|UZB|COL|ENG|CRO|GHA|PAN)([1-9]|1[0-9]|20))$/)) || ($albumId == 'onepiece' && $stickerId.matches(/^VS(326|329|33[1-6]|34[0-4]|36[3-4]|36[7-9]|37[6-9]|504)$/)) || ($albumId == 'harrypotter2024' && $stickerId.matches(/^VD(38[5-9]|39[0136]|41[23]|42[23457])$/)) || ($albumId == 'dc' && $stickerId.matches(/^VT(270|271|272A?|273|274|276|277|278|279|280|281|282|283|284|287|289)$/)))"
+              ".validate": "newData.isBoolean() && (($albumId == 'wc2026' && $stickerId.matches(/^([1-9][0-9]?|[1-3][0-9][0-9]|4[0-2][0-9]|43[0-2])$/)) || ($albumId == 'paniniwc2026' && $stickerId.matches(/^(00|FWC([1-9]|1[0-9])|CC([1-9]|1[0-2])|(MEX|RSA|KOR|CZE|CAN|BIH|QAT|SUI|BRA|MAR|HAI|SCO|USA|PAR|AUS|TUR|GER|CUW|CIV|ECU|NED|JPN|SWE|TUN|BEL|EGY|IRN|NZL|ESP|CPV|KSA|URU|FRA|SEN|IRQ|NOR|ARG|ALG|AUT|JOR|POR|COD|UZB|COL|ENG|CRO|GHA|PAN)([1-9]|1[0-9]|20))$/)) || ($albumId == 'onepiece' && $stickerId.matches(/^VS(326|329|33[1-6]|34[0-4]|36[3-4]|36[7-9]|37[6-9]|504)$/)) || ($albumId == 'harrypotter2024' && $stickerId.matches(/^VD(38[5-9]|39[0-6]|41[23]|42[2-7]|43[7-9]|440)$/)) || ($albumId == 'dc' && $stickerId.matches(/^VT(270|271|272A?|273|274|276|277|278|279|280|281|282|283|284|287|289)$/)) || ($albumId == 'harrypotterquidditch2024' && $stickerId.matches(/^(VD39[01]A|VT(39[3-9]|40[0-8]|41[0-3]|43[016]|443))$/)))"
             }
           }
         },

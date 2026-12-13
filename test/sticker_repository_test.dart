@@ -94,7 +94,22 @@ void main() {
     expect(StickerRepository.isLoaded, isFalse);
   });
 
-  for (final entry in {'onepiece': 23, 'harrypotter2024': 16, 'dc': 17}.entries) {
+  test('collections follow release order, newest first', () {
+    expect(AlbumRepository.albums.map((album) => album.id), [
+      'onepiece',
+      'paniniwc2026',
+      'wc2026',
+      'harrypotterquidditch2024',
+      'dc',
+      'harrypotter2024',
+    ]);
+    final classic = jsonDecode(File('lib/data/albums/harrypotter2024.json').readAsStringSync());
+    final quidditch = jsonDecode(File('lib/data/albums/harrypotterquidditch2024.json').readAsStringSync());
+    expect(classic['year'], 2023);
+    expect(quidditch['year'], 2024);
+  });
+
+  for (final entry in {'onepiece': 23, 'harrypotter2024': 24, 'harrypotterquidditch2024': 26, 'dc': 17}.entries) {
   test('${entry.key} has distinct items with small bundled images and no pages', () async {
     final album = AlbumRepository.albums.singleWhere((a) => a.id == entry.key);
     await StickerRepository.loadAlbum(album);
@@ -104,11 +119,16 @@ void main() {
     expect(items, hasLength(entry.value));
     expect(items.map((s) => s.id).toSet(), hasLength(entry.value));
     if (entry.key == 'harrypotter2024') {
-      expect(album.name, contains('2024'));
+      expect(album.name, 'Kinder Joy Harry Potter');
       expect(album.name, isNot(contains('US')));
       expect(items.map((s) => s.id), containsAll(['VD385', 'VD422', 'VD423']));
     }
     expect(StickerRepository.totalPages, 0);
+    if (entry.key == 'harrypotterquidditch2024') {
+      expect(album.name, 'Kinder Joy Harry Potter Quidditch');
+      expect(items.map((s) => s.id), containsAll(['VD390A', 'VD391A', 'VT401', 'VT413', 'VT443']));
+      expect(items.map((s) => s.id), isNot(contains('VD385')));
+    }
     if (entry.key == 'dc') {
       expect(album.name, 'Kinder Joy DC heroes');
       expect(items.map((s) => s.id), containsAll(['VT270', 'VT272', 'VT272A', 'VT279', 'VT282']));
@@ -126,7 +146,7 @@ void main() {
       codec.dispose();
     }
     imageBytes += File(album.coverAsset).lengthSync();
-    expect(imageBytes, lessThan(300 * 1024));
+    expect(imageBytes, lessThan(400 * 1024));
     await StickerRepository.loadAlbum(first);
     expect(StickerRepository.totalStickers, 432);
     expect(StickerRepository.activeAlbum!.isFigurineCollection, isFalse);

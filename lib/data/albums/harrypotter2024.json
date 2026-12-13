@@ -1,11 +1,11 @@
 {
   "source": "https://www.kinder.com/us/en/kinder-joy-harry-potter",
-  "year": 2024,
-  "yearReference": "https://www.prnewswire.com/news-releases/kinder-joy-launches-harry-potter-collection-featuring-16-new-funko-toys-302114534.html",
+  "year": 2023,
+  "yearReference": "https://www.ferrero.com/pl/pl/aktualnosci-i-mediow/aktualnosci/kinder-joy-nowa-kolekcja-zabawek-licencji-harry-potter-funko-pop",
   "categories": [
     {
       "id": 1,
-      "name": "Harry Potter 2024"
+      "name": "Harry Potter"
     }
   ],
   "pages": [],
@@ -16,31 +16,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD385.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_harry_vd385.png"
-    },
-    {
-      "id": "VD387",
-      "name": "Hermione Granger",
-      "page": 1,
-      "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD387.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_hermione_vd387.png"
-    },
-    {
-      "id": "VD389",
-      "name": "Ron Weasley",
-      "page": 1,
-      "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD389.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_ron_vd389.png"
-    },
-    {
-      "id": "VD424",
-      "name": "Draco Malfoy",
-      "page": 1,
-      "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD424.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_draco_vd424.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD385.webp"
     },
     {
       "id": "VD386",
@@ -48,15 +24,15 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD386.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_hagrid_vd386.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD386.webp"
     },
     {
-      "id": "VD391",
-      "name": "Albus Dumbledore",
+      "id": "VD387",
+      "name": "Hermione Granger",
       "page": 1,
       "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD391.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_dumbledore_vd391.png"
+      "imageAsset": "assets/figurines/harrypotter2024/VD387.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD387.webp"
     },
     {
       "id": "VD388",
@@ -64,7 +40,15 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD388.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_mcgonagal_vd388.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD388.webp"
+    },
+    {
+      "id": "VD389",
+      "name": "Ron Weasley",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD389.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD389.webp"
     },
     {
       "id": "VD390",
@@ -72,23 +56,23 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD390.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_snape_vd390.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD390.webp"
     },
     {
-      "id": "VD425",
-      "name": "Alastor Moody",
+      "id": "VD391",
+      "name": "Albus Dumbledore",
       "page": 1,
       "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD425.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_moody_vd425.png"
+      "imageAsset": "assets/figurines/harrypotter2024/VD391.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD391.webp"
     },
     {
-      "id": "VD427",
-      "name": "Cho Chang",
+      "id": "VD392",
+      "name": "Luna Lovegood",
       "page": 1,
       "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD427.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_cho_vd427.png"
+      "imageAsset": "assets/figurines/harrypotter2024/VD392.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD392.webp"
     },
     {
       "id": "VD393",
@@ -96,7 +80,23 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD393.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_pen_deco_dobby_vd393_0.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD393.webp"
+    },
+    {
+      "id": "VD394",
+      "name": "Hedwig (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD394.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD394.webp"
+    },
+    {
+      "id": "VD395",
+      "name": "Harry Potter (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD395.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD395.webp"
     },
     {
       "id": "VD396",
@@ -104,15 +104,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD396.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_pen_deco_luna_vd396_0.png"
-    },
-    {
-      "id": "VD413",
-      "name": "Hermione (Bookmark)",
-      "page": 1,
-      "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD413.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_bookmarks_hermione_vd413.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD396.webp"
     },
     {
       "id": "VD412",
@@ -120,15 +112,15 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD412.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_bookmarks_cedric_vd412.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD412.webp"
     },
     {
-      "id": "VD423",
-      "name": "Hogwarts (Sticky Notes)",
+      "id": "VD413",
+      "name": "Hermione (Bookmark)",
       "page": 1,
       "categoryId": 1,
-      "imageAsset": "assets/figurines/harrypotter2024/VD423.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_sticky_notes_-_castle.png"
+      "imageAsset": "assets/figurines/harrypotter2024/VD413.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD413.webp"
     },
     {
       "id": "VD422",
@@ -136,7 +128,83 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD422.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_sticky_notes_-_train.png"
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD422.webp"
+    },
+    {
+      "id": "VD423",
+      "name": "Hogwarts (Sticky Notes)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD423.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD423.webp"
+    },
+    {
+      "id": "VD424",
+      "name": "Draco Malfoy",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD424.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD424.webp"
+    },
+    {
+      "id": "VD425",
+      "name": "Alastor Moody",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD425.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD425.webp"
+    },
+    {
+      "id": "VD426",
+      "name": "Sybill Trelawney",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD426.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD426.webp"
+    },
+    {
+      "id": "VD427",
+      "name": "Cho Chang",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD427.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD427.webp"
+    },
+    {
+      "id": "VD437",
+      "name": "Luna (Bookmark)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD437.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD437.webp"
+    },
+    {
+      "id": "VD438",
+      "name": "Draco (Bookmark)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD438.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD438.webp"
+    },
+    {
+      "id": "VD439",
+      "name": "Harry Potter (Bracelet)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD439.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD439.webp"
+    },
+    {
+      "id": "VD440",
+      "name": "Hermione (Bracelet)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotter2024/VD440.webp",
+      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD440.webp"
     }
+  ],
+  "additionalSources": [
+    "https://www.collexstash.com/en/collections/kinder/kinder-joy-harry-potter",
+    "https://www.kinder.com/es/sites/kinder_es/files/2023-03/2023-sorpresario-kinder-joy-funko-harry-potter-esp.pdf"
   ]
 }

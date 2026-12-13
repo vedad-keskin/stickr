@@ -1,7 +1,6 @@
 {
-  "source": "https://www.kinder.com/hr/hr/xp/kinder-digital-catalogue/one-piece",
+  "source": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/",
   "codeReference": "https://www.bibelotmania.com/?idf=3&idm=12222&pag=cid508_alb",
-  "imageSourceBase": "https://ferrero-kube-stack-prod-static.s3.amazonaws.com/our-toys-com/2027/hr/",
   "categories": [
     {
       "id": 1,
@@ -16,7 +15,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS326.webp",
-      "sourceImage": "kinderjoy_onepiece_VS364.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/buggy.png"
     },
     {
       "id": "VS329",
@@ -24,7 +23,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS329.webp",
-      "sourceImage": "kinderjoy_onepiece_VS326.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/ruffy-wanted.png"
     },
     {
       "id": "VS331",
@@ -32,7 +31,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS331.webp",
-      "sourceImage": "kinderjoy_onepiece_VS331.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/ruffy.png"
     },
     {
       "id": "VS332",
@@ -40,7 +39,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS332.webp",
-      "sourceImage": "kinderjoy_onepiece_VS368.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/nami.png"
     },
     {
       "id": "VS333",
@@ -48,7 +47,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS333.webp",
-      "sourceImage": "kinderjoy_onepiece_VS379.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/sanji.png"
     },
     {
       "id": "VS334",
@@ -56,7 +55,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS334.webp",
-      "sourceImage": "kinderjoy_onepiece_VS340.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/chopper.png"
     },
     {
       "id": "VS335",
@@ -64,7 +63,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS335.webp",
-      "sourceImage": "kinderjoy_onepiece_VS342.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/zorro.png"
     },
     {
       "id": "VS336",
@@ -72,7 +71,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS336.webp",
-      "sourceImage": "kinderjoy_onepiece_VS377.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/robin.png"
     },
     {
       "id": "VS340",
@@ -80,7 +79,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS340.webp",
-      "sourceImage": "kinderjoy_onepiece_VS367.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/smoker.png"
     },
     {
       "id": "VS341",
@@ -88,7 +87,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS341.webp",
-      "sourceImage": "kinderjoy_onepiece_VS336.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/zipper-deko-chopper1.png"
     },
     {
       "id": "VS342",
@@ -96,7 +95,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS342.webp",
-      "sourceImage": "kinderjoy_onepiece_VS378.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/zipper-deko-chopper2.png"
     },
     {
       "id": "VS343",
@@ -104,7 +103,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS343.webp",
-      "sourceImage": "kinderjoy_onepiece_VS363.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/handyhalter-going-merry.png"
     },
     {
       "id": "VS344",
@@ -112,7 +111,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS344.webp",
-      "sourceImage": "kinderjoy_onepiece_VS369.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/lysop.png"
     },
     {
       "id": "VS363",
@@ -120,7 +119,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS363.webp",
-      "sourceImage": "kinderjoy_onepiece_VS335.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/zipper-deko-laboon.png"
     },
     {
       "id": "VS364",
@@ -128,7 +127,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS364.webp",
-      "sourceImage": "kinderjoy_onepiece_VS333.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/kabel-deko-teufelsfrucht.png"
     },
     {
       "id": "VS367",
@@ -136,7 +135,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS367.webp",
-      "sourceImage": "kinderjoy_onepiece_VS332.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/captain-morgan.png"
     },
     {
       "id": "VS368",
@@ -144,7 +143,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS368.webp",
-      "sourceImage": "kinderjoy_onepiece_VS329.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/mr5.png"
     },
     {
       "id": "VS369",
@@ -152,7 +151,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS369.webp",
-      "sourceImage": "kinderjoy_onepiece_VS344.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/vivi.png"
     },
     {
       "id": "VS376",
@@ -160,7 +159,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS376.webp",
-      "sourceImage": "kinderjoy_onepiece_VS334.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/lysop2.png"
     },
     {
       "id": "VS377",
@@ -168,7 +167,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS377.webp",
-      "sourceImage": "kinderjoy_onepiece_VS376.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/kabel-deko-teufelsfrucht2.png"
     },
     {
       "id": "VS378",
@@ -176,7 +175,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS378.webp",
-      "sourceImage": "kinderjoy_onepiece_VS341.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/sir-crocodile.png"
     },
     {
       "id": "VS379",
@@ -184,7 +183,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS379.webp",
-      "sourceImage": "kinderjoy_onepiece_VS504.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/stift-deko-gomu-ruffy.png"
     },
     {
       "id": "VS504",
@@ -192,7 +191,10 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/onepiece/VS504.webp",
-      "sourceImage": "kinderjoy_onepiece_VS343.webp"
+      "sourceImage": "https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/img/characters/goldener-ruffy.png"
     }
+  ],
+  "additionalSources": [
+    "https://www.kinder.com/hr/hr/xp/kinder-digital-catalogue/one-piece"
   ]
 }

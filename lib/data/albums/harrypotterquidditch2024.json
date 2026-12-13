@@ -1,0 +1,222 @@
+{
+  "source": "https://www.kinder.com/uk/en/kinder-joy/harry-potter-quidditch",
+  "year": 2024,
+  "codeReference": "https://www.collexstash.com/en/collections/kinder/kinder-joy-harry-potter-quidditch",
+  "categories": [
+    {
+      "id": 1,
+      "name": "Harry Potter Quidditch"
+    }
+  ],
+  "pages": [],
+  "stickers": [
+    {
+      "id": "VD390A",
+      "name": "Severus Snape",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VD390A.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_06_severus-snape_363x328_0.png"
+    },
+    {
+      "id": "VD391A",
+      "name": "Albus Dumbledore",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VD391A.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_05_albus-dumbldore_363x328_0.png"
+    },
+    {
+      "id": "VT393",
+      "name": "Cedric Diggory",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT393.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_07_cedric-diggory_363x328_0.png"
+    },
+    {
+      "id": "VT394",
+      "name": "Draco Malfoy",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT394.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_08_draco-malfoy_363x328_0.png"
+    },
+    {
+      "id": "VT395",
+      "name": "Ginny Weasley",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT395.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_12_ginny-weasley_363x328_0.png"
+    },
+    {
+      "id": "VT396",
+      "name": "Harry Potter",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT396.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_01_harry-potter_363x328.png"
+    },
+    {
+      "id": "VT397",
+      "name": "Hermione Granger",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT397.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_03_hermine-granger_363x328_0.png"
+    },
+    {
+      "id": "VT398",
+      "name": "Luna Lovegood",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT398.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_13_maskottchen_363x328_0.png"
+    },
+    {
+      "id": "VT399",
+      "name": "Madam Hooch",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT399.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_10_rolanda-hooch_363x328_0.png"
+    },
+    {
+      "id": "VT400",
+      "name": "Ron Weasley",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT400.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_04_ron-weasley_363x328_0.png"
+    },
+    {
+      "id": "VT401",
+      "name": "Harry Potter (Gold)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT401.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_02_spezialfigur_363x328_0.png"
+    },
+    {
+      "id": "VT402",
+      "name": "Rubeus Hagrid",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT402.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_09_rubeus-hagrid_363x328_0.png"
+    },
+    {
+      "id": "VT403",
+      "name": "Draco (Cable Holder)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT403.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT403.webp"
+    },
+    {
+      "id": "VT404",
+      "name": "Harry Potter (Cable Holder)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT404.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT404.webp"
+    },
+    {
+      "id": "VT405",
+      "name": "Ron (Pop-it)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT405.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT405.webp"
+    },
+    {
+      "id": "VT406",
+      "name": "Fred & George (Pop-it)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT406.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_gadgets_03_anti-stress_363x328-v2_0.png"
+    },
+    {
+      "id": "VT407",
+      "name": "Golden Snitch (Pop-it)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT407.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_gadgets_03_anti-stress_363x328_0.png"
+    },
+    {
+      "id": "VT408",
+      "name": "Ginny (Pen Holder)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT408.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT408.webp"
+    },
+    {
+      "id": "VT410",
+      "name": "Gryffindor (Sticker Holder)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT410.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT410.webp"
+    },
+    {
+      "id": "VT411",
+      "name": "Luna (Cable Holder)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT411.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_gadgets_05_kabeldeko_363x328_2_0.png"
+    },
+    {
+      "id": "VT412",
+      "name": "Gryffindor Tower (Sticky Notes)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT412.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT412.webp"
+    },
+    {
+      "id": "VT413",
+      "name": "Harry Potter (Matt Gold)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT413.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT413.webp"
+    },
+    {
+      "id": "VT430",
+      "name": "Ginny (Clip)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT430.webp",
+      "sourceImage": "https://img.collexstash.com/8dbe7e91-e20b-44d0-a6e1-e496065c3bf7/items/VT430.webp"
+    },
+    {
+      "id": "VT431",
+      "name": "Draco (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT431.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_gadgets_01_stiftdeko_363x328_0.png"
+    },
+    {
+      "id": "VT436",
+      "name": "Cho Chang",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT436.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_chars_11_cho-chang_363x328_0.png"
+    },
+    {
+      "id": "VT443",
+      "name": "Slytherin Tower (Sticky Notes)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/harrypotterquidditch2024/VT443.webp",
+      "sourceImage": "https://www.kinder.com/uk/sites/kinder_uk/files/2025-06/slider_kjoy_hp_quiddich_gadgets_02_klebezettel_363x328_0.png"
+    }
+  ]
+}

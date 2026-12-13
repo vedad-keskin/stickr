@@ -18,15 +18,16 @@ The home heading is now “My Collections” for both albums and figurines.
 
 - Definition: `lib/data/albums/onepiece.json`.
 - Images: `assets/figurines/onepiece/`, plus `assets/albums/onepiece.webp`.
-- Pictures retain transparency and fit inside 320 × 320 pixels. WebP quality 82,
+- Pictures now use the full-size [German Kinder catalogue artwork](https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/),
+  consistently framed on transparent 320 × 320 canvases. WebP quality 85,
   encoder method 6; the selected cover fits inside 320 × 320 pixels, quality 84.
 - Cover: [user-selected Kinder Joy promotional image](https://image-cdn.ubuy.com/500_500_100/6a805c3d0c0c4899ff060254-set-6-x-kinder-joy-one-piece-funko-pop.jpg).
-- All 24 images total **244,432 bytes (239 KiB)**. The largest figurine image is
-  12,122 bytes. They are bundled for offline use; no image requests or new app
+- All 24 images total **315,856 bytes (309 KiB)**.
+  They are bundled for offline use; no image requests or new app
   dependencies are needed.
-- The Croatian image filenames do **not** match the pictured toys' printed
-  codes. The checked mapping is recorded in each item's `sourceImage` field,
-  relative to `imageSourceBase`. IDs and names were cross-checked against the
+- The earlier Croatian image filenames did **not** match the pictured toys'
+  printed codes. Each `sourceImage` now records the full German image URL;
+  printed IDs and saved progress are retained. Names and codes were checked against the
   [printed-code checklist](https://www.bibelotmania.com/?idf=3&idm=12222&pag=cid508_alb)
   and [Kinder's named figures and gadgets](https://www.kinder.com/de/de/xp/kjoy-onepiecenetflix/).
 - Additional regional gold variants are outside this linked 23-item catalogue.

@@ -305,7 +305,7 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                           final columns =
                               ((constraints.maxWidth - 28) / (96 * textScale))
                                   .floor()
-                                  .clamp(2, 6);
+                                  .clamp(2, constraints.maxWidth < 600 ? 3 : 6);
                           final width =
                               (constraints.maxWidth - 28 - 10 * (columns - 1)) /
                               columns;

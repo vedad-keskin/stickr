@@ -99,7 +99,7 @@ async function main() {
     ['mixed valid/invalid ID update is denied atomically', 'validation', 'PATCH', `${A}/albums/wc2026`, {'1': false, '433': true}, a.token, false],
   ];
   const catalogues = {};
-  for (const album of ['wc2026', 'paniniwc2026', 'onepiece', 'harrypotter2024', 'dc']) {
+  for (const album of ['wc2026', 'paniniwc2026', 'onepiece', 'harrypotter2024', 'harrypotterquidditch2024', 'dc']) {
     const data = JSON.parse(fs.readFileSync(path.join(__dirname, `../lib/data/albums/${album}.json`), 'utf8').replace(/^\uFEFF/, ''));
     const ids = data.stickers.map(sticker => String(sticker.id));
     assert.equal(new Set(ids).size, ids.length);
@@ -113,12 +113,19 @@ async function main() {
   cases.push(['DC rejects non-boolean ownership', 'validation', 'PUT', `${A}/albums/dc/VT271`, 'true', a.token, false]);
   cases.push(['DC explicit false is allowed', 'normal', 'PUT', `${A}/albums/dc/VT271`, false, a.token, true]);
   cases.push(['other user cannot write DC', 'isolation', 'PUT', `${A}/albums/dc/VT271`, true, b.token, false]);
-  for (const id of ['VD384', 'VD392', 'VD394', 'VD395', 'VD414', 'VD421', 'VD426', 'VD428', 'VT396', 'VS385', 'vd385', '385', 'VD0385', 'VD385x']) {
+  for (const id of ['VD384', 'VD397', 'VD411', 'VD414', 'VD421', 'VD428', 'VD436', 'VD441', 'VD390A', 'VT396', 'VS385', 'vd385', '385', 'VD0385', 'VD385x']) {
     cases.push([`reject unknown Harry Potter ID ${id}`, 'validation', 'PUT', `${A}/albums/harrypotter2024/${id}`, true, a.token, false]);
   }
   cases.push(['Harry Potter rejects non-boolean ownership', 'validation', 'PUT', `${A}/albums/harrypotter2024/VD385`, 'true', a.token, false]);
   cases.push(['Harry Potter explicit false is allowed', 'normal', 'PUT', `${A}/albums/harrypotter2024/VD385`, false, a.token, true]);
   cases.push(['other user cannot write Harry Potter', 'isolation', 'PUT', `${A}/albums/harrypotter2024/VD385`, true, b.token, false]);
+  for (const id of ['VD390', 'VD391', 'VD392A', 'VT392', 'VT409', 'VT414', 'VT429', 'VT432', 'VT435', 'VT437', 'VT442', 'VT444', 'VT0396', 'VT396x', 'vt396']) {
+    cases.push([`reject unknown Quidditch ID ${id}`, 'validation', 'PUT', `${A}/albums/harrypotterquidditch2024/${id}`, true, a.token, false]);
+  }
+  cases.push(['Quidditch rejects non-boolean ownership', 'validation', 'PUT', `${A}/albums/harrypotterquidditch2024/VT396`, 'true', a.token, false]);
+  cases.push(['Quidditch explicit false is allowed', 'normal', 'PUT', `${A}/albums/harrypotterquidditch2024/VT396`, false, a.token, true]);
+  cases.push(['other user cannot write Quidditch', 'isolation', 'PUT', `${A}/albums/harrypotterquidditch2024/VT396`, true, b.token, false]);
+  cases.push(['Quidditch rejects mixed edition update', 'validation', 'PATCH', `${A}/albums/harrypotterquidditch2024`, {VT396: true, VD385: true}, a.token, false]);
   for (const id of ['VS325', 'VS327', 'VS328', 'VS330', 'VS337', 'VS345', 'VS362', 'VS365', 'VS366', 'VS370', 'VS375', 'VS380', 'VS503', 'VS505', 'VS513', 'VS513A', 'vs331', '331', 'VS0331', 'VS331x']) {
     cases.push([`reject unknown One Piece ID ${id}`, 'validation', 'PUT', `${A}/albums/onepiece/${id}`, true, a.token, false]);
   }

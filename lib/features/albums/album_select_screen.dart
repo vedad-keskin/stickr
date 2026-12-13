@@ -540,8 +540,6 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                               onTap: () => _openAlbum(context, album),
                             ),
                           ),
-                        const SizedBox(height: 12),
-                        const _ComingSoonSection(),
                       ],
                     ),
                   ),
@@ -683,7 +681,7 @@ class _AlbumRowState extends State<_AlbumRow>
           widget.onTap();
         },
         child: Container(
-          height: 130,
+          height: widget.album.isFigurineCollection ? 150 : 130,
           decoration: BoxDecoration(
             color: AppColors.surface.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(AppSizes.radiusLg),
@@ -715,7 +713,7 @@ class _AlbumRowState extends State<_AlbumRow>
                 ),
                 child: SizedBox(
                   width: 110,
-                  height: 130,
+                  height: widget.album.isFigurineCollection ? 150 : 130,
                   child: Image.asset(
                     widget.album.coverAsset,
                     fit: BoxFit.cover,
@@ -747,7 +745,7 @@ class _AlbumRowState extends State<_AlbumRow>
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.5,
                         ),
-                        maxLines: 2,
+                        maxLines: widget.album.isFigurineCollection ? 3 : 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 8),
@@ -875,76 +873,6 @@ class _StatLabel extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════
-//  "More Albums Coming Soon" footer
-// ═══════════════════════════════════════════════════════════════
-
-class _ComingSoonSection extends StatelessWidget {
-  const _ComingSoonSection();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
-      decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(3, (i) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Container(
-                  width: 48,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: AppColors.pitchDark.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                    border: Border.all(
-                      color: AppColors.textMuted.withValues(alpha: 0.15),
-                    ),
-                  ),
-                  child: Icon(
-                    i == 0
-                        ? Icons.emoji_events
-                        : i == 1
-                        ? Icons.stadium
-                        : Icons.sports_soccer,
-                    color: AppColors.textMuted.withValues(alpha: 0.25),
-                    size: 22,
-                  ),
-                ),
-              );
-            }),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            context.tr('MORE COLLECTIONS COMING SOON'),
-            style: GoogleFonts.orbitron(
-              color: AppColors.textMuted,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 2,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            context.tr('Champions League, Euro, and more'),
-            style: GoogleFonts.inter(
-              color: AppColors.textMuted.withValues(alpha: 0.6),
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

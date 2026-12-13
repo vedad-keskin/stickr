@@ -243,6 +243,9 @@ void main() {
     await tester.runAsync(() => StickerRepository.loadAlbum(album));
     expect(album.name, 'Kinder Joy One Piece');
     expect(find.text('FUNKO POP!'), findsNothing);
+    await tester.scrollUntilVisible(find.text(album.name.toUpperCase()), 150,
+      scrollable: find.byType(Scrollable).first);
+    await tester.pump();
     await tester.tap(find.text(album.name.toUpperCase()));
     await tester.pump();
     await tester.runAsync(() => GoogleFonts.pendingFonts());
@@ -296,7 +299,33 @@ void main() {
     StickerRepository.clear();
   });
 
-  for (final albumId in ['onepiece', 'harrypotter2024', 'dc']) {
+  testWidgets('figurine grids show three columns on phone widths', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final album = AlbumRepository.albums.singleWhere((a) => a.id == 'onepiece');
+    await tester.runAsync(() => StickerRepository.loadAlbum(album));
+    final collection = _Collection()..albumId = album.id..itemCount = 23;
+    for (final width in [320.0, 432.0, 540.0]) {
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pumpWidget(_screen(collection, CategorySelectScreen(album: album)));
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump(const Duration(seconds: 1));
+      final grid = tester.widget<GridView>(find.byType(GridView));
+      expect((grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount).crossAxisCount, 3);
+      final first = tester.getRect(find.byType(StickerTile).at(0));
+      final third = tester.getRect(find.byType(StickerTile).at(2));
+      final fourth = tester.getRect(find.byType(StickerTile).at(3));
+      expect(third.top, first.top);
+      expect(fourth.top, greaterThan(first.bottom));
+      expect(tester.takeException(), isNull);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+    collection.dispose();
+    StickerRepository.clear();
+  });
+
+  for (final albumId in ['onepiece', 'harrypotter2024', 'harrypotterquidditch2024', 'dc']) {
   for (final locale in ['en', 'bs']) {
     testWidgets('$albumId $locale fits narrow and landscape screens at large text', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -900,8 +929,10 @@ void main() {
       expect(auth.logoutCalls, 0);
       expect(collection.stops, 0);
       expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(find.text('WORLD CUP 2026'), 150,
+        scrollable: find.byType(Scrollable).first);
+      await tester.pump();
       expect(find.text('WORLD CUP 2026'), findsOneWidget);
-      expect(find.text('PANINI WORLD CUP 2026'), findsOneWidget);
       await tester.tap(find.text('WORLD CUP 2026'));
       await tester.pump();
       await tester.runAsync(() => GoogleFonts.pendingFonts());
@@ -1080,14 +1111,10 @@ void main() {
       await tester.pump();
       expect(find.byTooltip('Refresh progress'), findsNothing);
       expect(find.byType(RefreshIndicator), findsOneWidget);
-      expect(find.text('1/992'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('WORLD CUP 2026'), 150,
+      await tester.scrollUntilVisible(find.text('PANINI WORLD CUP 2026'), 150,
         scrollable: find.byType(Scrollable).first);
       await tester.pump();
-      expect(
-        tester.getTopLeft(find.text('PANINI WORLD CUP 2026')).dy,
-        lessThan(tester.getTopLeft(find.text('WORLD CUP 2026')).dy),
-      );
+      expect(find.text('1/992'), findsOneWidget);
       expect(tester.takeException(), isNull);
       final albumsTop = tester.getTopLeft(find.byType(RefreshIndicator)).dy;
       collection.progressGate!.complete({'collected': 10, 'total': 432});

@@ -4,22 +4,8 @@ import 'package:stickr/data/models/album.dart';
 class AlbumRepository {
   AlbumRepository._();
 
-  // Newest albums first.
+  // Release order, newest first (not the order collections were added).
   static const List<Album> albums = [
-    Album(
-      id: 'dc',
-      name: 'Kinder Joy DC heroes',
-      dataAsset: 'lib/data/albums/dc.json',
-      isFigurineCollection: true,
-      coverImageAsset: 'assets/albums/dc.webp',
-    ),
-    Album(
-      id: 'harrypotter2024',
-      name: 'Kinder Joy Harry Potter 2024',
-      dataAsset: 'lib/data/albums/harrypotter2024.json',
-      isFigurineCollection: true,
-      coverImageAsset: 'assets/albums/harrypotter2024.webp',
-    ),
     Album(
       id: 'onepiece',
       name: 'Kinder Joy One Piece',
@@ -37,6 +23,27 @@ class AlbumRepository {
       id: 'wc2026',
       name: 'World Cup 2026',
       dataAsset: 'lib/data/albums/wc2026.json',
+    ),
+    Album(
+      id: 'harrypotterquidditch2024',
+      name: 'Kinder Joy Harry Potter Quidditch',
+      dataAsset: 'lib/data/albums/harrypotterquidditch2024.json',
+      isFigurineCollection: true,
+      coverImageAsset: 'assets/albums/harrypotterquidditch2024.webp',
+    ),
+    Album(
+      id: 'dc',
+      name: 'Kinder Joy DC heroes',
+      dataAsset: 'lib/data/albums/dc.json',
+      isFigurineCollection: true,
+      coverImageAsset: 'assets/albums/dc.webp',
+    ),
+    Album(
+      id: 'harrypotter2024',
+      name: 'Kinder Joy Harry Potter',
+      dataAsset: 'lib/data/albums/harrypotter2024.json',
+      isFigurineCollection: true,
+      coverImageAsset: 'assets/albums/harrypotter2024.webp',
     ),
   ];
 }
