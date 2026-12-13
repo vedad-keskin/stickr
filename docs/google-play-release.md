@@ -1,5 +1,9 @@
 # Prepare a Stickr Google Play release
 
+Latest prepared release: **1.2.0 (code 4)** — new Kinder Joy One Piece Funko Pop
+figurine collection. See [the release record](../output/google-play/Stickr-1.2.0-4.md)
+for the verified bundle, translated release notes and remaining delivery checks.
+
 Give this file to Codex and say: **Prepare a new Google Play release using this document.**
 Optionally include a version, the highest version code already uploaded to Play,
 and anything specific to mention in the release notes.
