@@ -2,6 +2,7 @@ import 'package:stickr/core/localization/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/widgets/football_background.dart';
@@ -85,21 +86,31 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                         : () => AccountScreen.open(context),
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
-                    trailing: IconButton(
-                      tooltip: context.tr('Collect all stickers on this page'),
-                      onPressed: canCollectPage
-                          ? () => collection.collectPage(
-                              widget.album.id,
-                              stickers.map((s) => s.id),
-                            )
-                          : null,
-                      color: AppColors.pitchGreenGlow,
-                      iconSize: 20,
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
+                    trailing: Tooltip(
+                      message: context.tr('Collect all stickers on this page'),
+                      child: TextButton.icon(
+                        onPressed: canCollectPage
+                            ? () => collection.collectPage(
+                                widget.album.id,
+                                stickers.map((s) => s.id),
+                              )
+                            : null,
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.pitchGreenGlow,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          minimumSize: const Size(48, 48),
+                          textStyle: GoogleFonts.orbitron(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        icon: const Icon(Icons.done_all, size: 20),
+                        label: Text(
+                          context.tr('Check all').toUpperCase(),
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                      icon: const Icon(Icons.done_all),
                     ),
                   );
                 },

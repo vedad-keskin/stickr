@@ -369,7 +369,11 @@ void main() {
         await tester.runAsync(() => GoogleFonts.pendingFonts());
         await tester.pump();
         final strings = AppStrings(Locale(locale));
-        final button = find.widgetWithIcon(IconButton, Icons.done_all);
+        final button = find.widgetWithIcon(TextButton, Icons.done_all);
+        final label = find.descendant(of: button, matching: find.text(strings.text('Check all').toUpperCase()));
+        expect(label, findsOneWidget);
+        expect(tester.renderObject<RenderParagraph>(label).didExceedMaxLines, isFalse,
+          reason: 'The full label should fit at double text size');
         expect(find.descendant(of: find.byType(CollectionStats), matching: button), findsOneWidget);
         expect(find.descendant(of: find.byType(CategoryHeader), matching: button), findsNothing);
         expect(find.byTooltip(strings.text('Collect all stickers on this page')), findsOneWidget);
@@ -386,14 +390,14 @@ void main() {
         expect(find.descendant(of: header, matching: find.text('${page.length}/${category.length}')), findsOneWidget);
         expect(star, findsOneWidget);
         expect(tester.widget<Icon>(star).semanticLabel, strings.text('Page complete'));
-        expect(tester.widget<IconButton>(button).onPressed, isNull);
+        expect(tester.widget<TextButton>(button).onPressed, isNull);
         expect(tester.takeException(), isNull);
         await tester.tap(button);
         expect(collection.collectedPages, hasLength(1));
         await collection.toggleSticker(page.first.id);
         await tester.pump();
         expect(star, findsNothing);
-        expect(tester.widget<IconButton>(button).onPressed, isNotNull);
+        expect(tester.widget<TextButton>(button).onPressed, isNotNull);
         expect(tester.takeException(), isNull);
         await collection.collectPage(album.id, category.map((s) => s.id));
         await tester.pump();
@@ -406,19 +410,21 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.widget<PageView>(pager).controller!.page, 2);
-        expect(tester.widget<IconButton>(button).onPressed, isNull);
+        expect(tester.widget<TextButton>(button).onPressed, isNull);
         await tester.timedDrag(pager, const Offset(-100, 0), const Duration(milliseconds: 300));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.widget<PageView>(pager).controller!.page, 3);
-        expect(tester.widget<IconButton>(button).onPressed, isNotNull);
+        expect(tester.widget<TextButton>(button).onPressed, isNotNull);
         final nextPage = StickerRepository.stickersForPage(4);
         await tester.tap(button);
         await tester.pump();
         expect(collection.collectedPages.last, nextPage.map((s) => s.id).toList());
-        expect(tester.widget<IconButton>(button).onPressed, isNull);
+        expect(tester.widget<TextButton>(button).onPressed, isNull);
         expect(tester.takeException(), isNull);
+        await tester.runAsync(() => GoogleFonts.pendingFonts());
         await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
         collection.dispose();
       });
     }
