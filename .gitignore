@@ -63,3 +63,4 @@ app.*.map.json
 
 # Local testing evidence can contain account details.
 /output/closed-testing/
+output/google-play/Stickr-1.1.0-3.md

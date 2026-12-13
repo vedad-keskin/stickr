@@ -103,6 +103,32 @@ void main() {
     }
   });
 
+  test('restart drains edits in order across albums without waiting for cloud', () async {
+    collection.startListening('A', 'paniniwc2026', 3);
+    await _settle();
+    database.pendingSingleWrite = Completer<void>();
+    database.pendingBatchWrite = Completer<void>();
+    final single = collection.toggleSticker('p2');
+    final page = collection.collectPage('paniniwc2026', ['p3']);
+    collection.stopListening();
+    collection.startListening('B', 'wc2026', 2);
+    await _settle();
+    final other = collection.toggleSticker('w1');
+    await collection.flushLocalWrites();
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!),
+      {'p1': true, 'p2': true, 'p3': true});
+    expect(jsonDecode(prefs.getString('stickers_B_wc2026')!),
+      {'w1': true, 'w2': true});
+    // Reopening offline reads the same accepted state after the drain.
+    collection.stopListening();
+    await collection.preloadFromCache('A', 'paniniwc2026', 3);
+    expect(collection.collectedCount, 3);
+    database.pendingSingleWrite!.complete();
+    database.pendingBatchWrite!.complete();
+    await Future.wait([single, page, other]);
+  });
+
   test('collect page batches only missing IDs and repeated taps do nothing', () async {
     collection.startListening('A', 'paniniwc2026', 4);
     await _settle();

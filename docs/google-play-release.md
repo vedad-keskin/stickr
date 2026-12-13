@@ -30,6 +30,10 @@ including the user's existing changes. Preserve unrelated work.
    Check the splash screen and credits show the installed package version.
    Reuse their `PackageInfo.fromPlatform()` behavior instead of hardcoding
    another version string; verify both with the existing widget tests.
+   The `pubspec.yaml` version flows into the rebuilt package, so the splash and
+   credits update automatically for every release. Do not edit their labels by
+   hand. Record this version-display check in the release document and confirm
+   the built package's version matches the intended displayed version.
 4. Run `flutter pub get`, `flutter test --no-pub`, and
    `flutter analyze --no-pub --no-fatal-infos`. Fix failures caused by the
    release changes. Report remaining informational analyzer notices briefly.
@@ -80,6 +84,32 @@ report the blocker and do not present an old bundle as a new release.
 Double-click **Open latest Play bundle.cmd** in the project root to select the
 newest exported AAB in Explorer. In the IDE, you can also right-click the AAB
 under **output > google-play** and choose **Reveal in File Explorer**.
+
+## Verify in-app update delivery
+
+Android checks Google Play after the album overview first appears and on resume.
+Automatic consent prompts are limited to once every 24 hours per offered version
+code; a higher offered code can prompt immediately. Explicit download retry
+bypasses that cooldown. Downloads run in the background; Restart saves pending
+local collection edits before asking Play to finish installation.
+
+Keep `app.stickr` and the existing signing identity. Increase the version code
+for every uploaded release; no updater code or preference reset is needed.
+Draft uploads are not available updates: verify publication and eligibility for
+the intended track/account, including rollout and device/country restrictions.
+
+Run the updater regression check with `flutter test test/app_updates_test.dart`.
+Then use an older updater-enabled build and a higher-code build on the same Play
+test track, or follow [Google's internal app sharing test](https://developer.android.com/guide/playcore/in-app-updates/test):
+install the older sharing build, open the newer sharing link without installing
+from its page, then reopen Stickr. Verify consent, progress, Later/relaunch,
+Restart, installed version, and collection retention, including offline edits.
+Record both codes, distribution path and results. If no real-device Play test
+was performed, report delivery as unverified. A debug/sideloaded install or mocked
+channel test does not establish Play availability.
+
+The first updater-enabled release must itself be installed through an existing
+distribution path before it can offer subsequent in-app updates.
 
 ## Play Console fields
 

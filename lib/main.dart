@@ -11,6 +11,7 @@ import 'package:stickr/core/widgets/account_layout.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/localization/app_strings.dart';
 import 'package:stickr/services/language_service.dart';
+import 'package:stickr/core/widgets/play_update_host.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,13 +20,20 @@ void main() async {
   runApp(StickrApp(language: language));
 }
 
-class StickrApp extends StatelessWidget {
+class StickrApp extends StatefulWidget {
   final Future<void> Function()? initialize;
   final LanguageService? language;
   const StickrApp({super.key, this.initialize, this.language});
 
+  @override
+  State<StickrApp> createState() => _StickrAppState();
+}
+
+class _StickrAppState extends State<StickrApp> {
+  final _updateNavigation = PlayUpdateNavigation();
+
   Widget _splash() => StickrSplash(
-    initialize: initialize,
+    initialize: widget.initialize,
     nextBuilder: (ready) => _HomeRouter(firebaseReady: ready, onRetry: _splash),
   );
 
@@ -33,7 +41,9 @@ class StickrApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => language ?? LanguageService()),
+        ChangeNotifierProvider(
+          create: (_) => widget.language ?? LanguageService(),
+        ),
         ChangeNotifierProvider(create: (_) => AuthService()),
         ChangeNotifierProvider(
           create: (context) => CollectionService(
@@ -54,6 +64,9 @@ class StickrApp extends StatelessWidget {
           ],
           theme: AppTheme.darkTheme,
           debugShowCheckedModeBanner: false,
+          navigatorObservers: [_updateNavigation],
+          builder: (context, child) =>
+              PlayUpdateHost(navigation: _updateNavigation, child: child!),
           home: _splash(),
         ),
       ),

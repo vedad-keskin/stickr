@@ -30,12 +30,24 @@ fulfilment. All devices/people signed into the same account share its collection
 and a 10 MB persistent database cache with pending updates. OS backups may also
 depend on the device/platform settings.
 
+The Android updater also stores `playUpdatePromptAt.<versionCode>` locally to
+limit repeat consent prompts for the same release. These timestamps are not
+written to Firebase.
+
 Copy Missing writes a user-requested list to the clipboard; it does not read the
 clipboard for tracking. Artwork and catalogue data are bundled. Debug messages
 report local sync/startup errors; no remote app log/crash collector was found.
 
 ## Providers and network processing
 
+- Added 13 December 2026: Google's Play In-App Update library 2.1.0 queries the
+  Play Store for eligible updates and handles consent, download and installation.
+  Google's SDK disclosure lists device metadata, application version and the
+  installed modules/asset packs for availability and update-size calculations.
+  Data is encrypted; Google's disclosure states no third-party transfer and a
+  fixed retention period. This is additional SDK processing to review for the
+  next release's Data safety answers, not an app analytics integration. See
+  [Google's disclosure](https://developer.android.com/guide/playcore/in-app-updates#data-safety).
 - Firebase Core initialises services. Authentication and Realtime Database
   exchange identifiers, account/collection data and credentials. They also
   process IP addresses and user agents for operation/security. Guest access does

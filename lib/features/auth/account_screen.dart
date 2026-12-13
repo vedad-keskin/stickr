@@ -158,7 +158,10 @@ class AccountScreen extends StatelessWidget {
     auth.clearError();
     auth.loadProfile();
     await navigator.push(
-      MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/account'),
+        builder: (_) => const AccountScreen(),
+      ),
     );
     if (navigator.mounted &&
         auth.isLoggedIn &&
@@ -238,6 +241,7 @@ class AccountScreen extends StatelessWidget {
                   ? null
                   : () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
+                        settings: const RouteSettings(name: '/username'),
                         builder: (_) => const UsernameScreen(),
                       ),
                     ),

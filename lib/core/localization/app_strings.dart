@@ -21,6 +21,26 @@ class AppStrings {
   }
 
   static const _bosnian = {
+    'Downloading update…': 'Preuzimanje ažuriranja…',
+    'Update ready': 'Ažuriranje je spremno',
+    'Installing update…': 'Instaliranje ažuriranja…',
+    'Download interrupted': 'Preuzimanje je prekinuto',
+    'Could not install update': 'Ažuriranje nije uspjelo',
+    'Could not save your collection': 'Kolekcija nije sačuvana',
+    'You can keep collecting stickers.': 'Možete nastaviti sakupljati sličice.',
+    'Restart Stickr to finish updating.':
+        'Ponovo pokrenite Stickr da završite ažuriranje.',
+    'Saving your collection and finishing the update.':
+        'Čuvanje kolekcije i završavanje ažuriranja.',
+    'Check your connection and try again.':
+        'Provjerite vezu i pokušajte ponovo.',
+    'Try restarting the app again.': 'Pokušajte ponovo pokrenuti aplikaciju.',
+    'Your update is ready. Retry saving before restarting.':
+        'Ažuriranje je spremno. Pokušajte sačuvati kolekciju prije ponovnog pokretanja.',
+    'Hide update': 'Sakrij ažuriranje',
+    'Later': 'Kasnije',
+    'Restart': 'Ponovo pokreni',
+    'Try again': 'Pokušaj ponovo',
     'Privacy policy': 'Politika privatnosti',
     'Account deletion': 'Brisanje računa',
     'Request deletion': 'Zatraži brisanje',

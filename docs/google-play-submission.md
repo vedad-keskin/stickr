@@ -4,6 +4,12 @@ For repeat releases, give Codex [google-play-release.md](google-play-release.md)
 It covers version selection, signed bundles, splash and credits, translations,
 and the **Open latest Play bundle.cmd** Explorer shortcut in the project root.
 
+Updater addition (13 December 2026): subsequent builds integrate Google's Play
+In-App Update library 2.1.0. Review its device metadata, app version and installed
+module/asset-pack processing against the next release's Data safety answers;
+see [the updated inventory](privacy-inventory.md). The historical bundle and
+validation results below describe the earlier submission build.
+
 Prepared 12 December 2026. This is a preparation pack, not a submission receipt.
 The Android package is now `app.stickr`, selected after `com.stickr.app` was
 reported unavailable. Confirm availability with the first accepted Play upload.

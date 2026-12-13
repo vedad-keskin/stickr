@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/widgets/football_background.dart';
 import 'package:stickr/core/widgets/studio_mark.dart';
+import 'package:stickr/core/widgets/play_update_host.dart';
 import 'package:stickr/features/credits/credits_screen.dart';
 import 'package:stickr/data/models/album.dart';
 import 'package:stickr/data/repositories/album_repository.dart';
@@ -40,9 +41,11 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _loadAllAlbumProgress(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      PlayUpdateHost.ready(context);
+      _loadAllAlbumProgress();
+    });
   }
 
   @override

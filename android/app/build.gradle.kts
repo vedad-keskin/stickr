@@ -60,6 +60,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.google.android.play:app-update:2.1.0")
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:34.12.0"))
 }

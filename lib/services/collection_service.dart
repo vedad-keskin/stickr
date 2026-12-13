@@ -33,6 +33,11 @@ class CollectionService extends ChangeNotifier {
   String Function(AppStrings)? _syncError;
   bool _hasSnapshot = false;
   bool _migrationPending = false;
+  // ponytail: one cache-write queue; split by album if storage throughput matters.
+  Future<void> _localWrites = Future.value();
+  int _localWriteRevision = 0;
+  final _pendingLocal =
+      <String, ({String data, bool complete, int revision})>{};
 
   bool _isCurrent(int generation, String uid, String albumId) =>
       generation == _generation && _uid == uid && _activeAlbumId == albumId;
@@ -182,21 +187,59 @@ class CollectionService extends ChangeNotifier {
   }
 
   /// Save current sticker state to SharedPreferences.
-  Future<void> _saveToLocal() async {
+  void _saveToLocal() {
     final uid = _uid;
     final albumId = _activeAlbumId;
     if (uid == null || albumId == null) return;
     // Capture the accepted edit before awaiting storage, even if the user leaves.
-    final jsonStr = json.encode(_stickers);
-    final complete = _hasSnapshot;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await Future.wait([
-        prefs.setString(_cacheKey(uid, albumId), jsonStr),
-        prefs.setBool(_completeCacheKey(uid, albumId), complete),
-      ]);
-    } catch (e) {
-      debugPrint('Local save error: $e');
+    _queueLocalSave(_cacheKey(uid, albumId), (
+      data: json.encode(_stickers),
+      complete: _hasSnapshot,
+    ));
+  }
+
+  void _queueLocalSave(String key, ({String data, bool complete}) snapshot) {
+    final revision = ++_localWriteRevision;
+    _pendingLocal[key] = (
+      data: snapshot.data,
+      complete: snapshot.complete,
+      revision: revision,
+    );
+    _localWrites = _localWrites
+        .then((_) async {
+          final prefs = await SharedPreferences.getInstance();
+          final saved = await Future.wait([
+            prefs.setString(key, snapshot.data),
+            prefs.setBool('${key}_complete', snapshot.complete),
+          ]);
+          if (saved.any((success) => !success)) {
+            throw StateError('Collection cache write failed');
+          }
+          if (_pendingLocal[key]?.revision == revision)
+            _pendingLocal.remove(key);
+        })
+        .catchError((Object error) {
+          debugPrint('Local save error: $error');
+        });
+  }
+
+  /// Drain accepted edits before a deliberate restart, without waiting for cloud sync.
+  Future<void> flushLocalWrites() async {
+    await _localWrites;
+    for (final entry in Map.of(_pendingLocal).entries) {
+      _queueLocalSave(entry.key, (
+        data: entry.value.data,
+        complete: entry.value.complete,
+      ));
+    }
+    // Snapshots can enqueue another cache write while an earlier one completes.
+    Future<void> writes;
+    do {
+      writes = _localWrites;
+      await writes;
+    } while (writes != _localWrites);
+    if (_pendingLocal.isNotEmpty) {
+      throw StateError('Could not save the collection before restarting');
     }
   }
 
