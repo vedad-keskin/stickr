@@ -94,7 +94,7 @@ void main() {
     expect(StickerRepository.isLoaded, isFalse);
   });
 
-  for (final entry in {'onepiece': 23, 'harrypotter2024': 16}.entries) {
+  for (final entry in {'onepiece': 23, 'harrypotter2024': 16, 'dc': 17}.entries) {
   test('${entry.key} has distinct items with small bundled images and no pages', () async {
     final album = AlbumRepository.albums.singleWhere((a) => a.id == entry.key);
     await StickerRepository.loadAlbum(album);
@@ -109,6 +109,10 @@ void main() {
       expect(items.map((s) => s.id), containsAll(['VD385', 'VD422', 'VD423']));
     }
     expect(StickerRepository.totalPages, 0);
+    if (entry.key == 'dc') {
+      expect(album.name, 'Kinder Joy DC heroes');
+      expect(items.map((s) => s.id), containsAll(['VT270', 'VT272', 'VT272A', 'VT279', 'VT282']));
+    }
     var imageBytes = 0;
     for (final item in items) {
       expect(item.name, isNotEmpty);

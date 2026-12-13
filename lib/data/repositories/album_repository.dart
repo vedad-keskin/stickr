@@ -7,6 +7,13 @@ class AlbumRepository {
   // Newest albums first.
   static const List<Album> albums = [
     Album(
+      id: 'dc',
+      name: 'Kinder Joy DC heroes',
+      dataAsset: 'lib/data/albums/dc.json',
+      isFigurineCollection: true,
+      coverImageAsset: 'assets/albums/dc.webp',
+    ),
+    Album(
       id: 'harrypotter2024',
       name: 'Kinder Joy Harry Potter 2024',
       dataAsset: 'lib/data/albums/harrypotter2024.json',

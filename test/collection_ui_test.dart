@@ -296,7 +296,7 @@ void main() {
     StickerRepository.clear();
   });
 
-  for (final albumId in ['onepiece', 'harrypotter2024']) {
+  for (final albumId in ['onepiece', 'harrypotter2024', 'dc']) {
   for (final locale in ['en', 'bs']) {
     testWidgets('$albumId $locale fits narrow and landscape screens at large text', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -380,7 +380,8 @@ void main() {
     final auth = _Auth()..guest = true;
     await tester.pumpWidget(_screen(collection, const ProfileGate(), auth: auth));
     await advanceProfile(tester);
-    await tester.ensureVisible(find.text('WORLD CUP 2026'));
+    await tester.scrollUntilVisible(find.text('WORLD CUP 2026'), 150,
+      scrollable: find.byType(Scrollable).first);
     await tester.pump();
     await tester.tap(find.text('WORLD CUP 2026'));
     await advanceProfile(tester);
@@ -1080,6 +1081,9 @@ void main() {
       expect(find.byTooltip('Refresh progress'), findsNothing);
       expect(find.byType(RefreshIndicator), findsOneWidget);
       expect(find.text('1/992'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('WORLD CUP 2026'), 150,
+        scrollable: find.byType(Scrollable).first);
+      await tester.pump();
       expect(
         tester.getTopLeft(find.text('PANINI WORLD CUP 2026')).dy,
         lessThan(tester.getTopLeft(find.text('WORLD CUP 2026')).dy),

@@ -1,0 +1,285 @@
+{
+  "source": "https://www.kinder.com/us/en/kinder-joy-dc-funko-pop-collection",
+  "codeReference": "https://www.collexstash.com/en/collections/kinder/kinder-joy-dc-funko",
+  "categories": [
+    {
+      "id": 1,
+      "name": "DC heroes"
+    }
+  ],
+  "pages": [],
+  "stickers": [
+    {
+      "id": "VT270",
+      "name": "Batgirl",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT270.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_batgirl_800x480.png"
+    },
+    {
+      "id": "VT271",
+      "name": "Batman",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT271.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_batman_800x480.png"
+    },
+    {
+      "id": "VT272",
+      "name": "Flash",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT272.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_flash_800x480.png"
+    },
+    {
+      "id": "VT272A",
+      "name": "Reverse Flash",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT272A.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_flash_reverse_800x480.png"
+    },
+    {
+      "id": "VT273",
+      "name": "Harley Quinn",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT273.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_hq_800x480.png"
+    },
+    {
+      "id": "VT274",
+      "name": "Joker",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT274.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_joker_800x480.png"
+    },
+    {
+      "id": "VT276",
+      "name": "Superman",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT276.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_superman_800x480.png"
+    },
+    {
+      "id": "VT277",
+      "name": "Wonder Woman",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT277.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_dc_funko_ww_800x480.png"
+    },
+    {
+      "id": "VT278",
+      "name": "Black Adam (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT278.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_stiftdeko_800x480.png",
+      "sourceCrop": [
+        528,
+        65,
+        724,
+        296
+      ],
+      "sourceClipPolygon": [
+        [
+          528,
+          65
+        ],
+        [
+          724,
+          65
+        ],
+        [
+          724,
+          296
+        ],
+        [
+          565,
+          296
+        ],
+        [
+          565,
+          200
+        ],
+        [
+          528,
+          200
+        ]
+      ]
+    },
+    {
+      "id": "VT279",
+      "name": "Catwoman (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT279.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_stiftdeko_800x480.png",
+      "sourceCrop": [
+        300,
+        210,
+        558,
+        451
+      ]
+    },
+    {
+      "id": "VT280",
+      "name": "Harley Quinn (Pencil Topper)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT280.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_stiftdeko_800x480.png",
+      "sourceCrop": [
+        55,
+        26,
+        325,
+        480
+      ],
+      "sourceClipPolygon": [
+        [
+          55,
+          26
+        ],
+        [
+          325,
+          26
+        ],
+        [
+          325,
+          290
+        ],
+        [
+          285,
+          290
+        ],
+        [
+          285,
+          480
+        ],
+        [
+          55,
+          480
+        ]
+      ]
+    },
+    {
+      "id": "VT281",
+      "name": "Green Lantern (Phone Stand)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT281.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_handyhalter_800x480.png",
+      "sourceCrop": [
+        425,
+        250,
+        770,
+        450
+      ]
+    },
+    {
+      "id": "VT282",
+      "name": "Shazam (Phone Stand)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT282.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_handyhalter_800x480.png",
+      "sourceCrop": [
+        215,
+        28,
+        545,
+        240
+      ]
+    },
+    {
+      "id": "VT283",
+      "name": "Supergirl (Phone Stand)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT283.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_handyhalter_800x480.png",
+      "sourceCrop": [
+        35,
+        220,
+        400,
+        452
+      ],
+      "sourceClipPolygon": [
+        [
+          35,
+          220
+        ],
+        [
+          218,
+          220
+        ],
+        [
+          218,
+          245
+        ],
+        [
+          400,
+          245
+        ],
+        [
+          400,
+          452
+        ],
+        [
+          35,
+          452
+        ]
+      ]
+    },
+    {
+      "id": "VT284",
+      "name": "Batman (Cable Holder)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT284.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_kabeldeko_800x480.png",
+      "sourceCrop": [
+        70,
+        190,
+        245,
+        440
+      ]
+    },
+    {
+      "id": "VT287",
+      "name": "Catwoman (Pop-it)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT287.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_anti-stress_800x480.png",
+      "sourceCrop": [
+        556,
+        244,
+        755,
+        455
+      ]
+    },
+    {
+      "id": "VT289",
+      "name": "Penguin (Pop-it)",
+      "page": 1,
+      "categoryId": 1,
+      "imageAsset": "assets/figurines/dc/VT289.webp",
+      "sourceImage": "https://www.kinder.com/de/sites/kinder_de/files/2023-08/kjoy_dc_comics_gadgets_anti-stress_800x480.png",
+      "sourceCrop": [
+        182,
+        27,
+        364,
+        240
+      ]
+    }
+  ],
+  "additionalSources": [
+    "https://www.ebay.com/itm/256417140477",
+    "https://www.kinder.com/de/de/kinder-joy-dc-comics"
+  ]
+}
