@@ -1,4 +1,4 @@
-# One Piece · Funko Pop!
+# Kinder Joy One Piece
 
 The collection opens directly into a scrolling image grid. It contains the
 23 figures and accessories shown in the [Croatian Kinder catalogue](https://www.kinder.com/hr/hr/xp/kinder-digital-catalogue/one-piece).

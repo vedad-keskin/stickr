@@ -99,7 +99,7 @@ async function main() {
     ['mixed valid/invalid ID update is denied atomically', 'validation', 'PATCH', `${A}/albums/wc2026`, {'1': false, '433': true}, a.token, false],
   ];
   const catalogues = {};
-  for (const album of ['wc2026', 'paniniwc2026', 'onepiece']) {
+  for (const album of ['wc2026', 'paniniwc2026', 'onepiece', 'harrypotter2024']) {
     const data = JSON.parse(fs.readFileSync(path.join(__dirname, `../lib/data/albums/${album}.json`), 'utf8').replace(/^\uFEFF/, ''));
     const ids = data.stickers.map(sticker => String(sticker.id));
     assert.equal(new Set(ids).size, ids.length);
@@ -107,6 +107,12 @@ async function main() {
     cases.push([`all ${ids.length} ${album} catalogue IDs are allowed`, 'normal', 'PUT', `${A}/albums/${album}`, Object.fromEntries(ids.map((id, i) => [id, i % 2 === 0])), a.token, true]);
   }
   cases.push(['all legacy catalogue IDs are allowed', 'normal', 'PUT', `${A}/cards`, Object.fromEntries(catalogues.wc2026.map(id => [id, true])), a.token, true]);
+  for (const id of ['VD384', 'VD392', 'VD394', 'VD395', 'VD414', 'VD421', 'VD426', 'VD428', 'VT396', 'VS385', 'vd385', '385', 'VD0385', 'VD385x']) {
+    cases.push([`reject unknown Harry Potter ID ${id}`, 'validation', 'PUT', `${A}/albums/harrypotter2024/${id}`, true, a.token, false]);
+  }
+  cases.push(['Harry Potter rejects non-boolean ownership', 'validation', 'PUT', `${A}/albums/harrypotter2024/VD385`, 'true', a.token, false]);
+  cases.push(['Harry Potter explicit false is allowed', 'normal', 'PUT', `${A}/albums/harrypotter2024/VD385`, false, a.token, true]);
+  cases.push(['other user cannot write Harry Potter', 'isolation', 'PUT', `${A}/albums/harrypotter2024/VD385`, true, b.token, false]);
   for (const id of ['VS325', 'VS327', 'VS328', 'VS330', 'VS337', 'VS345', 'VS362', 'VS365', 'VS366', 'VS370', 'VS375', 'VS380', 'VS503', 'VS505', 'VS513', 'VS513A', 'vs331', '331', 'VS0331', 'VS331x']) {
     cases.push([`reject unknown One Piece ID ${id}`, 'validation', 'PUT', `${A}/albums/onepiece/${id}`, true, a.token, false]);
   }

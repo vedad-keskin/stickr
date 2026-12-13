@@ -94,14 +94,20 @@ void main() {
     expect(StickerRepository.isLoaded, isFalse);
   });
 
-  test('One Piece has 23 distinct items with small bundled images and no pages', () async {
-    final album = AlbumRepository.albums.singleWhere((a) => a.id == 'onepiece');
+  for (final entry in {'onepiece': 23, 'harrypotter2024': 16}.entries) {
+  test('${entry.key} has distinct items with small bundled images and no pages', () async {
+    final album = AlbumRepository.albums.singleWhere((a) => a.id == entry.key);
     await StickerRepository.loadAlbum(album);
     final items = StickerRepository.categories
         .expand((c) => StickerRepository.stickersForCategory(c.id)).toList();
     expect(album.isFigurineCollection, isTrue);
-    expect(items, hasLength(23));
-    expect(items.map((s) => s.id).toSet(), hasLength(23));
+    expect(items, hasLength(entry.value));
+    expect(items.map((s) => s.id).toSet(), hasLength(entry.value));
+    if (entry.key == 'harrypotter2024') {
+      expect(album.name, contains('2024'));
+      expect(album.name, isNot(contains('US')));
+      expect(items.map((s) => s.id), containsAll(['VD385', 'VD422', 'VD423']));
+    }
     expect(StickerRepository.totalPages, 0);
     var imageBytes = 0;
     for (final item in items) {
@@ -121,4 +127,5 @@ void main() {
     expect(StickerRepository.totalStickers, 432);
     expect(StickerRepository.activeAlbum!.isFigurineCollection, isFalse);
   });
+  }
 }

@@ -241,7 +241,7 @@ void main() {
     await tester.runAsync(() => GoogleFonts.pendingFonts());
     await tester.pump(const Duration(seconds: 1));
     await tester.runAsync(() => StickerRepository.loadAlbum(album));
-    expect(album.name, 'Kinder Joy One Piece Funko Pop');
+    expect(album.name, 'Kinder Joy One Piece');
     expect(find.text('FUNKO POP!'), findsNothing);
     await tester.tap(find.text(album.name.toUpperCase()));
     await tester.pump();
@@ -296,14 +296,16 @@ void main() {
     StickerRepository.clear();
   });
 
+  for (final albumId in ['onepiece', 'harrypotter2024']) {
   for (final locale in ['en', 'bs']) {
-    testWidgets('One Piece $locale fits narrow and landscape screens at large text', (tester) async {
+    testWidgets('$albumId $locale fits narrow and landscape screens at large text', (tester) async {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final album = AlbumRepository.albums.singleWhere((a) => a.id == 'onepiece');
+      final album = AlbumRepository.albums.singleWhere((a) => a.id == albumId);
       await tester.runAsync(() => StickerRepository.loadAlbum(album));
-      final collection = _Collection()..albumId = album.id..itemCount = 23;
+      final total = StickerRepository.totalStickers;
+      final collection = _Collection()..albumId = album.id..itemCount = total;
       for (final size in [const Size(320, 640), const Size(640, 320)]) {
         tester.view.physicalSize = size;
         await tester.pumpWidget(_screen(collection, MediaQuery(
@@ -313,7 +315,7 @@ void main() {
         await tester.runAsync(() => GoogleFonts.pendingFonts());
         await tester.pump(const Duration(seconds: 1));
         final grid = tester.widget<GridView>(find.byType(GridView));
-        expect(grid.childrenDelegate.estimatedChildCount, 23);
+        expect(grid.childrenDelegate.estimatedChildCount, total);
         final tile = find.byType(StickerTile).first;
         expect(tester.getSize(tile).width, greaterThanOrEqualTo(96));
         expect(find.byType(PageView), findsNothing);
@@ -323,6 +325,7 @@ void main() {
       collection.dispose();
       StickerRepository.clear();
     });
+  }
   }
 
   Future<void> advanceProfile(WidgetTester tester) async {
@@ -377,6 +380,8 @@ void main() {
     final auth = _Auth()..guest = true;
     await tester.pumpWidget(_screen(collection, const ProfileGate(), auth: auth));
     await advanceProfile(tester);
+    await tester.ensureVisible(find.text('WORLD CUP 2026'));
+    await tester.pump();
     await tester.tap(find.text('WORLD CUP 2026'));
     await advanceProfile(tester);
     expect(find.byType(CategorySelectScreen), findsOneWidget);
