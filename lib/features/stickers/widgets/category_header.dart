@@ -11,6 +11,7 @@ class CategoryHeader extends StatelessWidget {
   final int totalCount;
   final int pageNumber;
   final int totalPages;
+  final bool isPageComplete;
 
   const CategoryHeader({
     super.key,
@@ -20,6 +21,7 @@ class CategoryHeader extends StatelessWidget {
     required this.totalCount,
     required this.pageNumber,
     required this.totalPages,
+    required this.isPageComplete,
   });
 
   @override
@@ -93,15 +95,31 @@ class CategoryHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  context.tr('Page {page} of {total}', {
-                    'page': pageNumber,
-                    'total': totalPages,
-                  }),
-                  style: GoogleFonts.inter(
-                    color: AppColors.textMuted,
-                    fontSize: 12,
-                  ),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        context.tr('Page {page} of {total}', {
+                          'page': pageNumber,
+                          'total': totalPages,
+                        }),
+                        style: GoogleFonts.inter(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    if (isPageComplete)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Icon(
+                          Icons.star,
+                          semanticLabel: context.tr('Page complete'),
+                          color: AppColors.goalGold,
+                          size: 14,
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),

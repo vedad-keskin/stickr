@@ -22,6 +22,7 @@ import 'package:stickr/features/auth/profile_gate.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
 import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
+import 'package:stickr/features/stickers/widgets/category_header.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/services/language_service.dart';
@@ -92,6 +93,7 @@ class _Auth extends ChangeNotifier implements AuthService {
 
 class _Collection extends ChangeNotifier implements CollectionService {
   int toggleCalls = 0;
+  final collectedPages = <List<String>>[];
   int stops = 0;
   bool ready = false;
   String albumId = 'wc2026';
@@ -117,6 +119,14 @@ class _Collection extends ChangeNotifier implements CollectionService {
   Future<void> toggleSticker(String id) async {
     toggleCalls++;
     values[id] = !isCollected(id);
+    notifyListeners();
+  }
+  @override
+  Future<void> collectPage(String albumId, Iterable<String> stickerIds) async {
+    if (albumId != this.albumId) return;
+    final ids = stickerIds.toList();
+    collectedPages.add(ids);
+    values.addAll({for (final id in ids) id: true});
     notifyListeners();
   }
   @override
@@ -340,6 +350,79 @@ void main() {
   });
 
   for (final album in AlbumRepository.albums) {
+    for (final locale in ['en', 'bs']) {
+      testWidgets('${album.id} $locale compact page completion on a narrow screen', (tester) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.runAsync(() => StickerRepository.loadAlbum(album));
+        final collection = _Collection()..albumId = album.id;
+        final page = StickerRepository.stickersForPage(2);
+        final category = StickerRepository.stickersForCategory(page.first.categoryId);
+        expect(category.length, greaterThan(page.length));
+        collection.values[page.first.id] = true;
+        await tester.pumpWidget(_screen(collection, MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: StickerPageScreen(album: album, initialPage: 1),
+        ), language: LanguageService(deviceLocale: Locale(locale))));
+        await tester.runAsync(() => GoogleFonts.pendingFonts());
+        await tester.pump();
+        final strings = AppStrings(Locale(locale));
+        final button = find.widgetWithIcon(IconButton, Icons.done_all);
+        expect(find.descendant(of: find.byType(CollectionStats), matching: button), findsOneWidget);
+        expect(find.descendant(of: find.byType(CategoryHeader), matching: button), findsNothing);
+        expect(find.byTooltip(strings.text('Collect all stickers on this page')), findsOneWidget);
+        final header = find.byType(CategoryHeader).hitTestable();
+        final star = find.descendant(of: header, matching: find.byIcon(Icons.star));
+        expect(star, findsNothing);
+        expect(tester.getSize(button).width, greaterThanOrEqualTo(48));
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+        expect(tester.takeException(), isNull);
+        await tester.tap(button);
+        await tester.pump();
+        expect(collection.collectedPages.single, page.map((s) => s.id).toList());
+        expect(collection.collectedCount, page.length);
+        expect(find.descendant(of: header, matching: find.text('${page.length}/${category.length}')), findsOneWidget);
+        expect(star, findsOneWidget);
+        expect(tester.widget<Icon>(star).semanticLabel, strings.text('Page complete'));
+        expect(tester.widget<IconButton>(button).onPressed, isNull);
+        expect(tester.takeException(), isNull);
+        await tester.tap(button);
+        expect(collection.collectedPages, hasLength(1));
+        await collection.toggleSticker(page.first.id);
+        await tester.pump();
+        expect(star, findsNothing);
+        expect(tester.widget<IconButton>(button).onPressed, isNotNull);
+        expect(tester.takeException(), isNull);
+        await collection.collectPage(album.id, category.map((s) => s.id));
+        await tester.pump();
+        expect(star, findsNWidgets(2));
+        expect(tester.takeException(), isNull);
+        await collection.collectPage(album.id, StickerRepository.stickersForPage(3).map((s) => s.id));
+        await tester.pump();
+        final pager = find.byType(PageView);
+        await tester.timedDrag(pager, const Offset(-100, 0), const Duration(milliseconds: 300));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.widget<PageView>(pager).controller!.page, 2);
+        expect(tester.widget<IconButton>(button).onPressed, isNull);
+        await tester.timedDrag(pager, const Offset(-100, 0), const Duration(milliseconds: 300));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.widget<PageView>(pager).controller!.page, 3);
+        expect(tester.widget<IconButton>(button).onPressed, isNotNull);
+        final nextPage = StickerRepository.stickersForPage(4);
+        await tester.tap(button);
+        await tester.pump();
+        expect(collection.collectedPages.last, nextPage.map((s) => s.id).toList());
+        expect(tester.widget<IconButton>(button).onPressed, isNull);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        collection.dispose();
+      });
+    }
+
     testWidgets('${album.id} first tap on an arriving page registers', (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;

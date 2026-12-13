@@ -13,6 +13,8 @@ class _Database implements FirebaseDatasource {
   final legacyChecks = <String, Completer<void>>{};
   final watched = <String>[];
   final singleWrites = <String>[];
+  final batchWrites = <({String uid, String albumId, Map<String, bool> values})>[];
+  Completer<void>? pendingBatchWrite;
   Completer<void>? pendingSingleWrite;
   Object? writeFailure;
   int migrationChecks = 0;
@@ -59,6 +61,17 @@ class _Database implements FirebaseDatasource {
   }
 
   @override
+  Future<void> updateStickers(
+    String uid,
+    String albumId,
+    Map<String, bool> stickers,
+  ) async {
+    batchWrites.add((uid: uid, albumId: albumId, values: Map.of(stickers)));
+    await pendingBatchWrite?.future;
+    if (writeFailure != null) throw writeFailure!;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
 }
@@ -88,6 +101,103 @@ void main() {
     for (final stream in database.streams.values) {
       await stream.close();
     }
+  });
+
+  test('collect page batches only missing IDs and repeated taps do nothing', () async {
+    collection.startListening('A', 'paniniwc2026', 4);
+    await _settle();
+    database.stream('A', 'paniniwc2026').add({
+      'p1': true, 'p2': false, 'other': false,
+    });
+    await collection.collectPage('paniniwc2026', ['p1', 'p2', 'p3', 'p3']);
+    await collection.collectPage('paniniwc2026', ['p1', 'p2', 'p3']);
+    expect(database.batchWrites, hasLength(1));
+    expect(database.batchWrites.single.uid, 'A');
+    expect(database.batchWrites.single.albumId, 'paniniwc2026');
+    expect(database.batchWrites.single.values, {'p2': true, 'p3': true});
+    expect(database.singleWrites, isEmpty);
+    expect(collection.stickers, {
+      'p1': true, 'p2': true, 'p3': true, 'other': false,
+    });
+    await _settle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!), collection.stickers);
+  });
+
+  test('pending offline page survives restart and a reconnect snapshot', () async {
+    collection.startListening('A', 'paniniwc2026', 3);
+    await _settle();
+    database.pendingBatchWrite = Completer<void>();
+    final edit = collection.collectPage('paniniwc2026', ['p1', 'p2', 'p3']);
+    expect(collection.collectedCount, 3);
+    await collection.collectPage('paniniwc2026', ['p1', 'p2', 'p3']);
+    expect(database.batchWrites, hasLength(1));
+    collection.stopListening();
+    await collection.preloadFromCache('A', 'paniniwc2026', 3);
+    expect(collection.stickers, {'p1': true, 'p2': true, 'p3': true});
+    collection.startListening('A', 'paniniwc2026', 3);
+    await _settle();
+    database.stream('A', 'paniniwc2026').add({'p1': true, 'p2': true, 'p3': true});
+    database.pendingBatchWrite!.complete();
+    await edit;
+    expect(collection.collectedCount, 3);
+    expect(collection.syncError, isNull);
+  });
+
+  test('rejected page exposes a localized error, caches rollback and retries', () async {
+    collection.dispose();
+    final language = LanguageService(deviceLocale: const Locale('bs'));
+    addTearDown(language.dispose);
+    collection = CollectionService(datasource: database, strings: () => language.strings);
+    collection.startListening('A', 'paniniwc2026', 2);
+    await _settle();
+    database.writeFailure = StateError('permission-denied');
+    await collection.collectPage('paniniwc2026', ['p1', 'p2']);
+    database.stream('A', 'paniniwc2026').add({'p1': true, 'p2': false});
+    await _settle();
+    expect(collection.syncError, 'Stranica nije sačuvana. Pokušajte ponovo.');
+    expect(collection.isCollected('p2'), isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!)['p2'], isFalse);
+    await language.setLanguage('en');
+    expect(collection.syncError, 'Could not save this page. Please try again.');
+    database.writeFailure = null;
+    await collection.collectPage('paniniwc2026', ['p1', 'p2']);
+    expect(collection.syncError, isNull);
+    expect(collection.isCollected('p2'), isTrue);
+  });
+
+  for (final uid in ['A', 'B']) {
+    test('late page rejection cannot affect $uid after switching albums', () async {
+      collection.startListening('A', 'paniniwc2026', 2);
+      await _settle();
+      database.pendingBatchWrite = Completer<void>();
+      database.writeFailure = StateError('permission-denied');
+      final edit = collection.collectPage('paniniwc2026', ['p1', 'p2']);
+      collection.stopListening();
+      collection.startListening(uid, 'wc2026', 2);
+      await _settle();
+      final before = Map.of(collection.stickers);
+      database.pendingBatchWrite!.complete();
+      await edit;
+      expect(collection.syncError, isNull);
+      expect(collection.stickers, before);
+      expect(database.batchWrites.single.uid, 'A');
+      expect(database.batchWrites.single.albumId, 'paniniwc2026');
+      final prefs = await SharedPreferences.getInstance();
+      expect(jsonDecode(prefs.getString('stickers_A_paniniwc2026')!)['p2'], isTrue);
+    });
+  }
+
+  test('collect page ignores inactive, loading, empty and mismatched albums', () async {
+    await collection.collectPage('paniniwc2026', ['p2']);
+    collection.startListening('A', 'paniniwc2026', 2);
+    await collection.collectPage('paniniwc2026', ['p2']);
+    await _settle();
+    await collection.collectPage('wc2026', ['w1']);
+    await collection.collectPage('paniniwc2026', []);
+    expect(database.batchWrites, isEmpty);
+    expect(collection.stickers, {'p1': true, 'p2': false});
   });
 
   test(

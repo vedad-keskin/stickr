@@ -60,3 +60,6 @@ app.*.map.json
 # Logo exploration exports; approved artwork lives in design/brand/.
 /design/icon-concepts/
 /output/logo-concepts/
+
+# Local testing evidence can contain account details.
+/output/closed-testing/

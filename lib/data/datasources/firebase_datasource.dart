@@ -40,6 +40,15 @@ class FirebaseDatasource {
     await _db.child('users/$uid/albums/$albumId/$stickerId').set(collected);
   }
 
+  /// Update only the supplied stickers in one atomic, offline-capable write.
+  Future<void> updateStickers(
+    String uid,
+    String albumId,
+    Map<String, bool> stickers,
+  ) async {
+    await _db.child('users/$uid/albums/$albumId').update(stickers);
+  }
+
   /// Get the username for a UID.
   Future<String?> getUsername(String uid) async {
     final snapshot = await _db.child('users/$uid/username').get();

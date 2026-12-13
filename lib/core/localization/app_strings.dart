@@ -160,6 +160,10 @@ class AppStrings {
         'Sličica {id} nije sačuvana. Pokušajte ponovo.',
     'Sticker {id}{name}': 'Sličica {id}{name}',
     'Page {page} of {total}': 'Stranica {page} od {total}',
+    'Page complete': 'Stranica je popunjena',
+    'Collect all stickers on this page': 'Označi sve sličice na ovoj stranici',
+    'Could not save this page. Please try again.':
+        'Stranica nije sačuvana. Pokušajte ponovo.',
     'Loading...': 'Učitavanje...',
     'Loading your collection...': 'Učitavanje vaše kolekcije...',
     'YOUR STICKER COLLECTION': 'VAŠA KOLEKCIJA SLIČICA',

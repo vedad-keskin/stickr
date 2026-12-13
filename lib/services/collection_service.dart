@@ -335,6 +335,35 @@ class CollectionService extends ChangeNotifier {
     }
   }
 
+  /// Collect only missing stickers, retaining the page's album ownership.
+  Future<void> collectPage(String albumId, Iterable<String> stickerIds) async {
+    final uid = _uid;
+    final generation = _generation;
+    if (uid == null || _activeAlbumId != albumId || _isLoading) return;
+    final updates = {
+      for (final id in stickerIds)
+        if (!isCollected(id)) id: true,
+    };
+    if (updates.isEmpty) return;
+
+    _stickers.addAll(updates);
+    _syncError = null;
+    notifyListeners();
+    _saveToLocal();
+
+    try {
+      await _datasource.updateStickers(uid, albumId, updates);
+    } catch (e) {
+      // As with single edits, Firebase emits rollback snapshots on rejection.
+      debugPrint('Page write rejected: $e');
+      if (_isCurrent(generation, uid, albumId)) {
+        _syncError = (strings) =>
+            strings.text('Could not save this page. Please try again.');
+        notifyListeners();
+      }
+    }
+  }
+
   /// Get collected count for a specific category's stickers.
   int collectedForCategory(List<String> stickerIds) {
     return stickerIds.where((id) => _stickers[id] == true).length;

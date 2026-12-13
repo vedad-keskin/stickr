@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:provider/provider.dart';
 
+import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/widgets/football_background.dart';
 import 'package:stickr/core/widgets/loading_indicator.dart';
 import 'package:stickr/data/models/album.dart';
@@ -64,6 +65,14 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
             children: [
               Consumer<CollectionService>(
                 builder: (context, collection, _) {
+                  final stickers = StickerRepository.stickersForPage(
+                    _currentPage + 1,
+                  );
+                  final canCollectPage =
+                      !collection.isLoading &&
+                      collection.activeAlbumId == widget.album.id &&
+                      StickerRepository.activeAlbum?.id == widget.album.id &&
+                      stickers.any((s) => !collection.isCollected(s.id));
                   return CollectionStats(
                     collectedCount: collection.collectedCount,
                     totalStickers: collection.totalStickers,
@@ -76,6 +85,22 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                         : () => AccountScreen.open(context),
                     onLogout: null,
                     onBack: () => Navigator.of(context).pop(),
+                    trailing: IconButton(
+                      tooltip: context.tr('Collect all stickers on this page'),
+                      onPressed: canCollectPage
+                          ? () => collection.collectPage(
+                              widget.album.id,
+                              stickers.map((s) => s.id),
+                            )
+                          : null,
+                      color: AppColors.pitchGreenGlow,
+                      iconSize: 20,
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: const Icon(Icons.done_all),
+                    ),
                   );
                 },
               ),
