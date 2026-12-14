@@ -80,7 +80,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD393.webp",
-      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD393.webp"
+      "sourceImage": "https://i.ebayimg.com/images/g/6O0AAOSwECJkQ6kX/s-l1600.jpg"
     },
     {
       "id": "VD394",
@@ -104,7 +104,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD396.webp",
-      "sourceImage": "https://img.collexstash.com/0a63a479-48ec-41cf-a276-883d9ab77d6d/items/VD396.webp"
+      "sourceImage": "https://i.ebayimg.com/images/g/6O0AAOSwECJkQ6kX/s-l1600.jpg"
     },
     {
       "id": "VD412",
@@ -192,7 +192,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD439.webp",
-      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter/VD439-v2.webp"
+      "sourceImage": "https://www.kinder.com/pt/sites/kinder_pt/files/2023-03/2023-sorpresario-kinder-joy-funko-harry-potter-port.pdf"
     },
     {
       "id": "VD440",
@@ -200,13 +200,16 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD440.webp",
-      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter/VD440-v4.webp"
+      "sourceImage": "https://www.kinder.com/es/sites/kinder_es/files/2023-03/accesorios_4.jpg"
     }
   ],
   "additionalSources": [
     "https://www.collexstash.com/en/collections/kinder/kinder-joy-harry-potter",
     "https://www.kinder.com/es/sites/kinder_es/files/2023-03/2023-sorpresario-kinder-joy-funko-harry-potter-esp.pdf",
     "https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter",
-    "https://www.ebay.com/itm/266229427129"
+    "https://www.ebay.com/itm/266229427129",
+    "https://www.ebay.com.au/itm/256051922561",
+    "https://www.kinder.com/pt/pt/kinder-joy-funko-harry-potter",
+    "https://www.kinder.com/es/es/kinder-joy-funko-harry-potter"
   ]
 }

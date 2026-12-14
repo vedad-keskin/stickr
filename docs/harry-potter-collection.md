@@ -30,14 +30,22 @@ Hermione, Snape,
 Dumbledore, Draco, and Cho use sharper existing Gyűjtőklub cutouts with native
 sizes of 209–233 × 248–267, replacing the enlarged thumbnails. Luna and
 Trelawney keep their larger clean art.
-The two logo-bearing bookmarks and six accessories with opaque backgrounds use
-existing cutouts from [Gyűjtőklub](https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter).
+The four bookmarks and Harry/Hedwig pencil toppers use existing cutouts from
+[Gyűjtőklub](https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter).
+Dobby and Luna pencil toppers use brighter product photos from the seller's
+[four-topper listing](https://www.ebay.com.au/itm/256051922561), with the display
+pencils and background masked out. Both bracelets use clean official catalogue
+renders: Harry from the [Portuguese checklist](https://www.kinder.com/pt/sites/kinder_pt/files/2023-03/2023-sorpresario-kinder-joy-funko-harry-potter-port.pdf)
+and Hermione from the [Spanish promotional artwork](https://www.kinder.com/es/sites/kinder_es/files/2023-03/accesorios_4.jpg).
+Harry's bracelet has a smaller native source (184 × 90); its sharpness remains
+limited by that artwork. Sources, cutouts, comparisons and checks for these four
+are in `output/harry-potter-accessory-sources/`.
 The other clean catalogue pictures are retained. No toys or details are generated;
 markings printed on the toys stay intact.
 Source URLs are recorded per item. Artwork fits transparent 320 × 320 canvases,
 WebP quality 85, with consistent framing.
 The cover is a portrait crop of the official promotional banner, 220 × 260,
-quality 84. Total bundled artwork: **359,264 bytes (351 KiB)**. No new app
+quality 84. Total bundled artwork: **354,500 bytes (346 KiB)**. No new app
 dependencies or image network requests are required.
 
 Before shipping, publish the updated `database.rules`: only the 24 supported
