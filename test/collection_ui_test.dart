@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,6 +28,7 @@ import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/services/language_service.dart';
 import 'package:stickr/core/localization/app_strings.dart';
+import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/widgets/football_background.dart';
 import 'support/test_fonts.dart';
 
@@ -210,7 +212,125 @@ void main() {
     expect(tester.renderObject<RenderParagraph>(find.text('nami')).didExceedMaxLines, isFalse);
     expect(tester.takeException(), isNull);
   });
+  Future<void> advanceProfile(WidgetTester tester) async {
+    await tester.pump();
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('manual album order drags both ways, persists and stays account-specific', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+    await tester.runAsync(() => Future.wait(
+      AlbumRepository.albums.map(StickerRepository.loadAlbumCounts),
+    ));
+    final original = AlbumRepository.albums.map((album) => album.id).toList();
+    final collection = _Collection();
+    var auth = _Auth();
+    final prefs = await SharedPreferences.getInstance();
+    Future<void> showHome() async {
+      await tester.pumpWidget(_screen(collection, const ProfileGate(), auth: auth));
+      await advanceProfile(tester);
+    }
+    Future<void> drag(String id, double distance, {bool useGrip = false}) async {
+      final row = find.byKey(ValueKey('album-$id'));
+      expect(tester.widget<ReorderableDelayedDragStartListener>(find.descendant(
+        of: row, matching: find.byType(ReorderableDelayedDragStartListener),
+      )).enabled, isTrue);
+      final grip = find.descendant(of: row, matching: find.byIcon(Icons.drag_indicator));
+      expect(IconTheme.of(tester.element(grip)).color, AppColors.textMuted.withValues(alpha: .8));
+      final gesture = await tester.startGesture(useGrip
+          ? tester.getTopRight(row) + const Offset(-6, 20)
+          : tester.getTopLeft(row) + const Offset(45, 60));
+      final initialMove = useGrip ? 30 * distance.sign : 0.0;
+      if (useGrip) {
+        await gesture.moveBy(Offset(0, initialMove));
+        await tester.pump(const Duration(milliseconds: 16));
+      } else {
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+      await tester.pump();
+      expect(IconTheme.of(tester.element(grip)).color, AppColors.pitchGreenGlow);
+      for (var step = 0; step < 15; step++) {
+        await gesture.moveBy(Offset(0, (distance - initialMove) / 15));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await advanceProfile(tester);
+      expect(IconTheme.of(tester.element(grip)).color, AppColors.textMuted.withValues(alpha: .8));
+      expect(find.byType(CategorySelectScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    }
+    void before(String first, String second) => expect(
+      tester.getTopLeft(find.byKey(ValueKey('album-$first'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(ValueKey('album-$second'))).dy),
+    );
+    await showHome();
+    expect(find.byIcon(Icons.drag_indicator), findsWidgets);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    await tester.dragFrom(tester.getTopLeft(find.byKey(ValueKey('album-${original[0]}'))) +
+      const Offset(45, 60), const Offset(0, -70));
+    await advanceProfile(tester);
+    expect(scroll.position.pixels, greaterThan(0));
+    expect(prefs.getStringList('album_order_test'), isNull);
+    scroll.position.jumpTo(0);
+    await tester.pump();
+    await drag(original[0], 150);
+    final swapped = [original[1], original[0], ...original.skip(2)];
+    expect(prefs.getStringList('album_order_test'), swapped);
+    before(original[1], original[0]);
+    await drag(original[0], -150, useGrip: true);
+    expect(prefs.getStringList('album_order_test'), original);
+    before(original[0], original[1]);
+
+    // Native screen-reader actions use the same reorder and save path.
+    final action = find.byWidgetPredicate((widget) => widget is Semantics &&
+      (widget.properties.customSemanticsActions?.keys.any(
+        (action) => action.label == 'Move down',
+      ) ?? false)).first;
+    final node = tester.getSemantics(action);
+    final customAction = tester.widget<Semantics>(action).properties
+        .customSemanticsActions!.keys.firstWhere((action) => action.label == 'Move down');
+    tester.binding.performSemanticsAction(SemanticsActionEvent(
+      type: SemanticsAction.customAction, nodeId: node.id, viewId: tester.view.viewId,
+      arguments: CustomSemanticsAction.getIdentifier(customAction),
+    ));
+    await advanceProfile(tester);
+    expect(prefs.getStringList('album_order_test'), swapped);
+
+    // A partial saved order simulates an update adding more collections.
+    await prefs.setStringList('album_order_test', [original[1], 'removed', original[1], original[0]]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    auth = _Auth();
+    await showHome();
+    before(original[1], original[0]);
+    before(original[0], original[2]);
+    auth.currentUid = 'another-account';
+    auth.notifyListeners();
+    await advanceProfile(tester);
+    before(original[0], original[1]);
+    expect(prefs.getStringList('album_order_another-account'), isNull);
+    await drag(original[0], 150, useGrip: true);
+    expect(prefs.getStringList('album_order_another-account'), swapped);
+    expect(prefs.getStringList('album_order_test'), [original[1], 'removed', original[1], original[0]]);
+    auth.currentUid = 'test';
+    auth.notifyListeners();
+    await advanceProfile(tester);
+    before(original[1], original[0]);
+    await tester.pumpWidget(const SizedBox.shrink());
+    semantics.dispose();
+    collection.dispose();
+    StickerRepository.clear();
+  });
 
   testWidgets('One Piece opens directly, toggles figures and copies missing names', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -356,14 +476,6 @@ void main() {
       StickerRepository.clear();
     });
   }
-  }
-
-  Future<void> advanceProfile(WidgetTester tester) async {
-    await tester.pump();
-    await tester.runAsync(() => GoogleFonts.pendingFonts());
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
   }
 
   for (final page in ['home', 'categories', 'stickers']) {
@@ -712,7 +824,7 @@ void main() {
       final line = find.byKey(const ValueKey('home-footer-line'));
       expect(tester.getSize(wordmark).height, 20);
       expect(tester.getTopLeft(line).dy, 755);
-      expect(tester.getBottomLeft(find.byType(ListView)).dy, 800);
+      expect(tester.getBottomLeft(find.byType(ReorderableListView)).dy, 800);
       for (final bottomInset in [0.0, 48.0, 24.0]) {
         tester.view.padding = FakeViewPadding(right: 12, bottom: bottomInset);
         await tester.pump();
@@ -725,8 +837,8 @@ void main() {
         expect(topGap, bottomGap);
         expect(tester.getBottomRight(button).dy, 800 - bottomInset);
       }
-      expect(tester.getBottomLeft(find.byType(ListView)).dy, 776);
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      expect(tester.getBottomLeft(find.byType(ReorderableListView)).dy, 776);
+      await tester.drag(find.byType(ReorderableListView), const Offset(0, -300));
       await tester.pump(const Duration(seconds: 1));
       expect(tester.getBottomRight(button).dy, 776);
       await tester.tap(button);

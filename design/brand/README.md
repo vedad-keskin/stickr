@@ -19,3 +19,10 @@ The approved figurine edit used the original master as its reference:
 Final colour-correction prompt, using that approved figurine edit as reference:
 
 > Precise colour edit of the supplied approved Stickr icon. Change ONLY the ORANGE PANELS OF THE FOOTBALL on the FRONT GREEN FOIL STICKER/PACK to WHITE. The ball should be a traditional black/navy and WHITE football. Preserve the dark pentagon panels and seams. Keep EVERYTHING ELSE unchanged: player silhouette and orange player card, robot figurine left, wizard figurine right, green foil pack, cream shield outline, navy background, palette everywhere outside the ball, artwork, shapes, scale, positions and composition. No added elements, no text. Square opaque app icon. This is a tiny colour correction, not a redesign.
+
+Desktop folder icon: `stickr-desktop-black.png` and `stickr-desktop-black.ico`.
+Generated using built-in imagegen. Prompt: faithful black stencil adaptation of
+the approved master, transparent background and negative-space cutouts, smooth
+contours, preserve shield, player, robot, wizard and football pack. ICO contains
+16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px sizes.
+

@@ -5,9 +5,9 @@ and figurines. Use [the current listing](google-play-listing.json) and
 [copyable English/Bosnian text](google-play-listing-copy.md) for store updates.
 These changes are included in the latest prepared bundle below.
 
-Latest prepared release: **1.3.0 (code 5)** — DC, Harry Potter and Quidditch
-figurine collections, refreshed artwork and broader collection branding.
-See [the release record](../output/google-play/Stickr-1.3.0-5.md)
+Latest prepared release: **1.4.0 (code 6)** — manual collection ordering,
+immediate grip dragging and a more compact collection heading.
+See [the release record](../output/google-play/Stickr-1.4.0-6.md)
 for the verified bundle, translated release notes and remaining delivery checks.
 
 Give this file to Codex and say: **Prepare a new Google Play release using this document.**

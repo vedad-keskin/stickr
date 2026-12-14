@@ -22,6 +22,11 @@ class AppStrings {
 
   static const _bosnian = {
     'MY COLLECTIONS': 'MOJE KOLEKCIJE',
+    'Drag to reorder': 'Povucite za promjenu redoslijeda',
+    'Could not load your album order. Please retry.':
+        'Redoslijed albuma nije učitan. Pokušajte ponovo.',
+    'Could not save your album order. Please try again.':
+        'Redoslijed albuma nije sačuvan. Pokušajte ponovo.',
     'MORE COLLECTIONS COMING SOON': 'USKORO NOVE KOLEKCIJE',
     'Figurine {id}{name}': 'Figurica {id}{name}',
     'Copy the missing figurines from this collection':

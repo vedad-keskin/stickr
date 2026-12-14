@@ -59,15 +59,10 @@ app.*.map.json
 
 # Logo exploration exports; approved artwork lives in design/brand/.
 /design/icon-concepts/
-/output/logo-concepts/
 
 # Local tooling, downloads, and generated design experiments.
 /tmp/
 /scratch/
-/output/album-cover-concepts/
-/output/imagegen/
-/output/google-play-style-concepts/
 
-# Local testing evidence can contain account details.
-/output/closed-testing/
-output/google-play/Stickr-1.1.0-3.md
+# Local exports, source references, and testing evidence.
+/output/

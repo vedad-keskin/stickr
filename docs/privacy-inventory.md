@@ -32,6 +32,10 @@ fulfilment. All devices/people signed into the same account share its collection
 and a 10 MB persistent database cache with pending updates. OS backups may also
 depend on the device/platform settings.
 
+Manual collection ordering stores album IDs in `album_order_{uid}` in
+SharedPreferences, separately for each account on the device. This preference
+is not written to Firebase or synced through Google sign-in.
+
 The Android updater also stores `playUpdatePromptAt.<versionCode>` locally to
 limit repeat consent prompts for the same release. These timestamps are not
 written to Firebase.

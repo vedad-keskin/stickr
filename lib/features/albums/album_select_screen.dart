@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/widgets/football_background.dart';
@@ -36,6 +38,111 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
   bool _refreshingProgress = false;
   bool _changingLanguage = false;
   int _progressGeneration = 0;
+  List<Album> _albums = List.of(AlbumRepository.albums);
+  String? _orderUid;
+  int _orderGeneration = 0;
+  bool _orderReady = false;
+  bool _savingOrder = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.watch<AuthService>();
+    final uid = auth.isLoggedIn ? auth.uid : null;
+    if (uid == _orderUid) return;
+    _orderUid = uid;
+    _orderGeneration++;
+    _albums = List.of(AlbumRepository.albums);
+    _orderReady = false;
+    _savingOrder = false;
+    if (uid != null) _loadAlbumOrder(uid);
+  }
+
+  bool _isOrderCurrent(int generation) =>
+      mounted && generation == _orderGeneration;
+
+  Future<void> _loadAlbumOrder(String uid) async {
+    final generation = _orderGeneration;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList('album_order_$uid') ?? const <String>[];
+      final remaining = {
+        for (final album in AlbumRepository.albums) album.id: album,
+      };
+      final ordered = <Album>[];
+      for (final id in saved) {
+        final album = remaining.remove(id);
+        if (album != null) ordered.add(album);
+      }
+      if (!_isOrderCurrent(generation)) return;
+      setState(() {
+        _albums = [...ordered, ...remaining.values];
+        _orderReady = true;
+      });
+    } catch (_) {
+      if (!mounted || !_isOrderCurrent(generation)) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('Could not load your album order. Please retry.'),
+          ),
+          action: SnackBarAction(
+            label: context.tr('Retry'),
+            onPressed: () {
+              if (_isOrderCurrent(generation)) _loadAlbumOrder(uid);
+            },
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _reorderAlbums(int oldIndex, int newIndex) async {
+    final auth = context.read<AuthService>();
+    if (!_orderReady ||
+        _savingOrder ||
+        auth.isLoading ||
+        !auth.isLoggedIn ||
+        auth.uid != _orderUid ||
+        oldIndex == newIndex) {
+      return;
+    }
+    final uid = auth.uid;
+    final generation = _orderGeneration;
+    final previous = List<Album>.of(_albums);
+    final reordered = List<Album>.of(_albums);
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
+    final ids = reordered.map((album) => album.id).toList();
+    setState(() {
+      _albums = reordered;
+      _savingOrder = true;
+    });
+    SharedPreferences? prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setStringList('album_order_$uid', ids)) {
+        throw StateError('Album order was not saved.');
+      }
+    } catch (_) {
+      // SharedPreferences changes its memory cache even when a disk write fails.
+      try {
+        await prefs?.reload();
+      } catch (error) {
+        debugPrint('Album order cache reload failed: $error');
+      }
+      if (!mounted || !_isOrderCurrent(generation)) return;
+      setState(() => _albums = previous);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr('Could not save your album order. Please try again.'),
+          ),
+        ),
+      );
+    } finally {
+      if (_isOrderCurrent(generation)) setState(() => _savingOrder = false);
+    }
+  }
 
   @override
   void initState() {
@@ -334,7 +441,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
-    final albums = AlbumRepository.albums;
+    final albums = _albums;
     final safePadding = MediaQuery.paddingOf(context);
     const footerPadding = 12.0;
     const wordmarkHeight = 20.0;
@@ -400,7 +507,9 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                           ),
                           child: Text(
                             auth.username ??
-                                context.tr(auth.isGuest ? 'Guest' : 'Collector'),
+                                context.tr(
+                                  auth.isGuest ? 'Guest' : 'Collector',
+                                ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.orbitron(
@@ -470,7 +579,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 8),
 
                 // Title
                 Text(
@@ -493,7 +602,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                     borderRadius: BorderRadius.circular(1),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 8),
 
                 SizedBox(
                   height: 4,
@@ -507,40 +616,77 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: _loadAllAlbumProgress,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
+                    child: IconTheme(
+                      data: IconThemeData(
+                        color: AppColors.textMuted.withValues(alpha: .8),
                       ),
-                      children: [
-                        for (final album in albums)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 14),
-                            child: _AlbumRow(
-                              album: album,
-                              collected:
-                                  _albumProgress[album.id]?['collected'] ?? 0,
-                              total:
-                                  _albumProgress[album.id]?['total'] ??
-                                  StickerRepository.totalStickersForAlbum(
-                                    album.id,
-                                  ) ??
-                                  0,
-                              totalCategories:
-                                  StickerRepository.totalCategoriesForAlbum(
-                                    album.id,
-                                  ) ??
-                                  0,
-                              totalPages:
-                                  StickerRepository.totalPagesForAlbum(
-                                    album.id,
-                                  ) ??
-                                  0,
-                              isLoadingProgress: _loadingProgress,
-                              onTap: () => _openAlbum(context, album),
+                      child: ReorderableListView(
+                        buildDefaultDragHandles: false,
+                        onReorderItem: _reorderAlbums,
+                        onReorderStart: (_) => HapticFeedback.selectionClick(),
+                        proxyDecorator: (child, index, animation) =>
+                            AnimatedBuilder(
+                              animation: animation,
+                              builder: (context, child) => Transform.scale(
+                                scale: MediaQuery.disableAnimationsOf(context)
+                                    ? 1
+                                    : 1 +
+                                          .025 *
+                                              Curves.easeOut.transform(
+                                                animation.value,
+                                              ),
+                                child: child,
+                              ),
+                              child: IconTheme(
+                                data: const IconThemeData(
+                                  color: AppColors.pitchGreenGlow,
+                                ),
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: child,
+                                ),
+                              ),
                             ),
-                          ),
-                      ],
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        children: [
+                          for (final (index, album) in albums.indexed)
+                            Padding(
+                              key: ValueKey('album-${album.id}'),
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: _AlbumRow(
+                                index: index,
+                                canReorder:
+                                    _orderReady &&
+                                    !_savingOrder &&
+                                    !auth.isLoading,
+                                album: album,
+                                collected:
+                                    _albumProgress[album.id]?['collected'] ?? 0,
+                                total:
+                                    _albumProgress[album.id]?['total'] ??
+                                    StickerRepository.totalStickersForAlbum(
+                                      album.id,
+                                    ) ??
+                                    0,
+                                totalCategories:
+                                    StickerRepository.totalCategoriesForAlbum(
+                                      album.id,
+                                    ) ??
+                                    0,
+                                totalPages:
+                                    StickerRepository.totalPagesForAlbum(
+                                      album.id,
+                                    ) ??
+                                    0,
+                                isLoadingProgress: _loadingProgress,
+                                onTap: () => _openAlbum(context, album),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -615,6 +761,8 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
 // ═══════════════════════════════════════════════════════════════
 
 class _AlbumRow extends StatefulWidget {
+  final int index;
+  final bool canReorder;
   final Album album;
   final int collected;
   final int total;
@@ -624,6 +772,8 @@ class _AlbumRow extends StatefulWidget {
   final VoidCallback onTap;
 
   const _AlbumRow({
+    required this.index,
+    required this.canReorder,
     required this.album,
     required this.collected,
     required this.total,
@@ -675,171 +825,191 @@ class _AlbumRowState extends State<_AlbumRow>
       animation: _scaleAnim,
       builder: (_, child) =>
           Transform.scale(scale: _scaleAnim.value, child: child),
-      child: GestureDetector(
-        onTap: () {
-          _controller.forward(from: 0);
-          widget.onTap();
-        },
-        child: Container(
-          height: 130,
-          decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-            border: Border.all(
-              color: isComplete
-                  ? AppColors.goalGold.withValues(alpha: 0.4)
-                  : AppColors.cardBorderUncollected,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-              if (isComplete)
-                BoxShadow(
-                  color: AppColors.goalGoldGlow.withValues(alpha: 0.2),
-                  blurRadius: 16,
-                  spreadRadius: 2,
+      child: Stack(
+        children: [
+          ReorderableDelayedDragStartListener(
+            index: widget.index,
+            enabled: widget.canReorder,
+            child: GestureDetector(
+              onTap: () {
+                _controller.forward(from: 0);
+                widget.onTap();
+              },
+              child: Container(
+                height: 130,
+                decoration: BoxDecoration(
+                  color: AppColors.surface.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+                  border: Border.all(
+                    color: isComplete
+                        ? AppColors.goalGold.withValues(alpha: 0.4)
+                        : AppColors.cardBorderUncollected,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                    if (isComplete)
+                      BoxShadow(
+                        color: AppColors.goalGoldGlow.withValues(alpha: 0.2),
+                        blurRadius: 16,
+                        spreadRadius: 2,
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // ── Left: cover image ──
-              ClipRRect(
-                borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(AppSizes.radiusLg),
-                ),
-                child: SizedBox(
-                  width: 110,
-                  height: 130,
-                  child: Image.asset(
-                    widget.album.coverAsset,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: AppColors.pitchDark,
-                      child: const Icon(
-                        Icons.collections_bookmark,
-                        color: AppColors.textMuted,
-                        size: 36,
+                child: Row(
+                  children: [
+                    // ── Left: cover image ──
+                    ClipRRect(
+                      borderRadius: const BorderRadius.horizontal(
+                        left: Radius.circular(AppSizes.radiusLg),
+                      ),
+                      child: SizedBox(
+                        width: 110,
+                        height: 130,
+                        child: Image.asset(
+                          widget.album.coverAsset,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: AppColors.pitchDark,
+                            child: const Icon(
+                              Icons.collections_bookmark,
+                              color: AppColors.textMuted,
+                              size: 36,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ),
 
-              // ── Right: info ──
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Album name
-                      Text(
-                        widget.album.name.toUpperCase(),
-                        style: GoogleFonts.orbitron(
-                          color: AppColors.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.5,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 8),
-
-                      // Stats row
-                      Row(
-                        children: [
-                          _StatLabel(
-                            icon: widget.album.isFigurineCollection
-                                ? Icons.toys
-                                : Icons.style,
-                            text: '${widget.total}',
-                            color: AppColors.pitchGreenGlow,
-                          ),
-                          if (!widget.album.isFigurineCollection) ...[
-                            const SizedBox(width: 14),
-                            _StatLabel(
-                              icon: Icons.flag,
-                              text: '${widget.totalCategories}',
-                              color: AppColors.goalGold,
+                    // ── Right: info ──
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Album name
+                            Text(
+                              widget.album.name.toUpperCase(),
+                              style: GoogleFonts.orbitron(
+                                color: AppColors.textPrimary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.5,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(width: 14),
-                            _StatLabel(
-                              icon: Icons.auto_stories,
-                              text: '${widget.totalPages}',
-                              color: AppColors.fireSecondary,
+                            const SizedBox(height: 8),
+
+                            // Stats row
+                            Row(
+                              children: [
+                                _StatLabel(
+                                  icon: widget.album.isFigurineCollection
+                                      ? Icons.toys
+                                      : Icons.style,
+                                  text: '${widget.total}',
+                                  color: AppColors.pitchGreenGlow,
+                                ),
+                                if (!widget.album.isFigurineCollection) ...[
+                                  const SizedBox(width: 14),
+                                  _StatLabel(
+                                    icon: Icons.flag,
+                                    text: '${widget.totalCategories}',
+                                    color: AppColors.goalGold,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  _StatLabel(
+                                    icon: Icons.auto_stories,
+                                    text: '${widget.totalPages}',
+                                    color: AppColors.fireSecondary,
+                                  ),
+                                ],
+                              ],
+                            ),
+
+                            const Spacer(),
+
+                            // Progress bar
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: loading ? null : progress,
+                                backgroundColor:
+                                    AppColors.cardBorderUncollected,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  isComplete
+                                      ? AppColors.goalGold
+                                      : AppColors.pitchGreenGlow,
+                                ),
+                                minHeight: 5,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+
+                            // Progress text
+                            Row(
+                              children: [
+                                Text(
+                                  loading
+                                      ? '--/${widget.total}'
+                                      : '${widget.collected}/${widget.total}',
+                                  style: GoogleFonts.orbitron(
+                                    color: isComplete
+                                        ? AppColors.goalGold
+                                        : AppColors.textSecondary,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Text(
+                                  loading ? '--' : '$pct%',
+                                  style: GoogleFonts.orbitron(
+                                    color: isComplete
+                                        ? AppColors.goalGold
+                                        : AppColors.textMuted,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
-                        ],
-                      ),
-
-                      const Spacer(),
-
-                      // Progress bar
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
-                          value: loading ? null : progress,
-                          backgroundColor: AppColors.cardBorderUncollected,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            isComplete
-                                ? AppColors.goalGold
-                                : AppColors.pitchGreenGlow,
-                          ),
-                          minHeight: 5,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                    ),
 
-                      // Progress text
-                      Row(
-                        children: [
-                          Text(
-                            loading
-                                ? '--/${widget.total}'
-                                : '${widget.collected}/${widget.total}',
-                            style: GoogleFonts.orbitron(
-                              color: isComplete
-                                  ? AppColors.goalGold
-                                  : AppColors.textSecondary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            loading ? '--' : '$pct%',
-                            style: GoogleFonts.orbitron(
-                              color: isComplete
-                                  ? AppColors.goalGold
-                                  : AppColors.textMuted,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                    // Drag grip
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Icon(
+                        Icons.drag_indicator,
+                        semanticLabel: context.tr('Drag to reorder'),
+                        size: 24,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-
-              // Arrow
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Icon(
-                  Icons.chevron_right,
-                  color: AppColors.textMuted.withValues(alpha: 0.6),
-                  size: 22,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: 48,
+            child: ReorderableDragStartListener(
+              index: widget.index,
+              enabled: widget.canReorder,
+              child: const ColoredBox(color: Colors.transparent),
+            ),
+          ),
+        ],
       ),
     );
   }
