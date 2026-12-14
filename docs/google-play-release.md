@@ -3,10 +3,11 @@
 The current source uses collection wording and refreshed branding for stickers
 and figurines. Use [the current listing](google-play-listing.json) and
 [copyable English/Bosnian text](google-play-listing-copy.md) for store updates.
-These source changes are not included in the previously prepared bundle below.
+These changes are included in the latest prepared bundle below.
 
-Latest prepared release: **1.2.0 (code 4)** — new Kinder Joy One Piece Funko Pop
-figurine collection. See [the release record](../output/google-play/Stickr-1.2.0-4.md)
+Latest prepared release: **1.3.0 (code 5)** — DC, Harry Potter and Quidditch
+figurine collections, refreshed artwork and broader collection branding.
+See [the release record](../output/google-play/Stickr-1.3.0-5.md)
 for the verified bundle, translated release notes and remaining delivery checks.
 
 Give this file to Codex and say: **Prepare a new Google Play release using this document.**
