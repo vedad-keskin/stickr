@@ -681,7 +681,7 @@ class _AlbumRowState extends State<_AlbumRow>
           widget.onTap();
         },
         child: Container(
-          height: widget.album.isFigurineCollection ? 150 : 130,
+          height: 130,
           decoration: BoxDecoration(
             color: AppColors.surface.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(AppSizes.radiusLg),
@@ -713,7 +713,7 @@ class _AlbumRowState extends State<_AlbumRow>
                 ),
                 child: SizedBox(
                   width: 110,
-                  height: widget.album.isFigurineCollection ? 150 : 130,
+                  height: 130,
                   child: Image.asset(
                     widget.album.coverAsset,
                     fit: BoxFit.cover,
@@ -745,7 +745,7 @@ class _AlbumRowState extends State<_AlbumRow>
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.5,
                         ),
-                        maxLines: widget.album.isFigurineCollection ? 3 : 2,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 8),
