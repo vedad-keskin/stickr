@@ -107,3 +107,79 @@ emulator session, not complete device coverage or a guarantee of Play approval.
   accessibility/text scaling, and Play pre-launch reports.
 - Destructive account deletion was deliberately not exercised on the owner's
   account. Use a separate disposable account for its end-to-end test.
+
+## 14 December 2026 — emulator retest and Play update
+
+**Result:** No app defect reproduced in today's checks. The existing Play-enabled `Medium_Phone_API_36.1` emulator (`emulator-5554`, Android 16/API 36, x86_64, 1080 × 2400) was used; the physical phone was not used.
+
+### Play updates
+
+- Stickr listing offered an update. Installed the update from its Play Early Access listing and confirmed package `app.stickr`, version **1.2.0**, version code **4**, installer `com.android.vending`. Play's change text describes a new 23-item Kinder Joy One Piece Funko Pop collection and refreshed collection cards.
+- Rummy Tracker listing showed **Open**, no Update button, and its existing Nov 18 change text. It remains `com.rummy.tracker`, version **3.1.3**, version code **2**, installed by Play.
+- No update was available for Rummy on this emulator at test time.
+
+### Stickr 1.2.0
+
+| Check | Result |
+| --- | --- |
+| Existing account and collection after update | Signed-in `vedad` account loaded. Existing Panini progress remained 5/992 and World Cup progress 0/432. |
+| New Kinder Joy collection | Opened the 23-item collection; all figurines rendered, including VS326 Buggy, VS329 Luffy (Wanted), Going Merry, and others. Initial progress 0/23. |
+| Update collection interaction | Marked Buggy collected; progress changed to 1/23 (4.3%). |
+| Missing-item copy | Tapped Copy Missing; album progress remained intact. Exact clipboard text was not independently read back. |
+| Restart/persistence | Force-stopped and relaunched Stickr. The existing account retained Kinder Joy 1/23, Panini 5/992, and World Cup 0/432. |
+
+### Rummy Tracker 3.1.3
+
+| Check | Result |
+| --- | --- |
+| Relaunch and career leaderboard | App opened normally; QA_Ana retained 1 win, QA_Ben and Vedo 0. |
+| Start follow-up game | Existing saved roster selected Vedo and QA_Ana; added QA_Ben for the session. |
+| Score presets and ordering | Ana −40 and Ben 0 produced expected totals and first/second order. |
+| Second round and finish | Ana received +100, Ben stayed at 0; finish confirmation showed Ana first with −40 and Ben second with 0. |
+| Overall wins | Ana was the declared winner, consistent with the scores. Career total was left as before because it was not reopened after this final session. |
+
+### Environment and evidence
+
+- Both packages still report `installer=com.android.vending`.
+- Emulator Wi-Fi and mobile data were enabled; free storage fell from about 1.0 GiB to 809 MiB after the Stickr update.
+- Screenshot evidence: `output/closed-testing/2026-12-14/` (`stickr-update-play-page.png`, `stickr-new-collection.png`, `stickr-home.png`, `rummy-play-page.png`, `rummy-winner.png`).
+- No feedback or review was submitted. No app source or release files changed.
+- Final emulator screen is Stickr with the existing Google-connected account; both Play-installed apps remain installed.
+
+### Next session
+
+- Stickr 1.2.0: test figurine page boundaries, duplicate taps, and missing-list contents; continue signed-in offline edit and cloud read-back checks.
+- Rummy: verify career win increments after today's winner, custom numeric scoring, cancellation, and mid-game player changes.
+- Physical-device coverage, accessibility/text scaling, and Play pre-launch reports remain separate checks.
+
+## 14 December 2026 — afternoon session, newer Play releases
+
+Emulator only: existing Medium_Phone_API_36.1, serial emulator-5554. Both updates installed through Google Play, preserving app data. This is an additional session on the same calendar date as the preceding entry.
+
+- Rummy: upgraded 3.1.3 (2) to **3.2.0 (3)**. Play notes describe flexible in-app updates, an animated progress card, Restart/Later, and saving before restart.
+- Stickr: upgraded 1.2.0 (4) to **1.3.0 (5)**. Play notes describe DC, Harry Potter and Quidditch collections and refreshed artwork/wording.
+
+### Rummy observed checks
+
+- Career data after upgrade: QA_Ana 2 wins, QA_Ben 0, Vedo 0. This also confirms the previous session's winner had persisted.
+- New game used QA_Ana and QA_Ben. Entered a custom +37 for Ana and preset -40 for Ben. Completed round correctly reordered Ben first (-40), Ana second (+37).
+- Force-stop/relaunch and Play Now restored the completed round and its exact scores.
+- Started then closed a new empty round; no extra round or score changes remained.
+- Finish confirmation declared Ben winner with -40 versus +37. Career leaderboard then showed Ana 2, Ben 1, Vedo 0.
+- No available newer build existed after installing 3.2.0. Its new in-app consent/download/progress/Restart/Later path cannot be verified end to end until a later Play version is offered. Ordinary startup, game and modal navigation worked without an update prompt interfering.
+
+### Stickr observed checks
+
+- Restarted 1.3.0: existing Google-connected vedad session remained, One Piece 1/23, Panini 5/992, World Cup 0/432.
+- New Quidditch collection opened at 0/26. Marked VD390A Severus Snape: Copy Missing reported **25 missing figurines**. Exact clipboard payload not independently parsed.
+- Disabled emulator Wi-Fi and mobile data, marked VD391A Albus Dumbledore, then force-stopped/relaunched offline. Signed-in collection restored at **2/26 (7.7%)**; other collection counts stayed unchanged.
+- Opened DC Heroes offline at 0/17. Screenshot confirms bundled figurine pictures rendered offline. Scrolled to the final row containing VT287 Catwoman and VT289 Penguin; all 17 entries were reachable.
+- Restored Wi-Fi and mobile data and returned to the collection list. Independent server/second-device read-back was not performed.
+
+### Result and evidence
+
+No app defect reproduced in these checks. Android process-exit records for both apps contained deliberate force-stops and Rummy's package-update exit, with no recorded app crash/ANR. No source changes or release uploads were needed.
+
+Accurate screenshots captured at their respective observed screens are in the Git-ignored directory `output/closed-testing/2026-12-14-afternoon/`: `rummy-winner.png`, `quidditch-collected.png`, `dc-offline.png`. These were captured during the corresponding checks.
+
+State left: both newer Play builds installed; emulator online; Stickr signed in with Quidditch 2/26, One Piece 1/23, Panini 5/992, World Cup 0/432, DC 0/17. Rummy career wins Ana 2, Ben 1, Vedo 0; no unfinished game.
