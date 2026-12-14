@@ -17,17 +17,25 @@ reused. Every item has its printed VD code, name and source image URL in
 filenames except sticky notes: Hogwarts is VD423 and the train is VD422, checked
 against the [original-series code checklist](https://www.collexstash.com/en/collections/kinder/kinder-joy-harry-potter).
 
-All toys use transparent cutouts. The ten characters whose larger pictures had
-separate Pop!/Funko logos use the official Kinder logo-free thumbnails; these
-sources are smaller (106 × 115). Luna and Trelawney keep their larger clean art.
+All toys use transparent cutouts. Harry, Hagrid, McGonagall, Ron, and Moody use
+the individual 1001 × 1001 images from the [user-selected eBay listing](https://www.ebay.com/itm/266229427129).
+Local pixel masking removes the patterned background and name captions, retaining
+the original toy RGB pixels. The thin hanging cords use alpha masks aligned from
+the matching reference renders. Original files, full-resolution PNG cutouts, a
+comparison and source manifest are in `output/harry-potter-sources/`.
+These replace the 106 × 115 thumbnails without reintroducing separate brand logos.
+Hermione, Snape,
+Dumbledore, Draco, and Cho use sharper existing Gyűjtőklub cutouts with native
+sizes of 209–233 × 248–267, replacing the enlarged thumbnails. Luna and
+Trelawney keep their larger clean art.
 The two logo-bearing bookmarks and six accessories with opaque backgrounds use
 existing cutouts from [Gyűjtőklub](https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter).
-The other clean catalogue pictures are retained. These are source replacements,
-not generated toys or retouched images; markings printed on the toys stay intact.
+The other clean catalogue pictures are retained. No toys or details are generated;
+markings printed on the toys stay intact.
 Source URLs are recorded per item. Artwork fits transparent 320 × 320 canvases,
 WebP quality 85, with consistent framing.
 The cover is a portrait crop of the official promotional banner, 220 × 260,
-quality 84. Total bundled artwork: **381,780 bytes (373 KiB)**. No new app
+quality 84. Total bundled artwork: **356,638 bytes (348 KiB)**. No new app
 dependencies or image network requests are required.
 
 Before shipping, publish the updated `database.rules`: only the 24 supported

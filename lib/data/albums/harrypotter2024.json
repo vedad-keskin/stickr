@@ -16,7 +16,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD385.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_harry_vd385.png"
+      "sourceImage": "https://i.ebayimg.com/images/g/aaMAAOSwkxVkQw0A/s-l1600.webp"
     },
     {
       "id": "VD386",
@@ -24,7 +24,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD386.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_hagrid_vd386.png"
+      "sourceImage": "https://i.ebayimg.com/images/g/n14AAOSwtJlkQw0F/s-l1600.webp"
     },
     {
       "id": "VD387",
@@ -32,7 +32,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD387.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_hermione_vd387.png"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter/VD387.webp"
     },
     {
       "id": "VD388",
@@ -40,7 +40,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD388.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_mcgonagal_vd388.png"
+      "sourceImage": "https://i.ebayimg.com/images/g/eHMAAOSwX4VkQw0G/s-l1600.webp"
     },
     {
       "id": "VD389",
@@ -48,7 +48,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD389.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_ron_vd389.png"
+      "sourceImage": "https://i.ebayimg.com/images/g/gsAAAOSwnPpkQwz~/s-l1600.webp"
     },
     {
       "id": "VD390",
@@ -56,7 +56,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD390.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_snape_vd390.png"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter/VD390.webp"
     },
     {
       "id": "VD391",
@@ -64,7 +64,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD391.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_dumbledore_vd391.png"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter/VD391.webp"
     },
     {
       "id": "VD392",
@@ -144,7 +144,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD424.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_draco_vd424.png"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter/VD424.webp"
     },
     {
       "id": "VD425",
@@ -152,7 +152,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD425.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_moody_vd425.png"
+      "sourceImage": "https://i.ebayimg.com/images/g/~4gAAOSwolNkQw0E/s-l1600.webp"
     },
     {
       "id": "VD426",
@@ -168,7 +168,7 @@
       "page": 1,
       "categoryId": 1,
       "imageAsset": "assets/figurines/harrypotter2024/VD427.webp",
-      "sourceImage": "https://www.kinder.com/us/sites/kinder_us/files/2024-01/toys_thumb_cho_vd427.png"
+      "sourceImage": "https://gyujtoklub.hu/uploads/items/kinder-joy-harry-potter/VD427.webp"
     },
     {
       "id": "VD437",
@@ -206,6 +206,7 @@
   "additionalSources": [
     "https://www.collexstash.com/en/collections/kinder/kinder-joy-harry-potter",
     "https://www.kinder.com/es/sites/kinder_es/files/2023-03/2023-sorpresario-kinder-joy-funko-harry-potter-esp.pdf",
-    "https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter"
+    "https://gyujtoklub.hu/gyujtemenyek/kinder-joy-harry-potter",
+    "https://www.ebay.com/itm/266229427129"
   ]
 }
