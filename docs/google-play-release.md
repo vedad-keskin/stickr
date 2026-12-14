@@ -1,5 +1,10 @@
 # Prepare a Stickr Google Play release
 
+The current source uses collection wording and refreshed branding for stickers
+and figurines. Use [the current listing](google-play-listing.json) and
+[copyable English/Bosnian text](google-play-listing-copy.md) for store updates.
+These source changes are not included in the previously prepared bundle below.
+
 Latest prepared release: **1.2.0 (code 4)** — new Kinder Joy One Piece Funko Pop
 figurine collection. See [the release record](../output/google-play/Stickr-1.2.0-4.md)
 for the verified bundle, translated release notes and remaining delivery checks.

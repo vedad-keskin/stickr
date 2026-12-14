@@ -19,9 +19,11 @@ reported unavailable. Confirm availability with the first accepted Play upload.
 Open https://play.google.com/console/ and create an app, or use your existing
 Stickr draft if it has no accepted artifact bound to a different package:
 
-- App name: **Stickr**.
+- Store listing title: **Stickr: Collection Tracker** (English) or
+  **Stickr: Moje kolekcije** (Bosnian). The installed app remains **Stickr**.
 - Default language: **English (United States), en-US**.
-- Type: **App**, not Game. Suggested category: **Sports**.
+- Type: **App**, not Game. Review the store category for the broader collecting
+  focus; the previous Sports suggestion reflected the football-only positioning.
 - Package/application ID in the bundle: **app.stickr**.
 - Suggested pricing: **Free**; no billing, purchases or subscriptions are implemented.
 - Developer/publisher: **Nightfall Studio**. Keep the legal developer identity
@@ -106,14 +108,16 @@ insufficient for the other distribution/device signing paths. See
 ## Store listing text and graphics
 
 Copy the `title`, `shortDescription`, `fullDescription` and `releaseNotes`
-values from [google-play-listing.json](google-play-listing.json). It includes
+values from [google-play-listing.json](google-play-listing.json), or use the
+[copyable English and Bosnian fields](google-play-listing-copy.md). It includes
 English and optional Bosnian. The text describes the current functionality;
 it does not claim trading, duplicate quantities or official affiliation.
 
 - Store icon: `design/brand/stickr-play-icon.png` (512 × 512).
-- Feature graphic: `design/brand/stickr-play-feature.png` (1024 × 500).
+- Feature graphic: `design/brand/stickr-play-feature.png` (English, 1024 × 500)
+  or `design/brand/stickr-play-feature-bs.png` (Bosnian, 1024 × 500).
 - Still needed: at least **two genuine phone screenshots** of the current app.
-  Suggested views: album overview, category progress and a sticker page.
+  Suggested views: collection overview, a figurine grid and a sticker page.
   Capture them from the tested build with realistic progress; omit personal
   email addresses and do not create fake product screens.
 - No promotional video is required for this preparation pack.
@@ -146,9 +150,10 @@ Console rather than accepting every declaration automatically.
 
 > Stickr can be reviewed without a developer-issued username or password.
 > On a fresh installation, connect to the internet and choose Continue as guest.
-> Open an album, browse its categories and tap stickers to mark them collected
-> or missing. Progress totals update as stickers are changed. Copy Missing
-> copies missing sticker numbers to the clipboard. Tap the name or cloud icon
+> Open a collection. Sticker albums have categories and pages; figurine sets
+> open directly in an image grid. Tap items to mark them collected or missing.
+> Progress totals update as items are changed. Copy Missing copies missing
+> sticker numbers or figurine codes and names. Tap the name or cloud icon
 > to open Account, where Privacy policy and Account deletion are available.
 > Google connection is optional for access to the same collection on another
 > device. Google-connected users choose a Stickr username. No paid membership,
@@ -196,7 +201,7 @@ Suggested per-type entries:
   Google profile-photo URL retained with the Auth profile. Purpose: account
   management. Stickr does not request a photo library, upload photos or fetch
   the profile-photo image itself. Recheck how the Console classifies that URL.
-- **App activity > Other actions**: collected, required, not ephemeral. Sticker
+- **App activity > Other actions**: collected, required, not ephemeral. Item
   collection choices and the authenticated deletion-request timestamp are
   persisted under the UID. Purposes: functionality, account management and
   deletion compliance. These are not an advertising analytics event stream.

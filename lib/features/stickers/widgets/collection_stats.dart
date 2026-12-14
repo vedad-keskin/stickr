@@ -26,7 +26,7 @@ class CollectionStats extends StatelessWidget {
     this.onBack,
     this.trailing,
     this.syncError,
-    this.icon = Icons.sports_soccer,
+    this.icon = Icons.collections_bookmark,
   });
 
   @override

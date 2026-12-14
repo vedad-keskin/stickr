@@ -384,7 +384,7 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
       _Stage.saveFailed => 'Could not save your collection',
     });
     final detail = context.tr(switch (_stage!) {
-      _Stage.downloading => 'You can keep collecting stickers.',
+      _Stage.downloading => 'You can keep collecting.',
       _Stage.ready => 'Restart Stickr to finish updating.',
       _Stage.installing => 'Saving your collection and finishing the update.',
       _Stage.downloadFailed => 'Check your connection and try again.',

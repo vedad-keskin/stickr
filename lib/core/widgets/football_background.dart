@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:math';
 import 'package:stickr/core/constants/app_constants.dart';
 
-/// Animated football-themed background with floating soccer ball particles
-/// and stadium light beams. Inspired by nightfall_project's starfield.
+/// Animated background; football particles and pitch lines are optional.
 class FootballBackground extends StatefulWidget {
   const FootballBackground({super.key, this.showPitchLine = true});
 
@@ -113,7 +112,7 @@ class _FootballBgPainter extends CustomPainter {
       final px = p.x * size.width;
       final py = currentY * size.height;
 
-      if (p.isFootball) {
+      if (showPitchLine && p.isFootball) {
         _drawFootball(canvas, px, py, p.size, p.opacity);
       } else {
         final paint = Paint()

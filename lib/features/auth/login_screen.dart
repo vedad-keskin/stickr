@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/services/auth_service.dart';
-import 'package:stickr/features/auth/widgets/stadium_intro.dart';
+import 'package:stickr/core/widgets/football_background.dart';
 import 'package:stickr/features/auth/profile_gate.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -41,8 +41,8 @@ class LoginScreen extends StatelessWidget {
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
-          // Animated stadium background
-          const Positioned.fill(child: StadiumIntro()),
+          // Shared collection background
+          const Positioned.fill(child: FootballBackground(showPitchLine: false)),
 
           // Vignette overlay
           Positioned.fill(
@@ -110,7 +110,7 @@ class LoginScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
-                                  context.tr('YOUR STICKER COLLECTION'),
+                                  context.tr('YOUR COLLECTIONS'),
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.orbitron(
                                     color: AppColors.textPrimary,

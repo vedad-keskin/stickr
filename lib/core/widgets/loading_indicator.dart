@@ -38,7 +38,7 @@ class _LoadingIndicatorState extends State<LoadingIndicator>
           RotationTransition(
             turns: _controller,
             child: const Icon(
-              Icons.sports_soccer,
+              Icons.collections_bookmark,
               size: 48,
               color: AppColors.pitchGreenGlow,
             ),

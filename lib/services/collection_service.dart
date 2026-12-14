@@ -309,7 +309,7 @@ class CollectionService extends ChangeNotifier {
             debugPrint('Collection stream error: $e');
             _listening = false;
             _syncError = (strings) => strings.text(
-              'Could not load the latest collection. Reopen the album to retry.',
+              'Could not load the latest collection. Reopen the collection to retry.',
             );
             _isLoading = false;
             notifyListeners();
@@ -370,7 +370,7 @@ class CollectionService extends ChangeNotifier {
       debugPrint('Sticker write rejected: $e');
       if (_isCurrent(generation, uid, albumId)) {
         _syncError = (strings) => strings.text(
-          'Could not save sticker {id}. Please try again.',
+          'Could not save item {id}. Please try again.',
           {'id': stickerId},
         );
         notifyListeners();

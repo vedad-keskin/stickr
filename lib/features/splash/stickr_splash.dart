@@ -15,7 +15,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import 'package:stickr/core/localization/app_strings.dart';
 
-/// Premium football-themed splash screen.
+/// Animated Stickr splash screen.
 /// Animates the logo while initializing Firebase + loading card data.
 class StickrSplash extends StatefulWidget {
   final Widget Function(bool firebaseReady) nextBuilder;
@@ -80,7 +80,7 @@ class _StickrSplashState extends State<StickrSplash>
   }
 
   Future<void> _initializeApp() async {
-    _updateStatus('Loading albums', 0.3);
+    _updateStatus('Loading collections', 0.3);
     final albums = AlbumRepository.albums;
     if (albums.isNotEmpty) {
       await StickerRepository.loadAlbum(albums.first);
@@ -153,9 +153,9 @@ class _StickrSplashState extends State<StickrSplash>
             // === Background: dark pitch gradient ===
             Positioned.fill(child: Container(color: AppColors.brandBackground)),
 
-            // === Animated football particles ===
+            // === Animated collection particles ===
             Positioned.fill(
-              child: CustomPaint(painter: _FootballParticlePainter(time: t)),
+              child: CustomPaint(painter: _CollectionParticlePainter(time: t)),
             ),
 
             // === Stadium floodlight beams ===
@@ -193,25 +193,6 @@ class _StickrSplashState extends State<StickrSplash>
                     return CustomPaint(
                       painter: _StadiumGlowPainter(
                         opacity: (glowAlpha * glowOut).clamp(0.0, 0.45),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            // === Pitch lines overlay ===
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Builder(
-                  builder: (_) {
-                    final lineAlpha = _easeOut(_interval(t, 0.1, 0.4));
-                    final lineOut = t > 0.88
-                        ? (1.0 - _interval(t, 0.88, 1.0))
-                        : 1.0;
-                    return CustomPaint(
-                      painter: _PitchLinePainter(
-                        opacity: (lineAlpha * lineOut * 0.06).clamp(0.0, 0.08),
                       ),
                     );
                   },
@@ -298,7 +279,7 @@ class _StickrSplashState extends State<StickrSplash>
                           Opacity(
                             opacity: subFade.clamp(0.0, 1.0),
                             child: Text(
-                              context.tr('YOUR STICKER COLLECTION'),
+                              context.tr('YOUR COLLECTIONS'),
                               style: GoogleFonts.inter(
                                 fontSize: 11,
                                 color: AppColors.textSecondary.withValues(
@@ -722,40 +703,10 @@ class _LightSweepPainter extends CustomPainter {
       old.phase != phase || old.opacity != opacity;
 }
 
-// ─── Pitch Line Painter ──────────────────────────────────────────────
-class _PitchLinePainter extends CustomPainter {
-  final double opacity;
-  _PitchLinePainter({required this.opacity});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || opacity <= 0) return;
-
-    final paint = Paint()
-      ..color = AppColors.brandGreen.withValues(alpha: opacity)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-
-    canvas.drawCircle(Offset(cx, cy), 80, paint);
-    canvas.drawLine(Offset(0, cy), Offset(size.width, cy), paint);
-    canvas.drawCircle(
-      Offset(cx, cy),
-      4,
-      Paint()..color = AppColors.brandGreen.withValues(alpha: opacity * 2),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PitchLinePainter old) => old.opacity != opacity;
-}
-
-// ─── Football Particles ──────────────────────────────────────────────
-class _FootballParticlePainter extends CustomPainter {
+// ─── Collection Particles ─────────────────────────────────────────────
+class _CollectionParticlePainter extends CustomPainter {
   final double time;
-  _FootballParticlePainter({required this.time});
+  _CollectionParticlePainter({required this.time});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -793,7 +744,7 @@ class _FootballParticlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _FootballParticlePainter old) =>
+  bool shouldRepaint(covariant _CollectionParticlePainter old) =>
       old.time != time;
 }
 

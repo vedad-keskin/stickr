@@ -194,7 +194,7 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
                     totalStickers: collection.totalStickers,
                     username:
                         auth.username ??
-                        context.tr(auth.isGuest ? 'Guest' : 'Player'),
+                        context.tr(auth.isGuest ? 'Guest' : 'Collector'),
                     syncError: collection.syncError,
                     onProfile: auth.isLoading
                         ? null

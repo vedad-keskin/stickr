@@ -57,7 +57,7 @@ class _CreditsScreenState extends State<CreditsScreen>
             Positioned.fill(
               child: TickerMode(
                 enabled: !MediaQuery.disableAnimationsOf(context),
-                child: const FootballBackground(),
+                child: const FootballBackground(showPitchLine: false),
               ),
             ),
             SafeArea(

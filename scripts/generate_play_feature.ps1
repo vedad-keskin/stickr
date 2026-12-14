@@ -1,3 +1,4 @@
+param([ValidateSet('en', 'bs')][string]$Language = 'en')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $brandRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -22,10 +23,12 @@ try {
     $graphics.DrawLine($green, 614, 64, 614, 436)
     $graphics.DrawString('STICKR', $titleFont, $cream, 66, 112)
     $graphics.FillRectangle($orange, 72, 218, 116, 5)
-    $graphics.DrawString("Your sticker collection.`nOne album at a time.", $bodyFont, $cream, 70, 250)
+    $tagline = if ($Language -eq 'bs') { "Va$([char]0x0161)e kolekcije.`nVa$([char]0x0161) napredak." } else { "Your collections.`nYour progress." }
+    $graphics.DrawString($tagline, $bodyFont, $cream, 70, 250)
     $graphics.DrawString('NIGHTFALL STUDIO', $studioFont, $cream, 72, 404)
     $graphics.DrawImage($logo, [System.Drawing.Rectangle]::new(650, 88, 324, 324))
-    $destination = Join-Path $brandRoot 'design/brand/stickr-play-feature.png'
+    $filename = if ($Language -eq 'bs') { 'stickr-play-feature-bs.png' } else { 'stickr-play-feature.png' }
+    $destination = Join-Path $brandRoot "design/brand/$filename"
     $bitmap.Save($destination, [System.Drawing.Imaging.ImageFormat]::Png)
     Write-Output "Created $destination (1024 x 500, RGB PNG)."
 } finally {

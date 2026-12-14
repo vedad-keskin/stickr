@@ -46,6 +46,7 @@ try {
     Save-BrandImage 'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png' 384
     Save-BrandImage 'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png' 576
     Save-BrandImage 'design/brand/stickr-play-icon.png' 512
+    Save-BrandImage 'stickr_web/public/brand/stickr.png' 512
     Push-Location $brandRoot
     try {
         dart run flutter_launcher_icons

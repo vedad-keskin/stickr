@@ -1,6 +1,6 @@
 # Stickr
 
-A football sticker album collection tracker built with Flutter and Firebase.
+A collection tracker for sticker albums and figurines, built with Flutter and Firebase.
 
 ## Release identity
 

@@ -187,7 +187,7 @@ void main() {
       expect(profiles.name, 'Čiča Šime');
       expect(find.byType(AlbumSelectScreen), findsOneWidget);
       expect(find.text('Čiča Šime'), findsOneWidget);
-      expect(find.text('Player'), findsNothing);
+      expect(find.text('Collector'), findsNothing);
       await cleanup(tester);
     },
   );

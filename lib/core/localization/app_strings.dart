@@ -37,7 +37,7 @@ class AppStrings {
     'Download interrupted': 'Preuzimanje je prekinuto',
     'Could not install update': 'Ažuriranje nije uspjelo',
     'Could not save your collection': 'Kolekcija nije sačuvana',
-    'You can keep collecting stickers.': 'Možete nastaviti sakupljati sličice.',
+    'You can keep collecting.': 'Možete nastaviti sakupljati.',
     'Restart Stickr to finish updating.':
         'Ponovo pokrenite Stickr da završite ažuriranje.',
     'Saving your collection and finishing the update.':
@@ -122,7 +122,7 @@ class AppStrings {
     'CREDITS': 'AUTORI',
     'Lead Developer': 'Glavni developer',
     'Language': 'Jezik',
-    'Player': 'Igrač',
+    'Collector': 'Kolekcionar',
     'Logout': 'Odjava',
     'LOG OUT?': 'ODJAVA?',
     'YOU’LL NEED TO SIGN IN AGAIN TO ACCESS YOUR COLLECTION.':
@@ -182,12 +182,12 @@ class AppStrings {
         'Sličice koje nedostaju nisu kopirane. Pokušajte ponovo.',
     'Copied {count} missing stickers':
         'Kopirano je {count} sličica koje nedostaju',
-    'Could not load the latest collection. Reopen the album to retry.':
-        'Najnovija kolekcija nije učitana. Ponovo otvorite album.',
+    'Could not load the latest collection. Reopen the collection to retry.':
+        'Najnovija kolekcija nije učitana. Ponovo otvorite kolekciju.',
     'Older progress could not be imported. Restart the app to retry.':
         'Raniji napredak nije uvezen. Ponovo pokrenite aplikaciju.',
-    'Could not save sticker {id}. Please try again.':
-        'Sličica {id} nije sačuvana. Pokušajte ponovo.',
+    'Could not save item {id}. Please try again.':
+        'Predmet {id} nije sačuvan. Pokušajte ponovo.',
     'Sticker {id}{name}': 'Sličica {id}{name}',
     'Page {page} of {total}': 'Stranica {page} od {total}',
     'Page complete': 'Stranica je popunjena',
@@ -197,11 +197,11 @@ class AppStrings {
         'Stranica nije sačuvana. Pokušajte ponovo.',
     'Loading...': 'Učitavanje...',
     'Loading your collection...': 'Učitavanje vaše kolekcije...',
-    'YOUR STICKER COLLECTION': 'VAŠA KOLEKCIJA SLIČICA',
+    'YOUR COLLECTIONS': 'VAŠE KOLEKCIJE',
     'Warming up...': 'Zagrijavanje...',
     'Ready!': 'Spremno!',
     'Unable to start': 'Pokretanje nije uspjelo',
-    'Loading albums': 'Učitavanje albuma',
+    'Loading collections': 'Učitavanje kolekcija',
     'Initializing Firebase': 'Povezivanje s Firebaseom',
     'Loading collection': 'Učitavanje kolekcije',
     'Unable to start Stickr': 'Stickr se ne može pokrenuti',

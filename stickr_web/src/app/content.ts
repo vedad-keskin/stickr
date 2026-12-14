@@ -7,12 +7,12 @@ export const copy = {
   en: {
     home: 'Home', privacy: 'Privacy policy', deletion: 'Account deletion', contact: 'Contact support',
     eyebrow: 'NIGHTFALL STUDIO', title: 'Your collection. Your control.',
-    intro: 'Privacy and account support for Stickr, your football sticker collection tracker.',
+    intro: 'Privacy and account support for Stickr, your sticker and figurine collection tracker.',
     privacyIntro: 'What Stickr stores, why it is used, and the choices available to you.',
     deletionIntro: 'Request the removal of your Stickr account and its cloud collections.',
     privacyCard: 'Understand your data', privacyCardBody: 'Read about accounts, collections, local storage and the services that keep Stickr running.',
     deletionCard: 'Request account deletion', deletionCardBody: 'Find out what is deleted and how to send a verified request to Nightfall Studio.',
-    updated: 'Last updated 11 December 2026', contents: 'On this page', top: 'Back to top',
+    updated: 'Last updated 14 December 2026', contents: 'On this page', top: 'Back to top',
     contactTitle: 'A real person, a clear request.', contactBody: 'Account deletion is handled manually by Nightfall Studio. Opening an email draft does not send a request. Please send it to the address below.',
     draft: 'Open deletion email draft', copyEmail: 'Copy email address', copied: 'Email address copied', copyFailed: 'Could not copy. Select and copy the address above.',
     allDevices: 'Deletion affects this Stickr account on every device. It does not delete your Google account.',
@@ -22,12 +22,12 @@ export const copy = {
   bs: {
     home: 'Početna', privacy: 'Politika privatnosti', deletion: 'Brisanje računa', contact: 'Kontaktirajte podršku',
     eyebrow: 'NIGHTFALL STUDIO', title: 'Vaša kolekcija. Vaša kontrola.',
-    intro: 'Privatnost i podrška za Stickr, aplikaciju za praćenje kolekcije fudbalskih sličica.',
+    intro: 'Privatnost i podrška za Stickr, aplikaciju za praćenje kolekcija sličica i figurica.',
     privacyIntro: 'Koje podatke Stickr čuva, zašto ih koristi i koje mogućnosti imate.',
     deletionIntro: 'Zatražite uklanjanje Stickr računa i njegovih kolekcija iz oblaka.',
     privacyCard: 'Upoznajte svoje podatke', privacyCardBody: 'Pročitajte o računima, kolekcijama, lokalnoj pohrani i uslugama koje omogućavaju rad Stickra.',
     deletionCard: 'Zatražite brisanje računa', deletionCardBody: 'Saznajte šta se briše i kako poslati potvrđen zahtjev studiju Nightfall Studio.',
-    updated: 'Posljednje ažuriranje 11. decembar 2026.', contents: 'Na ovoj stranici', top: 'Na vrh stranice',
+    updated: 'Posljednje ažuriranje 14. decembar 2026.', contents: 'Na ovoj stranici', top: 'Na vrh stranice',
     contactTitle: 'Stvarna osoba, jasan zahtjev.', contactBody: 'Nightfall Studio ručno obrađuje zahtjeve za brisanje. Otvaranje nacrta emaila ne šalje zahtjev. Pošaljite ga na adresu ispod.',
     draft: 'Otvori nacrt emaila za brisanje', copyEmail: 'Kopiraj email adresu', copied: 'Email adresa je kopirana', copyFailed: 'Kopiranje nije uspjelo. Označite i kopirajte adresu iznad.',
     allDevices: 'Brisanje utiče na ovaj Stickr račun na svim uređajima. Vaš Google račun se ne briše.',
@@ -47,12 +47,12 @@ export const privacy: Record<Language, Section[]> = {
       'You choose a Stickr username. It is stored with your Firebase user ID and used as your name in the app. It does not have to be unique. The current app does not offer username/password registration; any older account records remain until they are deleted.',
     ]},
     {id: 'collections', title: 'Collection progress', paragraphs: [
-      'Firebase Realtime Database stores your chosen username and each sticker’s collected/not-collected state under your user ID and album ID. Older collection records may also exist in a legacy format. This data enables progress tracking, offline synchronisation and access from linked devices.',
+      'Firebase Realtime Database stores your chosen username and each item’s collected/not-collected state under your user ID and collection ID. Older collection records may also exist in a legacy format. This data enables progress tracking, offline synchronisation and access from linked devices.',
       'An account’s collections are shared by every device signed into that account. Other signed-in devices can change the same collection. Private account data is restricted by Firebase access rules.',
     ]},
     {id: 'device', title: 'What stays on your device', paragraphs: [
       'The app stores cached collection progress, cached usernames and your language choice locally. Firebase also maintains authentication state, an offline database cache and pending updates. These make the app usable during temporary disconnection.',
-      'Copy Missing writes the list of missing stickers to your device clipboard when you choose that action. The app does not read your clipboard to track you. Album artwork and catalogue data are bundled with the app.',
+      'Copy Missing writes the list of missing items to your device clipboard when you choose that action. The app does not read your clipboard to track you. Collection artwork and catalogue data are bundled with the app.',
     ]},
     {id: 'services', title: 'Services and technical data', paragraphs: [
       'Google provides Firebase Authentication, Google sign-in and Firebase Realtime Database. These services process network and technical information such as IP addresses and user-agent information to operate the service and prevent abuse. Firebase Authentication is processed in the United States; the configured Realtime Database is in Europe. Other provider processing can take place internationally.',
@@ -87,12 +87,12 @@ export const privacy: Record<Language, Section[]> = {
       'Birate Stickr korisničko ime. Čuva se uz Firebase korisnički ID i prikazuje u aplikaciji. Ne mora biti jedinstveno. Trenutna aplikacija ne nudi registraciju imenom i lozinkom; stariji zapisi računa ostaju dok se ne izbrišu.',
     ]},
     {id: 'collections', title: 'Napredak kolekcije', paragraphs: [
-      'Firebase Realtime Database čuva odabrano ime i stanje svake sličice (sakupljena ili ne) pod vašim korisničkim ID-em i ID-em albuma. Mogu postojati i stariji zapisi u prethodnom formatu. Podaci omogućavaju praćenje napretka, sinhronizaciju i pristup s povezanih uređaja.',
+      'Firebase Realtime Database čuva odabrano ime i stanje svakog predmeta (sakupljen ili ne) pod vašim korisničkim ID-em i ID-em kolekcije. Mogu postojati i stariji zapisi u prethodnom formatu. Podaci omogućavaju praćenje napretka, sinhronizaciju i pristup s povezanih uređaja.',
       'Kolekcije dijele svi uređaji prijavljeni na isti račun. Drugi prijavljeni uređaji mogu mijenjati istu kolekciju. Pristup privatnim podacima ograničen je Firebase pravilima.',
     ]},
     {id: 'device', title: 'Podaci na vašem uređaju', paragraphs: [
       'Aplikacija lokalno čuva kopije napretka, korisničkih imena i izbor jezika. Firebase čuva stanje prijave, lokalnu kopiju baze i izmjene koje čekaju slanje. To omogućava rad tokom privremenog prekida veze.',
-      'Kopiranje nedostajućih sličica zapisuje listu u međuspremnik uređaja samo kada to odaberete. Aplikacija ne čita međuspremnik radi praćenja. Slike albuma i katalog su uključeni u aplikaciju.',
+      'Kopiranje nedostajućih predmeta zapisuje listu u međuspremnik uređaja samo kada to odaberete. Aplikacija ne čita međuspremnik radi praćenja. Slike kolekcija i katalog su uključeni u aplikaciju.',
     ]},
     {id: 'services', title: 'Usluge i tehnički podaci', paragraphs: [
       'Google pruža Firebase Authentication, Google prijavu i Firebase Realtime Database. Te usluge obrađuju mrežne i tehničke podatke, poput IP adresa i informacija o klijentu, za rad i sprečavanje zloupotrebe. Firebase Authentication obrađuje se u SAD-u, a konfigurirana Realtime Database nalazi se u Evropi. Ostala obrada pružalaca usluga može biti međunarodna.',
@@ -133,7 +133,7 @@ export const deletion: Record<Language, Section[]> = {
       'A username or account reference alone is not proof of ownership. If you lost an unlinked guest installation, we may not be able to identify or verify that anonymous account. Contact support with the information you still have so we can review the request.',
     ]},
     {id: 'removed', title: 'What is deleted', paragraphs: [
-      'We remove your Stickr profile and username, collected-sticker progress for every album, any legacy collection records, the pending deletion request and the Firebase Authentication account.',
+      'We remove your Stickr profile and username, collected-item progress for every collection, any legacy collection records, the pending deletion request and the Firebase Authentication account.',
       'Deletion affects every device and person using that same Stickr account. It does not delete your Google account or other people’s separate Stickr accounts. Contact us before processing if you need to withdraw the request.',
     ]},
     {id: 'retained', title: 'What may remain', paragraphs: [
@@ -155,7 +155,7 @@ export const deletion: Record<Language, Section[]> = {
       'Ime ili referenca računa sami nisu dokaz vlasništva. Ako ste izgubili nepovezanu instalaciju gosta, možda nećemo moći prepoznati ili potvrditi taj anonimni račun. Javite podršci informacije koje imate kako bismo razmotrili zahtjev.',
     ]},
     {id: 'removed', title: 'Šta se briše', paragraphs: [
-      'Uklanjamo Stickr profil i ime, napredak svih albuma, starije zapise kolekcije, zahtjev za brisanje i Firebase Authentication račun.',
+      'Uklanjamo Stickr profil i ime, napredak svih kolekcija, starije zapise kolekcije, zahtjev za brisanje i Firebase Authentication račun.',
       'Brisanje utiče na sve uređaje i osobe koje koriste isti Stickr račun. Ne briše Google račun ni tuđe zasebne Stickr račune. Javite nam prije obrade ako želite povući zahtjev.',
     ]},
     {id: 'retained', title: 'Šta može ostati', paragraphs: [

@@ -387,13 +387,13 @@ void main() {
       await collection.toggleSticker('p2');
       expect(
         collection.syncError,
-        'Sličica p2 nije sačuvana. Pokušajte ponovo.',
+        'Predmet p2 nije sačuvan. Pokušajte ponovo.',
       );
       final before = Map.of(collection.stickers);
       await language.setLanguage('en');
       expect(
         collection.syncError,
-        'Could not save sticker p2. Please try again.',
+        'Could not save item p2. Please try again.',
       );
       expect(collection.stickers, before);
       language.dispose();
@@ -407,7 +407,7 @@ void main() {
     await collection.toggleSticker('p2');
     database.stream('A', 'paniniwc2026').add({'p1': true, 'p2': false});
     await _settle();
-    expect(collection.syncError, contains('Could not save sticker p2'));
+    expect(collection.syncError, contains('Could not save item p2'));
     expect(collection.isCollected('p2'), isFalse);
     final prefs = await SharedPreferences.getInstance();
     expect(

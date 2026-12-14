@@ -27,6 +27,7 @@ import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/services/language_service.dart';
 import 'package:stickr/core/localization/app_strings.dart';
+import 'package:stickr/core/widgets/football_background.dart';
 import 'support/test_fonts.dart';
 
 class _Auth extends ChangeNotifier implements AuthService {
@@ -493,6 +494,8 @@ void main() {
     await tester.pump();
     expect(find.text('Continue as guest'), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('YOUR COLLECTIONS'), findsOneWidget);
+    expect(tester.widget<FootballBackground>(find.byType(FootballBackground)).showPitchLine, isFalse);
     expect(find.byType(TextFormField), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

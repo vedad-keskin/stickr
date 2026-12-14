@@ -385,7 +385,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                   child: Row(
                     children: [
                       const Icon(
-                        Icons.sports_soccer,
+                        Icons.collections_bookmark,
                         color: AppColors.pitchGreenGlow,
                         size: 20,
                       ),
@@ -400,7 +400,7 @@ class _AlbumSelectScreenState extends State<AlbumSelectScreen>
                           ),
                           child: Text(
                             auth.username ??
-                                context.tr(auth.isGuest ? 'Guest' : 'Player'),
+                                context.tr(auth.isGuest ? 'Guest' : 'Collector'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.orbitron(

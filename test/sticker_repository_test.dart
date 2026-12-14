@@ -146,7 +146,8 @@ void main() {
       codec.dispose();
     }
     imageBytes += File(album.coverAsset).lengthSync();
-    expect(imageBytes, lessThan(400 * 1024));
+    // Includes the refreshed, more detailed collection covers.
+    expect(imageBytes, lessThan(512 * 1024));
     await StickerRepository.loadAlbum(first);
     expect(StickerRepository.totalStickers, 432);
     expect(StickerRepository.activeAlbum!.isFigurineCollection, isFalse);

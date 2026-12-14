@@ -10,6 +10,8 @@ see [the submission pack](google-play-submission.md) for draft Console answers.
 
 - `users/{uid}/username`: chosen display name, used throughout collection headers.
 - `users/{uid}/albums/{albumId}/{stickerId}`: collected/not-collected booleans.
+  The existing path names also cover figurine collections; no storage migration
+  is required for the broader collection wording.
 - `users/{uid}/cards`: retained legacy source for conservative imports.
 - Firebase Authentication: anonymous UID for guests; optional Google identity
   and basic profile, including email/name/photo URL where provided. No current

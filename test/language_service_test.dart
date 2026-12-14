@@ -76,12 +76,16 @@ void main() {
 
   test('localized messages preserve values and fall back to English', () {
     const bs = AppStrings(Locale('bs'));
+    expect(bs.text('YOUR COLLECTIONS'), 'VAŠE KOLEKCIJE');
+    expect(bs.text('Loading collections'), 'Učitavanje kolekcija');
+    expect(bs.text('Collector'), 'Kolekcionar');
+    expect(bs.text('You can keep collecting.'), 'Možete nastaviti sakupljati.');
     expect(bs.text('World Cup 2026'), 'World Cup 2026');
     expect(bs.text('Panini World Cup 2026'), 'Panini World Cup 2026');
     expect(bs.text('Bosnia and Herzegovina'), 'Bosna i Hercegovina');
     expect(
-      bs.text('Could not save sticker {id}. Please try again.', {'id': 'MEX1'}),
-      'Sličica MEX1 nije sačuvana. Pokušajte ponovo.',
+      bs.text('Could not save item {id}. Please try again.', {'id': 'MEX1'}),
+      'Predmet MEX1 nije sačuvan. Pokušajte ponovo.',
     );
     expect(
       bs.text('Page {page} of {total}', {'page': 2, 'total': 10}),

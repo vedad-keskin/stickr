@@ -75,11 +75,12 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                       StickerRepository.activeAlbum?.id == widget.album.id &&
                       stickers.any((s) => !collection.isCollected(s.id));
                   return CollectionStats(
+                    icon: Icons.sports_soccer,
                     collectedCount: collection.collectedCount,
                     totalStickers: collection.totalStickers,
                     username:
                         auth.username ??
-                        context.tr(auth.isGuest ? 'Guest' : 'Player'),
+                        context.tr(auth.isGuest ? 'Guest' : 'Collector'),
                     syncError: collection.syncError,
                     onProfile: auth.isLoading
                         ? null
