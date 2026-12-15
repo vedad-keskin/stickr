@@ -25,6 +25,7 @@ import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
 import 'package:stickr/features/stickers/widgets/category_header.dart';
 import 'package:stickr/features/stickers/widgets/figurine_grid.dart';
+import 'package:stickr/features/stickers/widgets/page_indicator.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/services/language_service.dart';
@@ -821,6 +822,57 @@ void main() {
   });
 
   for (final album in AlbumRepository.albums.where((a) => !a.isFigurineCollection)) {
+    testWidgets('${album.id} names fit small screens at enlarged text', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(() => StickerRepository.loadAlbum(album));
+      final collection = _Collection()..albumId = album.id;
+      for (final width in [320.0, 360.0]) {
+        tester.view.physicalSize = Size(width, 780);
+        for (final scale in [1.0, 1.5, 2.0]) {
+          await tester.pumpWidget(_screen(collection, MediaQuery(
+            data: MediaQueryData(
+              textScaler: TextScaler.linear(scale),
+              padding: const EdgeInsets.only(top: 24, bottom: 24),
+            ),
+            child: StickerPageScreen(
+              key: ValueKey('$width-$scale'),
+              album: album,
+              initialPage: album.id == 'wc2026' ? 4 : 2,
+            ),
+          ), language: LanguageService(deviceLocale: const Locale('bs'))));
+          await tester.runAsync(() => GoogleFonts.pendingFonts());
+          await tester.pump(const Duration(seconds: 1));
+          for (final element in find.byType(StickerTile).evaluate()) {
+            final tile = element.widget as StickerTile;
+            if (tile.sticker.name.isEmpty) continue;
+            final name = find.descendant(
+              of: find.byWidget(tile), matching: find.text(tile.sticker.name),
+            );
+            final paragraph = tester.renderObject<RenderParagraph>(name);
+            expect(paragraph.didExceedMaxLines, isFalse, reason: tile.sticker.name);
+            final boxes = paragraph.getBoxesForSelection(TextSelection(
+              baseOffset: 0, extentOffset: tile.sticker.name.length,
+            ));
+            for (final box in boxes) {
+              expect(box.bottom, lessThanOrEqualTo(paragraph.size.height + .01),
+                reason: '${tile.sticker.name} clips at $width / $scale');
+            }
+            final icon = find.descendant(
+              of: find.byWidget(tile), matching: find.byIcon(Icons.radio_button_unchecked),
+            );
+            expect(tester.getRect(name).bottom, lessThanOrEqualTo(tester.getRect(icon).top));
+          }
+          expect(tester.getRect(find.byType(PageIndicator)).bottom, lessThanOrEqualTo(756));
+          expect(find.widgetWithIcon(TextButton, Icons.done_all).hitTestable(), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      collection.dispose();
+      StickerRepository.clear();
+    });
     for (final locale in ['en', 'bs']) {
       testWidgets('${album.id} $locale compact page completion on a narrow screen', (tester) async {
         tester.view.physicalSize = const Size(320, 800);

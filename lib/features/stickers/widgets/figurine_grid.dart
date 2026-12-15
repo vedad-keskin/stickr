@@ -64,7 +64,7 @@ class _FigurineGridState extends State<FigurineGrid> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
         final columns = ((constraints.maxWidth - 28) / (96 * textScale))
             .floor()
             .clamp(2, constraints.maxWidth < 600 ? 3 : 6);

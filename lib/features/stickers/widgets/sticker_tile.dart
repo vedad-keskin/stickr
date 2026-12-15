@@ -131,9 +131,10 @@ class _StickerTileState extends State<StickerTile>
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: big ? 8 : 4,
-                    vertical: imageAsset != null ? 12 : 0,
+                    vertical: 12,
                   ),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
@@ -150,16 +151,15 @@ class _StickerTileState extends State<StickerTile>
                       ),
                       SizedBox(height: big ? 8 : 4),
                       if (widget.sticker.name.isNotEmpty)
-                        SizedBox(
-                          // Always reserve space for exactly 2 lines
-                          height:
-                              (imageAsset != null
-                                  ? MediaQuery.textScalerOf(
-                                      context,
-                                    ).scale(nameSize)
-                                  : nameSize) *
-                              2 *
-                              1.3,
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight:
+                                MediaQuery.textScalerOf(
+                                  context,
+                                ).scale(nameSize) *
+                                2 *
+                                1.3,
+                          ),
                           child: Text(
                             widget.sticker.name,
                             style: GoogleFonts.inter(
@@ -175,8 +175,6 @@ class _StickerTileState extends State<StickerTile>
                               height: 1.3,
                             ),
                             textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       if (imageAsset != null)

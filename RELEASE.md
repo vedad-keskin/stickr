@@ -19,7 +19,14 @@ Use this guide when asked to prepare a Google Play bundle or bump the version fo
 3. **Build from the app directory in App settings.** Run `flutter build appbundle --release`; let Flutter fetch locked dependencies as needed. Keep the package/Firebase identity and existing upload key. Never print signing passwords or copy private keys. Do not upgrade dependencies or migrate toolchains as routine release cleanup.
 4. **Do only quick artifact checks by default.** Confirm a fresh, nonempty AAB, the intended package/version/code, and a valid non-debug release signature. Run the existing artifact verifier in App settings when present; reuse installed tools. Do not routinely run full tests, analyzer, web builds, emulator/device checks, or broad audits. Add only a targeted check needed to resolve a build/version/signing problem, or testing the user explicitly requests. Do not report an old bundle as a successful new build.
 5. **Keep the default build output.** Leave `build/app/outputs/bundle/release/app-release.aab` in the app directory. Do not make versioned copies, extra export folders, per-release Markdown records, saved notes files, checksums files, or changelogs unless requested. Preserve existing historical files.
-6. **Actually open Explorer with the new AAB selected.** Resolve its absolute path and run `explorer.exe /select,"ABSOLUTE_BUNDLE_PATH"`. Printing the command alone is not enough.
+6. **Open Explorer before replying: mandatory final action.** After the build and quick checks succeed, run this from the app directory:
+
+   ```powershell
+   $releaseBundle = (Resolve-Path -LiteralPath 'build/app/outputs/bundle/release/app-release.aab').Path
+   Start-Process -FilePath explorer.exe -ArgumentList ('/select,"{0}"' -f $releaseBundle) -WindowStyle Normal
+   ```
+
+   Execute the command; do not merely print it. In Codex, use approved interactive/outside-sandbox execution (`sandbox_permissions: require_escalated`) for this visible desktop launch. A restricted launch returning exit code 0 does not establish that a window appeared. Confirm the target folder and selected bundle when desktop inspection is available. If approval or desktop access blocks the launch, report that blocker instead of claiming Explorer opened.
 7. **Reply briefly, in chat only.** Give the version/code, a clickable absolute AAB link, a short descriptive release title followed by the version in its own copyable block, and all localized notes in one tagged copyable block. Use the app's note format in App settings, or the user's supplied Console template. Mention only a material blocker or failed check; do not give a testing/documentation report. Preparing a bundle does not authorize uploading or publishing it.
 
 ## Notes style

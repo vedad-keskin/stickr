@@ -156,8 +156,9 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                   },
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12, top: 4),
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                 child: PageIndicator(
                   currentPage: _currentPage,
                   totalPages: totalPages,

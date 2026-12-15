@@ -88,7 +88,6 @@ class StickerPage extends StatelessWidget {
     final rows = layout.rows;
     final wideIndex = layout.wideIndex;
     final widgets = <Widget>[];
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     for (int rowIdx = 0; rowIdx < rows.length; rowIdx++) {
       if (rowIdx > 0) {
@@ -97,53 +96,38 @@ class StickerPage extends StatelessWidget {
 
       final indices = rows[rowIdx];
 
-      // Check if this row contains the wide card
-      if (wideIndex != null && indices.contains(wideIndex)) {
-        // Wide row: wide card gets flex 2, others flex 1
-        widgets.add(
-          AspectRatio(
-            aspectRatio: 2.4 / textScale,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int i = 0; i < indices.length; i++) ...[
-                  if (i > 0) const SizedBox(width: AppSizes.cardGridSpacing),
-                  Expanded(
-                    flex: indices[i] == wideIndex ? 2 : 1,
-                    child: indices[i] < 0
-                        ? const SizedBox()
-                        : _tile(
-                            stickers[indices[i]],
-                            collection,
-                            isBig: indices[i] == wideIndex,
-                          ),
-                  ),
+      final hasWide = wideIndex != null && indices.contains(wideIndex);
+      widgets.add(
+        LayoutBuilder(
+          builder: (context, constraints) => ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxWidth / (hasWide ? 2.4 : 2.6),
+            ),
+            // Each album row has at most four cards. Let the tallest text
+            // determine its height, while keeping the printed arrangement.
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int i = 0; i < indices.length; i++) ...[
+                    if (i > 0) const SizedBox(width: AppSizes.cardGridSpacing),
+                    Expanded(
+                      flex: hasWide && indices[i] == wideIndex ? 2 : 1,
+                      child: indices[i] < 0
+                          ? const SizedBox()
+                          : _tile(
+                              stickers[indices[i]],
+                              collection,
+                              isBig: hasWide && indices[i] == wideIndex,
+                            ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        );
-      } else {
-        // Regular row of equal-width cards (or empty spaces)
-        widgets.add(
-          AspectRatio(
-            aspectRatio: 2.6 / textScale,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int i = 0; i < indices.length; i++) ...[
-                  if (i > 0) const SizedBox(width: AppSizes.cardGridSpacing),
-                  Expanded(
-                    child: indices[i] < 0
-                        ? const SizedBox()
-                        : _tile(stickers[indices[i]], collection),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      }
+        ),
+      );
     }
 
     return widgets;
