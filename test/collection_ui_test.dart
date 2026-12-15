@@ -853,7 +853,7 @@ void main() {
         expect(find.descendant(of: header, matching: find.text(strings.text(categoryName).toUpperCase())), findsOneWidget);
         expect(find.descendant(of: header, matching: find.text(strings.text('Page {page} of {total}', {
           'page': 2, 'total': StickerRepository.totalPages,
-        }).toUpperCase())), findsOneWidget);
+        }))), findsOneWidget);
         final star = find.descendant(of: header, matching: find.byIcon(Icons.star));
         expect(star, findsNothing);
         expect(tester.getSize(button).width, greaterThanOrEqualTo(48));

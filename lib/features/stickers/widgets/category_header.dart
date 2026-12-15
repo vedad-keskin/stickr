@@ -142,7 +142,7 @@ class CategoryHeader extends StatelessWidget {
                                       context.tr('Page {page} of {total}', {
                                         'page': pageNumber!,
                                         'total': totalPages!,
-                                      }).toUpperCase(),
+                                      }),
                                       style: const TextStyle(
                                         color: AppColors.textMuted,
                                       ),
