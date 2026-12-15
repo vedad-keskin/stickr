@@ -3,6 +3,9 @@
 class Album {
   final String id;
   final String name;
+
+  /// Alternate name for the compact collection header; [name] stays unchanged.
+  final String? shortName;
   final String dataAsset;
   final bool isFigurineCollection;
   final String? coverImageAsset;
@@ -13,6 +16,7 @@ class Album {
   const Album({
     required this.id,
     required this.name,
+    this.shortName,
     required this.dataAsset,
     this.isFigurineCollection = false,
     this.coverImageAsset,

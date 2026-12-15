@@ -9,6 +9,7 @@ class AlbumRepository {
     Album(
       id: 'onepiece',
       name: 'Kinder Joy One Piece',
+      shortName: 'One Piece',
       dataAsset: 'lib/data/albums/onepiece.json',
       isFigurineCollection: true,
       coverImageAsset: 'assets/albums/onepiece.webp',
@@ -27,6 +28,7 @@ class AlbumRepository {
     Album(
       id: 'harrypotterquidditch2024',
       name: 'Kinder Joy Harry Potter Quidditch',
+      shortName: 'Harry Potter Quidditch',
       dataAsset: 'lib/data/albums/harrypotterquidditch2024.json',
       isFigurineCollection: true,
       coverImageAsset: 'assets/albums/harrypotterquidditch2024.webp',
@@ -34,6 +36,7 @@ class AlbumRepository {
     Album(
       id: 'dc',
       name: 'Kinder Joy DC heroes',
+      shortName: 'DC Heroes',
       dataAsset: 'lib/data/albums/dc.json',
       isFigurineCollection: true,
       coverImageAsset: 'assets/albums/dc.webp',
@@ -41,6 +44,7 @@ class AlbumRepository {
     Album(
       id: 'harrypotter2024',
       name: 'Kinder Joy Harry Potter',
+      shortName: 'Harry Potter',
       dataAsset: 'lib/data/albums/harrypotter2024.json',
       isFigurineCollection: true,
       coverImageAsset: 'assets/albums/harrypotter2024.webp',

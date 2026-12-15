@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/widgets/football_background.dart';
@@ -14,7 +15,21 @@ import 'package:stickr/features/auth/account_screen.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/collection_stats.dart';
+import 'package:stickr/features/stickers/widgets/category_header.dart';
+import 'package:stickr/features/stickers/widgets/figurine_grid.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
+
+enum _FigurineFilter {
+  all('All', Icons.grid_view_rounded),
+  owned('Owned', Icons.check_circle_outline_rounded),
+  notOwned('Not owned', Icons.radio_button_unchecked_rounded);
+
+  const _FigurineFilter(this.label, this.icon);
+  final String label;
+  final IconData icon;
+
+  _FigurineFilter get next => values[(index + 1) % values.length];
+}
 
 /// Category grid for albums, or a direct item grid for figurine collections.
 class CategorySelectScreen extends StatefulWidget {
@@ -27,9 +42,16 @@ class CategorySelectScreen extends StatefulWidget {
 
 class _CategorySelectScreenState extends State<CategorySelectScreen> {
   late final _sessionUid = context.read<AuthService>().uid;
+  _FigurineFilter _figurineFilter = _FigurineFilter.all;
+  bool _filterReady = false;
+  Future<void> _filterWrites = Future.value();
+
+  String get _filterKey => 'figurine_filter_${_sessionUid}_${widget.album.id}';
+
   @override
   void initState() {
     super.initState();
+    if (widget.album.isFigurineCollection) _loadFigurineFilter();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final auth = context.read<AuthService>();
@@ -42,6 +64,95 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
         );
       }
     });
+  }
+
+  Future<void> _loadFigurineFilter() async {
+    var filter = _FigurineFilter.all;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      filter = switch (prefs.getString(_filterKey)) {
+        'owned' => _FigurineFilter.owned,
+        'notOwned' => _FigurineFilter.notOwned,
+        _ => _FigurineFilter.all,
+      };
+    } catch (error) {
+      debugPrint('Figurine filter load failed: $error');
+    }
+    if (!mounted) return;
+    setState(() {
+      _figurineFilter = filter;
+      _filterReady = true;
+    });
+  }
+
+  void _selectFigurineFilter(_FigurineFilter filter) {
+    if (_figurineFilter != filter) setState(() => _figurineFilter = filter);
+    final key = _filterKey;
+    // Keep rapid selections in order so the last choice survives a restart.
+    _filterWrites = _filterWrites.then((_) async {
+      SharedPreferences? prefs;
+      try {
+        prefs = await SharedPreferences.getInstance();
+        if (!await prefs.setString(key, filter.name)) {
+          throw StateError('Figurine filter was not saved.');
+        }
+      } catch (error) {
+        debugPrint('Figurine filter save failed: $error');
+        try {
+          await prefs?.reload();
+        } catch (error) {
+          debugPrint('Figurine filter cache reload failed: $error');
+        }
+        if (!mounted ||
+            context.read<AuthService>().uid != _sessionUid ||
+            _figurineFilter != filter) {
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Could not save your filter. Please try again.'),
+            ),
+          ),
+        );
+      }
+    });
+  }
+
+  Widget _figurineFilters(BuildContext context) {
+    return Semantics(
+      hint: context.tr('Tap to show {filter}', {
+        'filter': context.tr(_figurineFilter.next.label),
+      }),
+      child: Tooltip(
+        message: context.tr('Filter figurines: {filter}', {
+          'filter': context.tr(_figurineFilter.label),
+        }),
+        child: Row(
+          children: [
+            AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 150),
+              child: Icon(
+                _figurineFilter.icon,
+                key: ValueKey(_figurineFilter),
+                size: 16,
+                color: AppColors.pitchGreenGlow,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                context.tr(_figurineFilter.label).toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _navigateToCategory(int categoryId) {
@@ -284,64 +395,114 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
               Expanded(
                 child: Consumer<CollectionService>(
                   builder: (context, collection, _) {
-                    if (collection.isLoading) {
+                    if (collection.isLoading || (figurines && !_filterReady)) {
                       return LoadingIndicator(
                         message: context.tr('Loading your collection...'),
                       );
                     }
 
                     if (figurines) {
+                      final filter = _figurineFilter;
                       final items = categories
                           .expand(
                             (cat) =>
                                 StickerRepository.stickersForCategory(cat.id),
                           )
-                          .toList();
-                      return LayoutBuilder(
-                        builder: (context, constraints) {
-                          final textScale = MediaQuery.textScalerOf(
-                            context,
-                          ).scale(1);
-                          final columns =
-                              ((constraints.maxWidth - 28) / (96 * textScale))
-                                  .floor()
-                                  .clamp(2, constraints.maxWidth < 600 ? 3 : 6);
-                          final width =
-                              (constraints.maxWidth - 28 - 10 * (columns - 1)) /
-                              columns;
-                          return GridView.builder(
-                            padding: EdgeInsets.fromLTRB(
-                              14,
-                              4,
-                              14,
-                              20 + MediaQuery.paddingOf(context).bottom,
-                            ),
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: columns,
-                                  mainAxisSpacing: 10,
-                                  crossAxisSpacing: 10,
-                                  mainAxisExtent: width + 92 * textScale,
-                                ),
-                            itemCount: items.length,
-                            itemBuilder: (context, index) {
-                              final item = items[index];
-                              return StickerTile(
-                                key: ValueKey(item.id),
-                                sticker: item,
-                                isCollected: collection.isCollected(item.id),
-                                onToggle: () {
-                                  if (collection.activeAlbumId ==
-                                          widget.album.id &&
-                                      StickerRepository.activeAlbum?.id ==
-                                          widget.album.id) {
-                                    collection.toggleSticker(item.id);
-                                  }
-                                },
-                              );
+                          .where(
+                            (item) => switch (filter) {
+                              _FigurineFilter.all => true,
+                              _FigurineFilter.owned => collection.isCollected(
+                                item.id,
+                              ),
+                              _FigurineFilter.notOwned =>
+                                !collection.isCollected(item.id),
                             },
-                          );
-                        },
+                          )
+                          .toList();
+                      return Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                            child: CategoryHeader(
+                              key: const ValueKey('figurine-header'),
+                              name: widget.album.name,
+                              shortName: widget.album.shortName,
+                              badgeAsset: widget.album.coverAsset,
+                              collectedCount: collection.collectedCount,
+                              totalCount: collection.totalStickers,
+                              leading: ClipRRect(
+                                key: const ValueKey('figurine-artwork'),
+                                borderRadius: BorderRadius.circular(4),
+                                child: Image.asset(
+                                  widget.album.coverAsset,
+                                  width: 36,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                  semanticLabel: widget.album.name,
+                                  errorBuilder: (_, _, _) => const SizedBox(
+                                    width: 36,
+                                    height: 44,
+                                    child: Icon(
+                                      Icons.toys,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              subtitle: _figurineFilters(context),
+                              onTap: () =>
+                                  _selectFigurineFilter(_figurineFilter.next),
+                            ),
+                          ),
+                          Expanded(
+                            child: FigurineGrid(
+                              key: ValueKey(widget.album.id),
+                              items: items,
+                              emptyState: Center(
+                                child: SingleChildScrollView(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        context.tr(
+                                          filter == _FigurineFilter.owned
+                                              ? 'No owned figurines yet'
+                                              : 'You own every figurine',
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.outfit(
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () => _selectFigurineFilter(
+                                          _FigurineFilter.all,
+                                        ),
+                                        child: Text(context.tr('Show all')),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              itemBuilder: (item) {
+                                return StickerTile(
+                                  key: ValueKey(item.id),
+                                  sticker: item,
+                                  isCollected: collection.isCollected(item.id),
+                                  onToggle: () {
+                                    if (collection.activeAlbumId ==
+                                            widget.album.id &&
+                                        StickerRepository.activeAlbum?.id ==
+                                            widget.album.id) {
+                                      collection.toggleSticker(item.id);
+                                    }
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       );
                     }
 

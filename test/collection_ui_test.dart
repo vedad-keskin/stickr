@@ -24,6 +24,7 @@ import 'package:stickr/features/stickers/widgets/collection_stats.dart';
 import 'package:stickr/features/stickers/sticker_page_screen.dart';
 import 'package:stickr/features/stickers/widgets/sticker_tile.dart';
 import 'package:stickr/features/stickers/widgets/category_header.dart';
+import 'package:stickr/features/stickers/widgets/figurine_grid.dart';
 import 'package:stickr/services/auth_service.dart';
 import 'package:stickr/services/collection_service.dart';
 import 'package:stickr/services/language_service.dart';
@@ -374,7 +375,7 @@ void main() {
     expect(find.byType(StickerTile), findsWidgets);
     await tester.runAsync(() => Future.wait(
       StickerRepository.stickersForCategory(1).map((s) => precacheImage(
-        AssetImage(s.imageAsset!), tester.element(find.byType(GridView)),
+        AssetImage(s.imageAsset!), tester.element(find.byType(FigurineGrid)),
       )),
     ));
     await tester.pump();
@@ -406,7 +407,7 @@ void main() {
     await tester.tap(first);
     expect(collection.toggleCalls, 1);
     collection.albumId = album.id;
-    await tester.drag(find.byType(GridView), const Offset(0, -2000));
+    await tester.drag(find.byType(FigurineGrid), const Offset(0, -2000));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const ValueKey('VS504')).hitTestable(), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
@@ -432,8 +433,6 @@ void main() {
       await tester.pumpWidget(_screen(collection, CategorySelectScreen(album: album)));
       await tester.runAsync(() => GoogleFonts.pendingFonts());
       await tester.pump(const Duration(seconds: 1));
-      final grid = tester.widget<GridView>(find.byType(GridView));
-      expect((grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount).crossAxisCount, 3);
       final first = tester.getRect(find.byType(StickerTile).at(0));
       final third = tester.getRect(find.byType(StickerTile).at(2));
       final fourth = tester.getRect(find.byType(StickerTile).at(3));
@@ -444,6 +443,204 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     collection.dispose();
     StickerRepository.clear();
+  });
+
+  testWidgets('figurine header filters animate, update ownership and restore the latest choice', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final album = AlbumRepository.albums.singleWhere((a) => a.id == 'onepiece');
+    await tester.runAsync(() => StickerRepository.loadAlbum(album));
+    final items = StickerRepository.categories
+        .expand((cat) => StickerRepository.stickersForCategory(cat.id)).toList();
+    final collection = _Collection()..albumId = album.id..itemCount = items.length;
+    collection.values[items[3].id] = true;
+    final header = find.byKey(const ValueKey('figurine-header'));
+    final control = find.byKey(const ValueKey('collection-header-action'));
+    int visibleCount() => tester.widget<FigurineGrid>(find.byType(FigurineGrid)).items.length;
+    Future<void> cycle() async {
+      await tester.tap(control);
+      await tester.pumpAndSettle();
+    }
+    Future<void> open() async {
+      await tester.pumpWidget(_screen(collection, CategorySelectScreen(album: album)));
+      await advanceProfile(tester);
+    }
+    await open();
+    expect(visibleCount(), items.length);
+    expect(find.descendant(of: header, matching: control), findsOneWidget);
+    expect(find.descendant(of: control, matching: find.byIcon(Icons.grid_view_rounded)), findsOneWidget);
+    expect(tester.getSize(header).height, 70);
+    final artwork = tester.getSize(find.byKey(const ValueKey('figurine-artwork')));
+    expect(artwork.width, lessThan(artwork.height));
+    expect(find.descendant(of: header, matching: find.text('1/${items.length}')), findsOneWidget);
+    expect(find.textContaining('Page 1 of'), findsNothing);
+
+    final survivor = find.byKey(ValueKey(items[3].id));
+    final originalState = tester.state(survivor);
+    final before = tester.getRect(survivor);
+    await tester.tap(control);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.byType(FigurineGrid), findsOneWidget);
+    final during = tester.getRect(survivor);
+    expect(during.top, lessThan(before.top));
+    expect(find.byKey(ValueKey(items[1].id)).hitTestable(), findsNothing);
+    await tester.pumpAndSettle();
+    expect(during.top, greaterThan(tester.getRect(survivor).top));
+    expect(tester.state(survivor), same(originalState));
+    expect(visibleCount(), 1);
+    expect(find.descendant(of: control, matching: find.byIcon(Icons.check_circle_outline_rounded)), findsOneWidget);
+    await tester.tap(survivor);
+    await tester.pumpAndSettle();
+    expect(find.text('No owned figurines yet'), findsOneWidget);
+    expect(find.descendant(of: header, matching: find.text('0/${items.length}')), findsOneWidget);
+    await tester.tap(find.text('Show all'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    final returningOpacity = tester.widget<Opacity>(find.ancestor(
+      of: find.byKey(ValueKey(items.first.id)), matching: find.byType(Opacity),
+    ).first).opacity;
+    expect(returningOpacity, greaterThan(0));
+    expect(returningOpacity, lessThan(1));
+    await tester.pumpAndSettle();
+    expect(visibleCount(), items.length);
+
+    await cycle();
+    await cycle();
+    expect(find.descendant(of: control, matching: find.byIcon(Icons.radio_button_unchecked_rounded)), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey(items.first.id)));
+    await tester.pumpAndSettle();
+    expect(visibleCount(), items.length - 1);
+    expect(find.byKey(ValueKey(items.first.id)), findsNothing);
+    expect(find.descendant(of: header, matching: find.text('1/${items.length}')), findsOneWidget);
+    for (final label in ['All', 'Owned', 'Not owned']) {
+      await tester.tap(control);
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(find.descendant(of: control, matching: find.text(label.toUpperCase())), findsOneWidget);
+    }
+    for (var taps = 0; taps < 3; taps++) {
+      await tester.tap(control);
+    }
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: control, matching: find.text('NOT OWNED')), findsOneWidget);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('figurine_filter_test_onepiece'), 'notOwned');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await open();
+    expect(visibleCount(), items.length - 1);
+    final headerTop = tester.getTopLeft(header);
+    await tester.drag(find.byType(FigurineGrid), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    final offset = tester.state<ScrollableState>(find.byType(Scrollable).last).position.pixels;
+    expect(offset, greaterThan(0));
+    expect(tester.getTopLeft(header), headerTop);
+    await tester.tap(find.byType(StickerTile).hitTestable().first);
+    await tester.pumpAndSettle();
+    expect(visibleCount(), items.length - 2);
+    expect(tester.state<ScrollableState>(find.byType(Scrollable).last).position.pixels, closeTo(offset, 1));
+
+    collection.values.addAll({for (final item in items) item.id: true});
+    collection.notifyListeners();
+    await tester.pumpAndSettle();
+    expect(find.text('You own every figurine'), findsOneWidget);
+    await tester.tap(find.text('Show all'));
+    await tester.pumpAndSettle();
+    expect(visibleCount(), items.length);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    collection.dispose();
+    StickerRepository.clear();
+  });
+
+  testWidgets('figurine preferences are account and collection specific with safe defaults and reduced motion', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'figurine_filter_test_onepiece': 'owned',
+      'figurine_filter_other_onepiece': 'notOwned',
+      'figurine_filter_test_dc': 'unknown',
+      'figurine_filter_invalid_onepiece': 42,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    for (final scenario in [
+      ('test', 'onepiece', true),
+      ('other', 'onepiece', false),
+      ('test', 'dc', false),
+      ('new', 'onepiece', false),
+      ('invalid', 'onepiece', false),
+    ]) {
+      final (uid, albumId, empty) = scenario;
+      final album = AlbumRepository.albums.singleWhere((a) => a.id == albumId);
+      await tester.runAsync(() => StickerRepository.loadAlbum(album));
+      final collection = _Collection()..albumId = albumId..itemCount = StickerRepository.totalStickers;
+      await tester.pumpWidget(_screen(collection, MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: CategorySelectScreen(album: album),
+      ), auth: _Auth()..currentUid = uid));
+      await advanceProfile(tester);
+      if (empty) {
+        expect(find.text('No owned figurines yet'), findsOneWidget);
+      } else {
+        expect(tester.widget<FigurineGrid>(find.byType(FigurineGrid)).items.length,
+          StickerRepository.totalStickers);
+      }
+      final switcher = tester.widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher).first);
+      expect(switcher.duration, Duration.zero);
+      for (final position in tester.widgetList<AnimatedPositioned>(find.byType(AnimatedPositioned))) {
+        expect(position.duration, Duration.zero);
+      }
+      for (var taps = 0; taps < 3 &&
+          find.descendant(of: find.byKey(const ValueKey('collection-header-action')),
+              matching: find.text('OWNED')).evaluate().isEmpty; taps++) {
+        await tester.tap(find.byKey(const ValueKey('collection-header-action')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('No owned figurines yet'), findsOneWidget);
+      expect(prefs.getString('figurine_filter_${uid}_$albumId'), 'owned');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      collection.dispose();
+      StickerRepository.clear();
+    }
+  });
+
+  testWidgets('short collection names fit the compact header on a small phone', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const names = {
+      'onepiece': ('One Piece', 'Kinder Joy One Piece'),
+      'harrypotter2024': ('Harry Potter', 'Kinder Joy Harry Potter'),
+      'harrypotterquidditch2024': ('Harry Potter Quidditch', 'Kinder Joy Harry Potter Quidditch'),
+      'dc': ('DC Heroes', 'Kinder Joy DC heroes'),
+    };
+    for (final entry in names.entries) {
+      final (short, full) = entry.value;
+      final album = AlbumRepository.albums.singleWhere((a) => a.id == entry.key);
+      expect(album.name, full);
+      expect(album.shortName, short);
+      await tester.runAsync(() => StickerRepository.loadAlbum(album));
+      final collection = _Collection()..albumId = album.id..itemCount = StickerRepository.totalStickers;
+      collection.values.addAll({
+        for (final category in StickerRepository.categories)
+          for (final item in StickerRepository.stickersForCategory(category.id)) item.id: true,
+      });
+      await tester.pumpWidget(_screen(collection, CategorySelectScreen(album: album)));
+      await advanceProfile(tester);
+      final name = find.byKey(const ValueKey('collection-header-name'));
+      final header = find.byKey(const ValueKey('figurine-header'));
+      expect(tester.widget<Text>(name).data, short.toUpperCase());
+      expect(tester.renderObject<RenderParagraph>(name).didExceedMaxLines, isFalse);
+      expect(tester.getRect(name).height, lessThanOrEqualTo(32.01));
+      expect(tester.getSize(header).height, lessThanOrEqualTo(78));
+      expect(find.byTooltip(full), findsOneWidget);
+      expect(find.descendant(of: header, matching: find.byIcon(Icons.star)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      collection.dispose();
+      StickerRepository.clear();
+    }
   });
 
   for (final albumId in ['onepiece', 'harrypotter2024', 'harrypotterquidditch2024', 'dc']) {
@@ -464,11 +661,20 @@ void main() {
         ), language: LanguageService(deviceLocale: Locale(locale))));
         await tester.runAsync(() => GoogleFonts.pendingFonts());
         await tester.pump(const Duration(seconds: 1));
-        final grid = tester.widget<GridView>(find.byType(GridView));
-        expect(grid.childrenDelegate.estimatedChildCount, total);
+        final grid = tester.widget<FigurineGrid>(find.byType(FigurineGrid));
+        expect(grid.items.length, total);
         final tile = find.byType(StickerTile).first;
         expect(tester.getSize(tile).width, greaterThanOrEqualTo(96));
         expect(find.byType(PageView), findsNothing);
+        final control = find.byKey(const ValueKey('collection-header-action'));
+        expect(control.hitTestable(), findsOneWidget);
+        expect(tester.getSize(control).height, greaterThanOrEqualTo(44));
+        expect(tester.getSize(find.byKey(const ValueKey('figurine-header'))).height, lessThanOrEqualTo(124));
+        for (var taps = 0; taps < 3; taps++) {
+          await tester.tap(control);
+          await tester.pumpAndSettle();
+        }
+        expect(tester.widget<FigurineGrid>(find.byType(FigurineGrid)).items.length, total);
         expect(tester.takeException(), isNull);
       }
       await tester.pumpWidget(const SizedBox.shrink());
@@ -643,6 +849,11 @@ void main() {
         expect(find.descendant(of: find.byType(CategoryHeader), matching: button), findsNothing);
         expect(find.byTooltip(strings.text('Collect all stickers on this page')), findsOneWidget);
         final header = find.byType(CategoryHeader).hitTestable();
+        final categoryName = StickerRepository.categoryById(page.first.categoryId).name;
+        expect(find.descendant(of: header, matching: find.text(strings.text(categoryName).toUpperCase())), findsOneWidget);
+        expect(find.descendant(of: header, matching: find.text(strings.text('Page {page} of {total}', {
+          'page': 2, 'total': StickerRepository.totalPages,
+        }).toUpperCase())), findsOneWidget);
         final star = find.descendant(of: header, matching: find.byIcon(Icons.star));
         expect(star, findsNothing);
         expect(tester.getSize(button).width, greaterThanOrEqualTo(48));

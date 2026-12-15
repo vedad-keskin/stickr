@@ -29,6 +29,16 @@ class AppStrings {
         'Redoslijed albuma nije sačuvan. Pokušajte ponovo.',
     'MORE COLLECTIONS COMING SOON': 'USKORO NOVE KOLEKCIJE',
     'Figurine {id}{name}': 'Figurica {id}{name}',
+    'All': 'Sve',
+    'Owned': 'Sakupljene',
+    'Not owned': 'Nedostajuće',
+    'Filter figurines: {filter}': 'Filter figurica: {filter}',
+    'Tap to show {filter}': 'Dodirnite za prikaz: {filter}',
+    'Show all': 'Prikaži sve',
+    'No owned figurines yet': 'Još nemate figurica',
+    'You own every figurine': 'Imate sve figurice',
+    'Could not save your filter. Please try again.':
+        'Filter nije sačuvan. Pokušajte ponovo.',
     'Copy the missing figurines from this collection':
         'Kopiraj figurice koje nedostaju u ovoj kolekciji',
     'You have all figurines! 🎉': 'Imate sve figurice! 🎉',
