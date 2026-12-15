@@ -183,3 +183,50 @@ No app defect reproduced in these checks. Android process-exit records for both 
 Accurate screenshots captured at their respective observed screens are in the Git-ignored directory `output/closed-testing/2026-12-14-afternoon/`: `rummy-winner.png`, `quidditch-collected.png`, `dc-offline.png`. These were captured during the corresponding checks.
 
 State left: both newer Play builds installed; emulator online; Stickr signed in with Quidditch 2/26, One Piece 1/23, Panini 5/992, World Cup 0/432, DC 0/17. Rummy career wins Ana 2, Ben 1, Vedo 0; no unfinished game.
+
+## 15 December 2026 — emulator daily session
+
+Device: existing Medium_Phone_API_36.1 / emulator-5554. The ADB server and emulator were started; no physical phone was used.
+
+### Play availability
+
+- Rummy: Play Early Access listing showed Open, no newer update. Tested **3.2.0 (code 3)**.
+- Stickr: Play offered Update; downloaded and installed **1.4.0 (code 6)** over 1.3.0. Release text describes collection drag reordering and a compact heading.
+- Both apps report installer com.android.vending.
+
+### Rummy
+
+- Saved roster and career totals survived: QA_Ana 2 wins, QA_Ben 1, Vedo 0.
+- Started game with the two QA players, opened Add Player, selected existing Vedo, and confirmed he appeared in the session at zero points.
+- Removed Vedo from the session through the confirmation dialog. Removing another player was blocked with Minimum 2 players required; both QA players remained.
+- Completed round with Ana -140 and Ben 0. Force-stopped and relaunched, then resumed: exact scores and ranking restored.
+- Finished game; Ana was declared winner with -140 against 0. Career leaderboard updated once to Ana 3, Ben 1, Vedo 0.
+- A later Play build remains necessary to exercise 3.2.0's in-app download/restart flow end to end.
+
+### Stickr
+
+- After Play update, Google session and collection totals remained: Quidditch 2/26, One Piece 1/23, Panini 5/992, World Cup 0/432, DC 0/17, Harry Potter 0/24.
+- Dragged the Quidditch collection's six-dot grip from fourth position to first. Force-stop/relaunch retained the new order and unchanged progress totals.
+- Opened Quidditch from its new first position. Toggled Snape off and back on; total returned to 2/26 (7.7%). Copy Missing reported exactly 24 missing figurines. Full clipboard text was not read back.
+- An initial attempt using separate hold and swipe gestures did not reorder; one continuous swipe from the grip did. Long-press dragging elsewhere on the card was not conclusively tested.
+- Account-specific order isolation across multiple accounts and independent server read-back remain unverified.
+
+### Result / state
+
+No app defect reproduced. App process-exit histories showed deliberate force-stops and no crash/ANR entries. No code changes or release uploads.
+
+Evidence captured at the corresponding screens is in output/closed-testing/2026-12-15/: rummy-winner.png, stickr-home-before.png, stickr-order-restored.png, stickr-missing-count.png.
+
+Left emulator running, Wi-Fi enabled, Stickr at its collection list with Quidditch first; collection progress unchanged. Rummy has no unfinished game, with Ana 3 career wins and Ben 1.
+
+### 15 December — additional edge-case session
+
+Emulator only, same installed releases (Rummy 3.2.0, Stickr 1.4.0). No additional update check was repeated in this continuation.
+
+- Rummy: completed a round with Ana 0 and Ben -40. Long-held Ana's completed score, changed it to -140, saved, and verified Ana became first with -140 versus Ben -40.
+- Started another round and entered Ana +100 without confirming her entry. Force-stopped/relaunched and resumed: the partial round, focused player, input 100, and provisional totals (-40/-40) were restored. Closing that partial round discarded it and restored only completed R1 (-140/-40). No extra career win was recorded because the game remains unfinished for the next resume test.
+- Stickr: disabled emulator Wi-Fi and mobile data. Moved One Piece from second to first via its grip, verified the order, then force-stopped/relaunched offline. One Piece remained first, Quidditch second; prior collection totals and signed-in session remained intact.
+- Opened One Piece offline, marked VS329 Luffy (Wanted) collected: 2/23 (8.7%), Copy Missing reported 21 missing figurines. Toggled the temporary change off again; confirmed final home total 1/23. Restored Wi-Fi and mobile data.
+- No app defect reproduced. Exit histories still contain only deliberate force-stops, with no app crash/ANR entry.
+- Evidence added to output/closed-testing/2026-12-15/: rummy-partial-round-cancelled.png and stickr-offline-order-persisted.png. The latter shows the final reconnected home state after verifying offline persistence.
+- Final state: Stickr home, One Piece first (1/23), Quidditch second (2/26); other collection progress unchanged. Rummy has one saved unfinished game with completed R1 Ana -140, Ben -40; career totals remain Ana 3, Ben 1, Vedo 0.
