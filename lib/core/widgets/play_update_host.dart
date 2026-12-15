@@ -329,8 +329,7 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
     final show = _eligible && _stage != null && !_hidden;
     return Overlay.wrap(
       child: UpdateLayout(
-        reserve: _supported && _readyUid != null && !widget.navigation.blocked,
-        color: AppColors.brandBackground,
+        enabled: _supported && _readyUid != null && !widget.navigation.blocked,
         panel: show ? _card(context) : null,
         child: ExcludeFocus(
           excluding: _completing,

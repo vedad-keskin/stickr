@@ -1,98 +1,65 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// A stable home-screen slot; update stages change its contents, not its size.
+/// Update cards overlay the page; idle state uses no space or decoration.
 class UpdateLayout extends StatelessWidget {
   const UpdateLayout({
     super.key,
     required this.child,
-    required this.reserve,
+    required this.enabled,
     required this.panel,
-    required this.color,
   });
   final Widget child;
-  final bool reserve;
+  final bool enabled;
   final Widget? panel;
-  final Color color;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      if (!reserve) return child;
-      final side = box.maxWidth >= 600 && box.maxWidth > box.maxHeight;
-      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-      final slot = ColoredBox(
-        color: color,
-        child: SafeArea(
-          top: side,
-          minimum: const EdgeInsets.all(10),
-          child: Center(
-            heightFactor: side ? null : 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: SingleChildScrollView(
-                child: AnimatedSwitcher(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 180),
-                  layoutBuilder: (current, previous) => Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      for (final old in previous)
-                        IgnorePointer(child: ExcludeSemantics(child: old)),
-                      ?current,
-                    ],
-                  ),
-                  child:
-                      panel ??
-                      const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: Text(
-                          'Google Play',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
+    builder: (context, box) => Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Visibility(
+            visible: enabled,
+            maintainState: true,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 560,
+                  maxHeight: box.maxHeight * .6,
+                ),
+                child: SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.all(10),
+                  child: SingleChildScrollView(
+                    child: AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.bottomCenter,
+                        children: [
+                          for (final old in previous)
+                            IgnorePointer(child: ExcludeSemantics(child: old)),
+                          ?current,
+                        ],
                       ),
+                      child: enabled ? panel : null,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      );
-      if (side) {
-        return Row(
-          children: [
-            Expanded(child: child),
-            SizedBox(width: math.min(360, box.maxWidth * .35), child: slot),
-          ],
-        );
-      }
-      final dockHeight = math.min(
-        box.maxHeight * .3,
-        96 * scale.clamp(1, 1.6) + MediaQuery.paddingOf(context).bottom,
-      );
-      return Stack(
-        children: [
-          Column(
-            children: [
-              Expanded(child: child),
-              SizedBox(height: dockHeight),
-            ],
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: dockHeight,
-                maxHeight: box.maxHeight * .6,
-              ),
-              child: slot,
-            ),
-          ),
-        ],
-      );
-    },
+      ],
+    ),
   );
 }
 
