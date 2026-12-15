@@ -518,13 +518,13 @@ void main() {
     for (final label in ['All', 'Owned', 'Not owned']) {
       await tester.tap(control);
       await tester.pump(const Duration(milliseconds: 10));
-      expect(find.descendant(of: control, matching: find.text(label.toUpperCase())), findsOneWidget);
+      expect(find.descendant(of: control, matching: find.text(label)), findsOneWidget);
     }
     for (var taps = 0; taps < 3; taps++) {
       await tester.tap(control);
     }
     await tester.pumpAndSettle();
-    expect(find.descendant(of: control, matching: find.text('NOT OWNED')), findsOneWidget);
+    expect(find.descendant(of: control, matching: find.text('Not owned')), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('figurine_filter_test_onepiece'), 'notOwned');
     await tester.pumpWidget(const SizedBox.shrink());
@@ -591,7 +591,7 @@ void main() {
       }
       for (var taps = 0; taps < 3 &&
           find.descendant(of: find.byKey(const ValueKey('collection-header-action')),
-              matching: find.text('OWNED')).evaluate().isEmpty; taps++) {
+              matching: find.text('Owned')).evaluate().isEmpty; taps++) {
         await tester.tap(find.byKey(const ValueKey('collection-header-action')));
         await tester.pumpAndSettle();
       }
@@ -630,7 +630,7 @@ void main() {
       await advanceProfile(tester);
       final name = find.byKey(const ValueKey('collection-header-name'));
       final header = find.byKey(const ValueKey('figurine-header'));
-      expect(tester.widget<Text>(name).data, short.toUpperCase());
+      expect(tester.widget<Text>(name).data, short);
       expect(tester.renderObject<RenderParagraph>(name).didExceedMaxLines, isFalse);
       expect(tester.getRect(name).height, lessThanOrEqualTo(32.01));
       expect(tester.getSize(header).height, lessThanOrEqualTo(78));
@@ -850,7 +850,7 @@ void main() {
         expect(find.byTooltip(strings.text('Collect all stickers on this page')), findsOneWidget);
         final header = find.byType(CategoryHeader).hitTestable();
         final categoryName = StickerRepository.categoryById(page.first.categoryId).name;
-        expect(find.descendant(of: header, matching: find.text(strings.text(categoryName).toUpperCase())), findsOneWidget);
+        expect(find.descendant(of: header, matching: find.text(strings.text(categoryName))), findsOneWidget);
         expect(find.descendant(of: header, matching: find.text(strings.text('Page {page} of {total}', {
           'page': 2, 'total': StickerRepository.totalPages,
         }))), findsOneWidget);

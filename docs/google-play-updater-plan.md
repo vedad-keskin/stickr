@@ -128,7 +128,7 @@ the native Play UI. Stickr styles the progress, ready and recovery card.
 4. **Copy and checks:** add localized strings in `app_strings.dart` and adapt
    Vaktija's meaningful regressions into `test/app_updates_test.dart`. Extend
    existing collection tests for the restart save barrier.
-5. **Release guidance:** update `docs/google-play-release.md` with the updater
+5. **Release guidance:** update `RELEASE.md` with the updater
    checks and two-build Play test. Review the new SDK against
    `docs/privacy-inventory.md` and `docs/google-play-submission.md`. No build
    number bump or release export is needed merely to implement the feature.

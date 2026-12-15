@@ -144,7 +144,7 @@ class _CategorySelectScreenState extends State<CategorySelectScreen> {
             const SizedBox(width: 4),
             Flexible(
               child: Text(
-                context.tr(_figurineFilter.label).toUpperCase(),
+                context.tr(_figurineFilter.label),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

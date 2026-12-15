@@ -1,6 +1,6 @@
 # Stickr: Google Play submission pack
 
-For repeat releases, give Codex [google-play-release.md](google-play-release.md).
+For repeat releases, give Codex [RELEASE.md](../RELEASE.md).
 It covers version selection, signed bundles, splash and credits, translations,
 and the **Open latest Play bundle.cmd** Explorer shortcut in the project root.
 

@@ -35,6 +35,7 @@ class CategoryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isComplete = collectedCount == totalCount && totalCount > 0;
+    final title = context.tr(shortName ?? name);
 
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -111,7 +112,7 @@ class CategoryHeader extends StatelessWidget {
                       Tooltip(
                         message: context.tr(name),
                         child: Text(
-                          context.tr(shortName ?? name).toUpperCase(),
+                          title,
                           key: const ValueKey('collection-header-name'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
