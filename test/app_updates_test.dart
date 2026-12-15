@@ -258,7 +258,15 @@ void main() {
         isNull,
       );
       await notify('downloading', downloaded: 50, total: 100);
-      expect(find.text('50%'), findsOneWidget);
+      expect(find.text('50%'), findsNothing);
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        0.5,
+      );
       final startsDuringDownload = calls
           .where((call) => call == 'start')
           .length;
