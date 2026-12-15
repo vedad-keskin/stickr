@@ -361,7 +361,9 @@ void main() {
       locale = const Locale('en');
       await open();
 
-      final album = AlbumRepository.albums.firstWhere((a) => !a.isFigurineCollection);
+      final album = AlbumRepository.albums.firstWhere(
+        (a) => !a.isFigurineCollection,
+      );
       await tester.runAsync(() => StickerRepository.loadAlbum(album));
       addTearDown(StickerRepository.clear);
       page = StickerPageScreen(album: album);
@@ -428,12 +430,19 @@ void main() {
       expect(find.text('Download interrupted'), findsOneWidget);
       accepted = true;
       final starts = calls.where((call) => call == 'start').length;
+      delayedCheck = Completer<Map<String, Object?>>();
+      await resume();
       await tester.tap(find.text('Try again'));
+      await settle();
+      expect(calls.where((call) => call == 'start'), hasLength(starts));
+      final pending = delayedCheck;
+      delayedCheck = null;
+      pending.complete({'status': 'failed', 'versionCode': code});
       await settle();
       expect(
         calls.where((call) => call == 'start'),
         hasLength(starts + 1),
-        reason: 'Explicit retry bypasses cooldown',
+        reason: 'Queued explicit retry bypasses cooldown',
       );
       auth.loggedIn = false;
       auth.changed();
@@ -453,6 +462,22 @@ void main() {
         reason: 'New user must reach album overview again',
       );
 
+      delayedCheck = Completer<Map<String, Object?>>();
+      await restartHost();
+      await tester.pump(const Duration(seconds: 16));
+      final stalled = delayedCheck;
+      delayedCheck = null;
+      final checks = calls.where((call) => call == 'check').length;
+      status = 'unavailable';
+      await resume();
+      expect(
+        calls.where((call) => call == 'check').length,
+        greaterThan(checks),
+        reason: 'A stalled availability check must release its lock',
+      );
+      stalled.complete({'status': 'available', 'versionCode': code});
+      await settle();
+      expect(find.text('Downloading update?'), findsNothing);
       failCheck = true;
       await restartHost();
       expect(find.text('Download interrupted'), findsNothing);

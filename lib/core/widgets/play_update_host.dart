@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'update_visuals.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -99,6 +100,7 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
   bool _wasEligible = false;
   bool _checking = false;
   bool _checkPending = false;
+  bool _pendingUserInitiated = false;
   bool _completing = false;
   bool _hidden = false;
   int _revision = 0;
@@ -171,14 +173,19 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
     if (!_visible || _completing) return;
     if (_checking) {
       _checkPending = true;
+      _pendingUserInitiated |= userInitiated;
       return;
     }
+    userInitiated |= _pendingUserInitiated;
+    _pendingUserInitiated = false;
     _checking = true;
     _checkPending = false;
     var starting = userInitiated;
     try {
       final revision = _revision;
-      final state = await _channel.invokeMapMethod<String, Object?>('check');
+      final state = await _channel
+          .invokeMapMethod<String, Object?>('check')
+          .timeout(const Duration(seconds: 15));
       if (!_visible || revision != _revision) return;
       _receive(state);
       final status = state?['status'];
@@ -219,7 +226,9 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
       if (starting && mounted) _receive({'status': 'failed'});
     } finally {
       _checking = false;
-      if (_checkPending && _visible) unawaited(_check());
+      if (_checkPending && _visible) {
+        unawaited(_check(userInitiated: _pendingUserInitiated));
+      }
     }
   }
 
@@ -319,51 +328,14 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
   Widget build(BuildContext context) {
     final show = _eligible && _stage != null && !_hidden;
     return Overlay.wrap(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final side =
-              constraints.maxWidth >= 600 &&
-              constraints.maxWidth > constraints.maxHeight;
-          final content = Expanded(
-            child: ExcludeFocus(
-              excluding: _completing,
-              child: AbsorbPointer(absorbing: _completing, child: widget.child),
-            ),
-          );
-          final card = show
-              ? Material(
-                  color: AppColors.brandBackground,
-                  child: SafeArea(
-                    top: side,
-                    minimum: const EdgeInsets.all(12),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: 560,
-                          maxHeight: side
-                              ? constraints.maxHeight - 24
-                              : constraints.maxHeight * .45,
-                        ),
-                        child: SingleChildScrollView(child: _card(context)),
-                      ),
-                    ),
-                  ),
-                )
-              : null;
-          if (side) {
-            return Row(
-              children: [
-                content,
-                if (card != null)
-                  SizedBox(
-                    width: (constraints.maxWidth * .35).clamp(0.0, 360.0),
-                    child: card,
-                  ),
-              ],
-            );
-          }
-          return Column(children: [content, ?card]);
-        },
+      child: UpdateLayout(
+        reserve: _supported && _readyUid != null && !widget.navigation.blocked,
+        color: AppColors.brandBackground,
+        panel: show ? _card(context) : null,
+        child: ExcludeFocus(
+          excluding: _completing,
+          child: AbsorbPointer(absorbing: _completing, child: widget.child),
+        ),
       ),
     );
   }
@@ -393,7 +365,8 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
         'Your update is ready. Retry saving before restarting.',
     });
     return Container(
-      padding: const EdgeInsets.all(AppSizes.paddingMd),
+      key: const ValueKey('play-update-card'),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
@@ -435,33 +408,31 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            detail,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-              height: 1.5,
+          const SizedBox(height: 6),
+          if (!downloading && !(_stage == _Stage.ready))
+            Text(
+              detail,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.textSecondary,
+                height: 1.5,
+              ),
             ),
-          ),
-          if (downloading || installing) ...[
-            const SizedBox(height: 12),
-            LinearProgressIndicator(
-              value: installing ? null : _progress,
-              minHeight: 4,
+          if (downloading || installing || _stage == _Stage.ready) ...[
+            const SizedBox(height: 6),
+            UpdateProgress(
+              value: _stage == _Stage.ready
+                  ? 1
+                  : installing
+                  ? null
+                  : _progress,
               color: AppColors.goalGold,
               backgroundColor: AppColors.surfaceLight,
-              semanticsLabel: title,
+              label: title,
+              pixel: false,
             ),
-            if (downloading && _progress != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Text('${(_progress! * 100).round()}%'),
-                ),
-              ),
-          ] else ...[
-            const SizedBox(height: 12),
+          ],
+          if (!downloading && !installing) ...[
+            const SizedBox(height: 6),
             OverflowBar(
               alignment: MainAxisAlignment.end,
               spacing: 8,
