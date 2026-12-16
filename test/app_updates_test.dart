@@ -258,7 +258,30 @@ void main() {
         isNull,
       );
       await notify('downloading', downloaded: 50, total: 100);
-      expect(find.text('50%'), findsNothing);
+      expect(find.text('50%'), findsOneWidget);
+      TextStyle renderedStyle(String text) => tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!;
+      expect(
+        renderedStyle('Downloading update\u2026').decoration,
+        TextDecoration.none,
+      );
+      expect(renderedStyle('50%').decoration, TextDecoration.none);
+      expect(
+        renderedStyle('50%').fontFamily,
+        renderedStyle('Downloading update\u2026').fontFamily,
+      );
+      expect(tester.widget<Text>(find.text('50%')).textAlign, TextAlign.center);
+      expect(
+        tester.getCenter(find.text('50%')).dx,
+        tester.getCenter(find.byType(LinearProgressIndicator)).dx,
+      );
       expect(
         tester
             .widget<LinearProgressIndicator>(
@@ -267,6 +290,33 @@ void main() {
             .value,
         0.5,
       );
+      final card = find.byKey(const ValueKey('play-update-card'));
+      final compact = tester.getRect(card);
+      await messages.handlePlatformMessage(
+        channel.name,
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall('state', {'status': 'downloaded', 'versionCode': code}),
+        ),
+        (_) {},
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final middle = tester.getRect(card);
+      await settle();
+      final expanded = tester.getRect(card);
+      expect(middle.height, inExclusiveRange(compact.height, expanded.height));
+      expect(middle.bottom, compact.bottom);
+      expect(find.text('100%'), findsOneWidget);
+      expect(
+        renderedStyle('Later').fontFamily,
+        renderedStyle('Restart').fontFamily,
+      );
+      expect(
+        renderedStyle('Later').fontSize,
+        renderedStyle('Restart').fontSize,
+      );
+      code++;
+      await notify('downloading', downloaded: 50, total: 100);
       final startsDuringDownload = calls
           .where((call) => call == 'start')
           .length;
@@ -353,6 +403,11 @@ void main() {
         reason: 'Relaunch recovers ready update',
       );
 
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       for (final size in [const Size(320, 640), const Size(640, 320)]) {
         tester.view.physicalSize = size;
         textScale = 1.8;

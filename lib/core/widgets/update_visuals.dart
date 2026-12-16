@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../constants/app_constants.dart';
 
 /// Update cards overlay the page; idle state uses no space or decoration.
 class UpdateLayout extends StatelessWidget {
@@ -41,7 +43,19 @@ class UpdateLayout extends StatelessWidget {
                     child: AnimatedSwitcher(
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
-                          : const Duration(milliseconds: 180),
+                          : const Duration(milliseconds: 250),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, .06),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
                       layoutBuilder: (current, previous) => Stack(
                         alignment: Alignment.bottomCenter,
                         children: [
@@ -53,6 +67,8 @@ class UpdateLayout extends StatelessWidget {
                       child: enabled && panel != null
                           ? Material(
                               type: MaterialType.transparency,
+                              textStyle: Theme.of(context).textTheme.bodyMedium!
+                                  .copyWith(decoration: TextDecoration.none),
                               child: panel,
                             )
                           : null,
@@ -149,43 +165,70 @@ class _UpdateProgressState extends State<UpdateProgress>
       tween: Tween(begin: 0, end: target ?? 0),
       duration: reduced ? Duration.zero : const Duration(milliseconds: 400),
       curve: Curves.easeOutCubic,
-      builder: (context, fill, _) => RepaintBoundary(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(widget.pixel ? 0 : 7),
-          child: SizedBox(
-            height: 14,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                LinearProgressIndicator(
-                  value: target == null ? (reduced ? 0 : null) : fill,
-                  minHeight: 14,
-                  color: widget.color,
-                  backgroundColor: widget.backgroundColor,
-                  semanticsLabel: widget.label,
-                  semanticsValue: target == null
-                      ? null
-                      : '${(target * 100).round()}%',
-                ),
-                if (!reduced && target != null)
-                  ExcludeSemantics(
-                    child: AnimatedBuilder(
-                      animation: _bubbles,
-                      builder: (_, _) => CustomPaint(
-                        painter: _LiquidPainter(
-                          fill,
-                          _bubbles.value,
-                          widget.color,
-                          widget.pixel,
-                          Directionality.of(context) == TextDirection.rtl,
+      builder: (context, fill, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RepaintBoundary(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(widget.pixel ? 0 : 7),
+              child: SizedBox(
+                height: 14,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    LinearProgressIndicator(
+                      value: target == null ? (reduced ? 0 : null) : fill,
+                      minHeight: 14,
+                      color: widget.color,
+                      backgroundColor: widget.backgroundColor,
+                      semanticsLabel: widget.label,
+                      semanticsValue: target == null
+                          ? null
+                          : '${(target * 100).round()}%',
+                    ),
+                    if (!reduced && target != null)
+                      ExcludeSemantics(
+                        child: AnimatedBuilder(
+                          animation: _bubbles,
+                          builder: (_, _) => CustomPaint(
+                            painter: _LiquidPainter(
+                              fill,
+                              _bubbles.value,
+                              widget.color,
+                              widget.pixel,
+                              Directionality.of(context) == TextDirection.rtl,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+          if (target != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: SizedBox(
+                width: double.infinity,
+                child: ExcludeSemantics(
+                  child: Text(
+                    '${(fill * 100).round()}%',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.orbitron(
+                      textStyle: const TextStyle(
+                        inherit: false,
+                        decoration: TextDecoration.none,
+                      ),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.brandCream,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -363,6 +363,11 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
       _Stage.saveFailed =>
         'Your update is ready. Retry saving before restarting.',
     });
+    final actionTextStyle = GoogleFonts.orbitron(
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      decoration: TextDecoration.none,
+    );
     return Container(
       key: const ValueKey('play-update-card'),
       padding: const EdgeInsets.all(12),
@@ -371,116 +376,154 @@ class _PlayUpdateHostState extends State<PlayUpdateHost>
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         border: Border.all(color: AppColors.cardBorderUncollected),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: Builder(
+        builder: (context) {
+          final content = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                failed ? Icons.refresh_rounded : Icons.system_update_rounded,
-                color: failed ? AppColors.error : AppColors.goalGold,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  liveRegion: true,
-                  child: Text(
-                    title,
-                    style: GoogleFonts.orbitron(
-                      color: AppColors.brandCream,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+              Row(
+                children: [
+                  Icon(
+                    failed
+                        ? Icons.refresh_rounded
+                        : Icons.system_update_rounded,
+                    color: failed ? AppColors.error : AppColors.goalGold,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      liveRegion: true,
+                      child: Text(
+                        title,
+                        style: GoogleFonts.orbitron(
+                          textStyle: const TextStyle(
+                            inherit: false,
+                            decoration: TextDecoration.none,
+                          ),
+                          color: AppColors.brandCream,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  if (downloading)
+                    IconButton(
+                      tooltip: context.tr('Hide update'),
+                      onPressed: () => setState(() => _hidden = true),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                ],
               ),
-              if (downloading)
-                IconButton(
-                  tooltip: context.tr('Hide update'),
-                  onPressed: () => setState(() => _hidden = true),
-                  icon: const Icon(
-                    Icons.close_rounded,
+              const SizedBox(height: 6),
+              if (!downloading && !(_stage == _Stage.ready))
+                Text(
+                  detail,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary,
+                    decoration: TextDecoration.none,
+                    height: 1.5,
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          if (!downloading && !(_stage == _Stage.ready))
-            Text(
-              detail,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-                height: 1.5,
-              ),
-            ),
-          if (downloading || installing || _stage == _Stage.ready) ...[
-            const SizedBox(height: 6),
-            UpdateProgress(
-              value: _stage == _Stage.ready
-                  ? 1
-                  : installing
-                  ? null
-                  : _progress,
-              color: AppColors.goalGold,
-              backgroundColor: AppColors.surfaceLight,
-              label: title,
-              pixel: false,
-            ),
-          ],
-          if (!downloading && !installing) ...[
-            const SizedBox(height: 6),
-            OverflowBar(
-              alignment: MainAxisAlignment.end,
-              spacing: 8,
-              overflowSpacing: 8,
-              children: [
-                TextButton(
-                  onPressed: () => setState(() => _hidden = true),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.textSecondary,
-                    minimumSize: const Size(48, 48),
-                  ),
-                  child: Text(context.tr('Later')),
+              if (downloading || installing || _stage == _Stage.ready) ...[
+                const SizedBox(height: 6),
+                UpdateProgress(
+                  key: const ValueKey('play-update-progress'),
+                  value: _stage == _Stage.ready
+                      ? 1
+                      : installing
+                      ? null
+                      : _progress,
+                  color: AppColors.goalGold,
+                  backgroundColor: AppColors.surfaceLight,
+                  label: title,
+                  pixel: false,
                 ),
-                FilledButton.icon(
-                  onPressed: () => unawaited(
-                    _stage == _Stage.downloadFailed
-                        ? _check(userInitiated: true)
-                        : _install(),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.pitchGreenLight,
-                    foregroundColor: AppColors.brandCream,
-                    minimumSize: const Size(48, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+              ],
+              if (!downloading && !installing) ...[
+                const SizedBox(height: 6),
+                TweenAnimationBuilder<double>(
+                  key: const ValueKey('play-update-actions'),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, child) => IgnorePointer(
+                    ignoring: value < 1,
+                    child: Opacity(
+                      opacity: value,
+                      child: Transform.translate(
+                        offset: Offset(0, 8 * (1 - value)),
+                        child: child,
+                      ),
                     ),
-                    textStyle: GoogleFonts.orbitron(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
                   ),
-                  icon: Icon(
-                    _stage == _Stage.downloadFailed
-                        ? Icons.refresh
-                        : Icons.restart_alt,
-                  ),
-                  label: Text(
-                    context.tr(
-                      _stage == _Stage.downloadFailed ||
-                              _stage == _Stage.saveFailed
-                          ? 'Try again'
-                          : 'Restart',
-                    ),
+                  child: OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    overflowSpacing: 8,
+                    children: [
+                      TextButton(
+                        onPressed: () => setState(() => _hidden = true),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.textSecondary,
+                          minimumSize: const Size(48, 48),
+                          textStyle: actionTextStyle,
+                        ),
+                        child: Text(context.tr('Later')),
+                      ),
+                      FilledButton.icon(
+                        onPressed: () => unawaited(
+                          _stage == _Stage.downloadFailed
+                              ? _check(userInitiated: true)
+                              : _install(),
+                        ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.pitchGreenLight,
+                          foregroundColor: AppColors.brandCream,
+                          minimumSize: const Size(48, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusMd,
+                            ),
+                          ),
+                          textStyle: actionTextStyle,
+                        ),
+                        icon: Icon(
+                          _stage == _Stage.downloadFailed
+                              ? Icons.refresh
+                              : Icons.restart_alt,
+                        ),
+                        label: Text(
+                          context.tr(
+                            _stage == _Stage.downloadFailed ||
+                                    _stage == _Stage.saveFailed
+                                ? 'Try again'
+                                : 'Restart',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-          ],
-        ],
+            ],
+          );
+          return MediaQuery.disableAnimationsOf(context)
+              ? content
+              : AnimatedSize(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.bottomCenter,
+                  child: content,
+                );
+        },
       ),
     );
   }
