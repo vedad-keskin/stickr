@@ -230,3 +230,131 @@ Emulator only, same installed releases (Rummy 3.2.0, Stickr 1.4.0). No additiona
 - No app defect reproduced. Exit histories still contain only deliberate force-stops, with no app crash/ANR entry.
 - Evidence added to output/closed-testing/2026-12-15/: rummy-partial-round-cancelled.png and stickr-offline-order-persisted.png. The latter shows the final reconnected home state after verifying offline persistence.
 - Final state: Stickr home, One Piece first (1/23), Quidditch second (2/26); other collection progress unchanged. Rummy has one saved unfinished game with completed R1 Ana -140, Ben -40; career totals remain Ana 3, Ben 1, Vedo 0.
+
+## 16 December 2026 — extended emulator session
+
+Medium_Phone_API_36.1 / emulator-5554. No physical device used. Both installed packages report Google Play as installer.
+
+### Update behavior
+
+- Rummy started on 3.2.0 (code 3) and displayed its in-app `Downloading update…` card. It subsequently restarted and package inspection showed **3.2.6 (code 9)**. The actual consent and Restart/Later prompts were not observed, so this does not establish the full update interaction. The existing unfinished game survived with Ana -140 and Ben -40.
+- Stickr remained **1.4.0 (code 6)**. Google Play showed Update and notes for improved update dialog appearance and transitions. The user observed the in-app update prompt; the tester missed it, so no assessment of that prompt is possible. Subsequent attempts to tap Update on the Play listing returned to the same listing, and version inspection still showed 1.4.0. Cause undetermined; the newer build was not verified installed.
+
+### Functional checks
+
+- Rummy: resumed the pre-update game, added a round with Ana RUMMY (-500) and Ben +100; totals correctly became Ana -640, Ben +60. Finish declared Ana winner with those scores; career ranking increased her wins from 3 to 4, with Ben 1 and Vedo 0. Rules advanced from 1/8 to 2/8; Bosnian menu displayed and English restored.
+- Stickr 1.4.0: signed-in account and saved collection order/progress loaded; One Piece began 1/23 and Quidditch 2/26. Marked VS329 and Copy Missing reported 21 missing for 2/23; reverted VS329 to leave One Piece at 1/23. Scrolled to the last One Piece row, including VS379 and VS504. Switched to Bosnian and verified translated headings, then restored English. No independent clipboard content or cloud read-back checked.
+- Exit records: Rummy showed package-updated and force-stop records, no recorded crash/ANR. Stickr had one Android LOW_MEMORY process termination while backgrounded (importance 400), plus a deliberate force-stop; no recorded crash/ANR. The low-memory cause was not determined and is not evidence of an app crash.
+- No functional app defect reproduced in the flows tested. Emulator Wi-Fi was left enabled; Stickr is on its home collection list. Rummy has no unfinished game and career wins Ana 4, Ben 1, Vedo 0.
+- Evidence in output/closed-testing/2026-12-16/: rummy-winner.png, stickr-play-update.png, stickr-last-figures.png. No Play feedback or release uploads were submitted.
+
+### 16 December — additional emulator session
+
+- Package inspection at session start showed Stickr **1.5.5 (code 12)** and Rummy **3.2.6 (code 9)**. Stickr's update completed after the previous session; Android recorded PACKAGE UPDATED at 12:26:59, but the exact completion mechanism and prompts were not observed. Do not infer an updater failure from the earlier missed prompt.
+- Stickr 1.5.5 retained the signed-in account, list order, and previous counts (One Piece 1/23, Quidditch 2/26, Panini 5/992). Temporarily marked Cedric in Quidditch (3/26), cycled All → Owned → Not owned, confirmed owned displayed Snape, Dumbledore, Cedric and Not owned began with Draco, Ginny, Harry. Returned to All, unmarked Cedric, and Copy Missing reported 24 for 2/26. Full clipboard payload and remote read-back were not checked.
+- Rummy 3.2.6: created a round tied at Ana -40 and Ben -40. The UI assigned 1st and 2nd in list order; winner behavior for a completed tie was not tested. Added Vedo after the completed round and verified his backfilled score 0, then removed him from the session. Edited Ben's R1 score to -500; leaderboard reordered, and force-stop/resume retained Ben -500 / Ana -40. Finishing declared Ben winner, then career ranking showed Ana 4, Ben 2, Vedo 0.
+- No functional defect reproduced in these checks. Exit records showed Stickr's package update, the earlier background low-memory termination, and deliberate force-stops; Rummy showed a deliberate force-stop and package update. No recorded app crash/ANR.
+- Evidence: output/closed-testing/2026-12-16/rummy-correction-winner.png. No Play feedback or release uploads. Rummy game completed, Stickr collection progress restored; no physical device used.
+
+### 16 December — extended edge-case continuation
+
+Emulator only; Stickr 1.5.5 (12), Rummy 3.2.6 (9). No Play update check in this continuation.
+
+**Finding to review: tied games award one player a win.** Started a game with QA_Ana and QA_Ben and finished with both at -40. The winner screen declared QA_Ana alone, ranking her first and Ben second; career ranking increased Ana from 4 to 5 and left Ben at 2. Reproduction screenshot: `output/closed-testing/2026-12-16-edge/rummy-tie.png`. This may be intentional tie-breaking, but no tie policy was established in this session; confirm desired rule before treating as a defect. The win is test data on this emulator.
+
+- Rummy: another game accepted custom -123 for Ana and +200 for Ben. Force-stop during Ben's unconfirmed entry and resume retained both values and Ben's pending score-entry state. Completed and finished: Ana won -123 vs 200, and career wins increased to Ana 6, Ben 2. No unfinished game remains.
+- Stickr: One Piece Owned filter showed Buggy alone. Toggling Buggy off while filtered yielded 0/23, an empty-state message and Show all button; Show all worked and Buggy was restored.
+- One Piece Not owned filter excluded Buggy and included the final item VS504. Offline, marked VS504 collected; after force-stop and offline relaunch, 2/23 persisted and Owned showed Buggy and VS504. Unmarked VS504 and confirmed 1/23. Wi-Fi and mobile data restored. No independent cloud read-back was performed.
+- App exit history showed deliberate force-stops, Rummy/Stickr package-update records and the earlier Stickr background low-memory termination; no recorded app crash/ANR in these checks.
+- End state: Stickr signed in, One Piece 1/23, Quidditch 2/26; Rummy QA_Ana 6 wins, QA_Ben 2, Vedo 0. No application source changes or external feedback submissions.
+
+### 16 December — further emulator testing
+
+Stickr 1.5.5 (12), Rummy 3.2.6 (9), emulator-5554. No Play update check was repeated.
+
+- Rummy roster: renamed QA_Ben to QA_Case, force-stopped/restarted and checked ranking. The renamed player retained 2 career wins. Restored the name QA_Ben afterward.
+- Stickr all-collected boundary: DC Heroes initially 0/17. Marked all 17, saw 17/17 (100.0%), selected Not owned and observed `You own every figurine` and Show all. Show all returned the grid. Unmarked all 17 and confirmed 0/17 after restart. Copy Missing was tapped at 17/17, but its exact feedback/payload was not captured; no assertion about clipboard content. Screenshot: `output/closed-testing/2026-12-16-edge/stickr-all-collected.png`.
+- Rummy score cancellation: in a game with Ana and Ben, completed R1 Ana -40, Ben +200. Opened Ben's score editor, selected RUMMY, then Cancel; Ben remained +200. Started R2, entered Ana -500 and advanced to Ben, then cancelled the incomplete round. R1 remained -40/+200, with no R2. Force-stop/restart and resume preserved R1 exactly. Screenshot: `output/closed-testing/2026-12-16-edge/rummy-cancel-restored.png`.
+- App process-exit records showed deliberate force-stops, prior package updates and the already recorded Stickr background low-memory termination; no app crash/ANR recorded in this session. No additional defect reproduced. Tie policy remains the previously noted open question.
+- State left: DC 0/17, original QA_Ben name and wins retained; Rummy has a saved unfinished game R1 Ana -40, Ben +200. Wi-Fi and mobile data enabled. No source changes or external feedback.
+
+### 16 December — further recovery and bulk-action checks
+
+Emulator only, Stickr 1.5.5 (12) and Rummy 3.2.6 (9); no update check repeated.
+
+- Rummy: resumed the prior game (Ana -40, Ben +200). Added Vedo after round 1; his previous-round score was 0. Round 2 recorded Ana -40, Vedo -140, Ben +200; on completion standings correctly reordered to Vedo -140, Ana -80, Ben +400. Force-stop/restart preserved both rounds and standings. Cancelling a score edit, cancelling Vedo's removal, and cancelling Finish preserved the game. Add Player with all roster members already participating showed the appropriate message.
+- Rummy observation: while round 2 was still being entered, Vedo's provisional total -140 appeared below Ana -80 with rank labels 2nd/1st; after completing the round and after restart, sorting and ranks were correct. This could be confusing during entry; it was not shown to persist after round completion. Screenshot after recovery: `output/closed-testing/2026-12-16-edge/rummy-three-players-resumed.png`.
+- Stickr: navigated Panini South Korea pages 6 and 7 into Czech Republic page 8. Czech category started 0/20, album 5/992. CHECK ALL selected 10 on page 8 (10/20, album 15/992); a second tap left totals unchanged. Individually restored the ten to missing (0/20, 5/992).
+- Stickr offline: marked CZE1, force-stopped and reopened with Wi-Fi and mobile data off. Album restored at 6/992 and Czech category 1/20. Unmarked CZE1, re-enabled both connections, and verified 5/992 with Copy Missing reporting 987. Full clipboard payload and independent server read-back were not checked.
+- Process exit histories showed deliberate force-stops, previous package updates and previously noted background low-memory termination; no app crash/ANR recorded. No source changes or external feedback submitted.
+- State: Rummy game remains saved with Vedo -140, Ana -80, Ben +400, and no winner recorded. Stickr restored to Panini 5/992, with Wi-Fi and mobile data enabled. Tie behavior remains an earlier open question.
+
+### 16 December — Rummy fixes retest and Stickr check
+
+Emulator only, existing Play tester account. Rummy Play listing offered an update; installed **3.2.7 (code 10)** over 3.2.6. Stickr listing showed Open, no update; tested **1.5.5 (code 12)**.
+
+- **Live-ranking issue: passed the reported scenario.** Resumed the existing three-player game: Vedo -140, Ana -80, Ben +400. In a new round selected +200 for Vedo, making his provisional total +60. Before advancing/completing the round, the list immediately reordered and showed Ana first at -80, Vedo second at +60. Cancelled the new round afterward.
+- **Tie issue: passed for a two-player tie.** Removed Vedo from the QA session, edited both Ben's prior round scores to -40, making Ana and Ben both -80. Both were immediately labeled 1st. Finish showed WINNERS with QA_Ana and QA_Ben, both #1 and -80. Career ranking increased each player's wins once: Ana 6→7, Ben 2→3, Vedo remained 0. Screenshot: `output/closed-testing/2026-12-16-edge/rummy-tie-fixed.png`. Tie behavior for three players or ties outside first place was not checked.
+- Stickr: Play build retained vedad account, order and progress (One Piece 1/23, Quidditch 2/26, Panini 5/992). One Piece filter cycled Not owned → All → Owned, with Buggy alone in Owned. No Stickr collection changes made in this session.
+- No new defect reproduced. Exit histories show Rummy package update and earlier deliberate force-stops; Stickr has the previously noted background LOW_MEMORY entry and no recorded crash/ANR. Game completed; emulator remains on Stickr's collection list.
+
+### 16 December — longer tie and boundary session
+
+Emulator only; Rummy 3.2.7 (10), Stickr 1.5.5 (12). No Play update check repeated.
+
+- Rummy three-way tie: Vedo, QA_Ana and QA_Ben each scored -40; all three displayed 1st during entry and after force-stop/resume. Finish displayed all three as winners and #1. Career counts increased once each: Vedo 0→1, Ana 7→8, Ben 3→4. Screenshot: `output/closed-testing/2026-12-16-edge/rummy-three-tie.png`.
+- Rummy tie below first: Vedo -140, Ana -40, Ben -40. During entry and on the winner screen Vedo was #1 and both others #2. Only Vedo's career count increased, 1→2; Ana stayed 8 and Ben 4.
+- Rummy large/custom values: in a new three-player round, entered Vedo +9999 and Ana -9999; before confirming Ana's entry, rankings showed Ana first (-9999), Ben second (0), Vedo third (+9999). Force-stop and resume retained both numbers and the partially entered score. Cancelling the unfinished round restored all three totals to 0 and removed the provisional round. Did not test numeric limits or finish this game.
+- Stickr DC Heroes: Owned filter at 0/17 displayed No owned figurines yet; Show all returned the grid. Marked Batgirl: 1/17 and Copy Missing reported 16. Owned filter showed Batgirl. With Wi-Fi and mobile data disabled, force-stop/restart retained DC 1/17 and Owned filter. Unmarked Batgirl, observed 0/17 and empty owned view, then restored both connections. No independent server read-back or full clipboard verification.
+- Exit history showed only deliberate force-stops and prior recorded package updates/Stickr low-memory background termination; no app crash/ANR recorded. No new defect reproduced in these checks. No source changes or external submissions.
+- Final state: Rummy has a saved empty three-player session, career wins Ana 8, Ben 4, Vedo 2 (test data). Stickr DC restored to 0/17. Wi-Fi and mobile data enabled.
+
+## 17 December 2026 — extended emulator and boundary session
+
+Medium_Phone_API_36.1 / emulator-5554. Both Play tester listings showed Open, with no updates offered. Tested Rummy 3.2.7 (10) and Stickr 1.5.5 (12). No physical phone used.
+
+### Finding: oversized custom score silently becomes zero (Rummy)
+
+Reproduced twice: start a round, focus Vedo's custom score, replace 0 with `999999999999999999999999999`, then tap Add Point. The field accepted and displayed the number; tapping Add Point advanced to QA_Ana without an error. After completing the first test round with two zero scores, Vedo's R1 score was 0. Repeated with the same input during R2; it again advanced without an error and Vedo's provisional R2 score was 0. Cancelled R2. This number is far beyond ordinary game values, but invalid input should not silently turn into an accepted zero. No app crash occurred. At a smaller boundary, editing Vedo's R1 to `2147483647` displayed that value correctly and survived force-stop/resume; afterward restored it to 0. This does not establish the intended score range or verify every boundary.
+
+### Stickr
+
+- World Cup 2026 started 0/432; Copy Missing reported 432. Mexico began 0/17. CHECK ALL on page 1 selected 8 (8/432, 8/17); page 2 retained the category total and CHECK ALL selected the remaining 9 (17/432, Mexico 17/17).
+- Individually unmarked all 17; album returned to 0/432 and Copy Missing reported 432.
+- Offline, marked Mexico flag, force-stopped and reopened. Signed-in collection showed 1/432 and Mexico 1/17. Unmarked the flag and re-enabled Wi-Fi/mobile data. The copy action temporarily reported collection loading/sync errors; after a short wait it became available and reported 432 missing. Other collection totals remained One Piece 1/23, Quidditch 2/26 and Panini 5/992. Independent server read-back and exact clipboard text not verified.
+
+### Result / remaining state
+
+No app crash/ANR recorded in process histories; earlier background Stickr low-memory exit remains in history, as do intentional force-stops. Rummy is left with an unfinished completed R1 at 0/0/0 for Vedo, QA_Ana and QA_Ben; no winner or career win recorded in this session. Stickr World Cup album restored to 0/432, Wi-Fi and mobile data enabled. No source changes or external feedback submitted.
+
+## 18 December 2026 — oversized-score fix and emulator edge cases
+
+Medium_Phone_API_36.1, emulator-5554; no physical phone used. Rummy Play listing offered an update: installed **3.2.8 (code 11)** over 3.2.7. Stickr Play listing showed Open, no update; **1.5.5 (code 12)**.
+
+### Rummy fix retest
+
+- Original reproduction `999999999999999999999999999`: now displays `Enter a whole number from -2147483648 to 2147483647.` Tapping Add Point left the same player and error displayed, without silently saving zero. Screenshot: `output/closed-testing/2026-12-18/rummy-invalid-score.png`.
+- Exact maximum `2147483647` was accepted as Vedo's provisional score and advanced to the next player; cancelled that round afterward.
+- Historical R1 editor: `2147483648` showed the range error; Save left the dialog and error in place, and Cancel preserved the previous score.
+- Exact minimum `-2147483648` was accepted and shown in Vedo's provisional total. Cancelled the round afterward.
+- Blank score showed the range error and Add Point did not advance; cancelled the round.
+- Saved prior R1 remains 0/0/0 for Vedo, QA_Ana and QA_Ben; no game was finished and no career win was added. Both numeric boundary values were verified as provisional entry, not independently persisted as a completed round in this session.
+
+### Stickr
+
+- Quidditch began 2/26. In Owned, toggling Snape off removed him from the filtered view and changed progress to 1/26; in Not owned, Snape appeared. Toggling him back restored 2/26; Copy Missing reported 24.
+- With Wi-Fi and mobile data disabled, marked Cedric from Not owned. Force-stop and offline restart retained the account, 3/26 progress, and Not owned filter. Owned showed Snape, Dumbledore and Cedric. Unmarked Cedric, restored connections and verified 2/26 after another restart. Other observed totals: One Piece 1/23, Panini 5/992. No independent server read-back or full clipboard payload verification.
+
+### Result
+
+The previously reported oversized-score silent-zero issue passes this retest on Rummy 3.2.8 in both round entry and historical editing. No other app defect reproduced in these checks. Process exit histories showed package update and deliberate force-stops; no app crash/ANR recorded during this session. Emulator Wi-Fi and mobile data restored. No application source changes or external feedback submitted.
+
+### 18 December — additional long edge-case session
+
+Emulator only. Rummy 3.2.8 (11), Stickr 1.5.5 (12); no Play update check repeated in this continuation.
+
+- Rummy: resumed the previous 0/0/0 game. Added a completed round containing Vedo +2147483647 and 0 for the others; force-stop/relaunch preserved the exact completed score and rank. In a subsequent partial round, Vedo +1 showed cumulative +2147483648 (without wrapping). Cancelled that partial round, then edited the completed +2147483647 back to 0. Cumulative value across the boundary was checked provisionally, not as a completed persisted round.
+- Rummy: completed another round with Vedo -140, QA_Ana -40, QA_Ben +200; winner screen and ranks matched. Vedo's career count increased 2→3, Ana stayed 8 and Ben 4. Two preceding zero rounds were part of this game; no game remains unfinished.
+- Stickr Panini World Cup Host: first page resisted a right swipe before page 1. CHECK ALL changed an empty host page from 0/9 and album 5/992 to 9/9 and 14/992; repeating CHECK ALL left it unchanged. Individually restored the nine to missing, returning album to 5/992.
+- Stickr: offline marked two host stickers, force-stopped and reopened; album showed 7/992 and category 2/9. Unmarked both, restored Wi-Fi/mobile data and confirmed 5/992; Copy Missing reported 987. Full clipboard payload and independent cloud read-back were not checked.
+- No new defect reproduced. Process-exit records showed deliberate force-stops and previous package update, with no recorded app crash/ANR in this session. Final state: Rummy game finished, Vedo 3/Ana 8/Ben 4 test wins; Stickr Panini 5/992; network enabled.
