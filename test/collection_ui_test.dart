@@ -186,6 +186,7 @@ Widget _screen(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() {
+    CreditsScreen.deviceEffects = false;
     installTestFonts();
     PackageInfo.setMockInitialValues(
       appName: 'Stickr',
@@ -1130,7 +1131,16 @@ void main() {
       await tester.runAsync(() => GoogleFonts.pendingFonts());
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(CreditsScreen), findsOneWidget);
-      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tapAt(const Offset(16, 400));
+      await tester.pump();
+      expect(find.byType(CreditsScreen), findsOneWidget);
+      for (var i = 0; i < 300; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byKey(const ValueKey('credits-stamp')), findsOneWidget);
+      await tester.runAsync(() => GoogleFonts.pendingFonts());
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('credit-sticker')));
       await tester.pump();
       expect(find.byType(CreditsScreen), findsOneWidget);
@@ -1151,56 +1161,80 @@ void main() {
     },
   );
 
-  testWidgets('foil pack reveals the credit card and installed version', (
+  Future<void> advanceCredits(WidgetTester tester, int milliseconds) async {
+    for (var elapsed = 0; elapsed < milliseconds; elapsed += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  testWidgets('credits album, pack and card play through on their own', (
     tester,
   ) async {
     await tester.pumpWidget(_screen(_Collection(), const CreditsScreen()));
     await tester.runAsync(() => GoogleFonts.pendingFonts());
-    await tester.pump(const Duration(milliseconds: 250));
+    final album = find.byKey(const ValueKey('credits-album'));
     final pack = find.byKey(const ValueKey('credits-pack'));
     final sticker = find.byKey(const ValueKey('credit-sticker'));
-    expect(pack, findsOneWidget);
-    expect(find.bySemanticsLabel('Nightfall Studio'), findsNothing);
-    final first = tester.getTopLeft(sticker);
-    await tester.pump(const Duration(milliseconds: 450));
-    expect(tester.getTopLeft(sticker), isNot(first));
-    await tester.pump(const Duration(seconds: 2));
-    final settled = tester.getTopLeft(sticker);
-    await tester.pump(const Duration(seconds: 1));
-    expect(tester.getTopLeft(sticker), settled);
+    final stamp = find.byKey(const ValueKey('credits-stamp'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(album, findsOneWidget);
     expect(pack, findsNothing);
-    final studio = find.bySemanticsLabel('Nightfall Studio');
-    final developerIcon = find.byIcon(Icons.code_rounded);
-    final name = find.text('VEDAD\nKESKIN');
-    final role = find.text('LEAD DEVELOPER');
-    final divider = find.descendant(of: sticker, matching: find.byType(Divider));
-    final version = find.text('v2.3.4');
-    expect(find.text('CREDITS'), findsNothing);
-    expect(tester.widget<Text>(name).style!.fontFamily, contains('Orbitron'));
+    expect(sticker, findsNothing);
+    await advanceCredits(tester, 1000);
+    expect(find.text('TAP TO OPEN'), findsOneWidget);
+    await advanceCredits(tester, 2500 + 1300 + 100);
+    expect(pack, findsOneWidget);
+    await advanceCredits(tester, 900);
+    expect(find.text('SWIPE TO RIP'), findsOneWidget);
+    expect(sticker, findsNothing);
+    await advanceCredits(tester, 3000 + 750 + 100);
+    expect(sticker, findsOneWidget);
+    await advanceCredits(tester, 1600 + 200);
+    expect(find.text('TAP TO STICK'), findsOneWidget);
+    expect(pack, findsNothing);
+    expect(stamp, findsNothing);
+    await advanceCredits(tester, 2500 + 1400 + 200);
+    expect(stamp, findsOneWidget);
+    expect(find.text('ALBUM COMPLETE'), findsOneWidget);
+    expect(find.text('VEDAD KESKIN'), findsOneWidget);
+    expect(find.text('LEAD DEVELOPER'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nightfall Studio'), findsOneWidget);
+    expect(find.text('v2.3.4'), findsOneWidget);
+    expect(find.byTooltip('Replay'), findsOneWidget);
+    final albumRect = tester.getRect(album);
+    final card = tester.getRect(sticker);
+    expect(albumRect.contains(card.center), isTrue);
+    expect(card.width, closeTo(albumRect.width * .6, 1));
     expect(
-      tester.getBottomLeft(studio).dy,
-      lessThan(tester.getTopLeft(developerIcon).dy),
+      tester.getTopLeft(find.text('v2.3.4')).dy,
+      greaterThan(tester.getBottomLeft(stamp).dy),
     );
-    expect(
-      tester.getSize(studio).height,
-      greaterThan(tester.getSize(developerIcon).height),
-    );
-    expect(
-      tester.getBottomLeft(name).dy,
-      lessThan(tester.getTopLeft(developerIcon).dy),
-    );
-    expect(
-      tester.getBottomLeft(role).dy,
-      lessThan(tester.getTopLeft(divider).dy),
-    );
-    expect(
-      tester.getBottomLeft(divider).dy,
-      lessThan(tester.getTopLeft(version).dy),
-    );
-    expect(
-      tester.getBottomLeft(sticker).dy - tester.getBottomLeft(version).dy,
-      closeTo(11.5, .1),
-    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('credits steps respond to tap, swipe and tap before auto-advance', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_screen(_Collection(), const CreditsScreen()));
+    await tester.runAsync(() => GoogleFonts.pendingFonts());
+    final pack = find.byKey(const ValueKey('credits-pack'));
+    final sticker = find.byKey(const ValueKey('credit-sticker'));
+    await advanceCredits(tester, 1000);
+    await tester.tapAt(const Offset(400, 300));
+    await advanceCredits(tester, 1300 + 900 + 300);
+    expect(find.text('SWIPE TO RIP'), findsOneWidget);
+    await tester.drag(pack, const Offset(260, 0));
+    await tester.pump();
+    expect(find.text('SWIPE TO RIP'), findsNothing);
+    await advanceCredits(tester, 750 + 1600 + 300);
+    expect(find.text('TAP TO STICK'), findsOneWidget);
+    await tester.tap(sticker);
+    await advanceCredits(tester, 1500);
+    expect(find.byKey(const ValueKey('credits-stamp')), findsOneWidget);
+    await tester.tap(find.byTooltip('Replay'));
+    await advanceCredits(tester, 200);
+    expect(sticker, findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -1241,6 +1275,8 @@ void main() {
       expect(find.text('GLAVNI DEVELOPER'), findsOneWidget);
       final sticker = find.byKey(const ValueKey('credit-sticker'));
       expect(find.byKey(const ValueKey('credits-pack')), findsNothing);
+      expect(find.text('ALBUM KOMPLETIRAN'), findsOneWidget);
+      expect(find.byTooltip('Ponovi'), findsNothing);
       expect(find.text('v2.3.4'), findsOneWidget);
       final position = tester.getTopLeft(sticker);
       await tester.pump(const Duration(seconds: 2));
