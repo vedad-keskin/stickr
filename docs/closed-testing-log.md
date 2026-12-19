@@ -358,3 +358,84 @@ Emulator only. Rummy 3.2.8 (11), Stickr 1.5.5 (12); no Play update check repeate
 - Stickr Panini World Cup Host: first page resisted a right swipe before page 1. CHECK ALL changed an empty host page from 0/9 and album 5/992 to 9/9 and 14/992; repeating CHECK ALL left it unchanged. Individually restored the nine to missing, returning album to 5/992.
 - Stickr: offline marked two host stickers, force-stopped and reopened; album showed 7/992 and category 2/9. Unmarked both, restored Wi-Fi/mobile data and confirmed 5/992; Copy Missing reported 987. Full clipboard payload and independent cloud read-back were not checked.
 - No new defect reproduced. Process-exit records showed deliberate force-stops and previous package update, with no recorded app crash/ANR in this session. Final state: Rummy game finished, Vedo 3/Ana 8/Ben 4 test wins; Stickr Panini 5/992; network enabled.
+
+## 19 December 2026 — Play update, recovery, and boundary session
+
+Medium_Phone_API_36.1 / emulator-5554. No physical phone used. Both packages still report `installer=com.android.vending`.
+
+### Play updates
+
+- Stickr listing offered Update. Installed **1.6.1 (code 14)** over 1.5.5. Play notes: last updated Dec 18, 2026; “Refreshed the splash screen with a new intro animation.” After the update, Play opened a private feedback sheet; it was closed without posting.
+- Rummy listing showed Open, no update. Tested **3.2.8 (code 11)**.
+- Free storage fell from about 895 MiB to 464 MiB during the Stickr install, then recovered to about 899 MiB by the end of the session.
+
+### Finding: accepted boundary scores overflow the Rummy scoreboard
+
+On Rummy 3.2.8, a completed round with QA_Ana `-2147483648` and QA_Ben `0` stored and restored the exact values, and the edit dialog showed the full number. On the points tracker, the player total and R1 cell wrapped/overlapped, so the visible text was not readable as `-2147483648`. Editing that score to `2147483647` produced the same overflow (`+214748` / `3647` in the round cell). This reproduced at default font scale 1.0 and was worse at 1.3. Semantics still exposed the full values. Screenshots: `output/closed-testing/2026-12-19/rummy-intmin-font10.png`, `rummy-intmax-layout.png`. Ordinary scores such as `-40` remained readable. The extreme values were edited back before finishing.
+
+### Stickr 1.6.1
+
+- After the Play update, the Google-connected `vedad` session, collection order, and totals remained: One Piece 1/23, Quidditch 2/26, Panini 5/992, World Cup 0/432, DC 0/17, Harry Potter 0/24.
+- New splash animation rendered album covers around the shield, then home opened.
+- Username upper bound: typing 65 `a` characters left 64 in the field. Saving that 64-character name updated Account and survived force-stop/restart. Restored `vedad` afterward. An earlier mistyped restore briefly saved `veda`; that was corrected in the same session.
+- Harry Potter opened at 0/24. Copy Missing reported 24 missing figurines. Pasting into Chrome’s address bar showed all 24 `ID — Name` lines. Marking VD385 changed progress to 1/24; the pasted list then contained 23 IDs and excluded VD385. Unmarked VD385 and restored 0/24. Scrolled to the last row, including VD438–VD440.
+- Credits: a 2-second hold on the footer did not open credits. A 5.5-second hold opened the credits album. Tap-to-open, Replay, swipe-to-rip, and the completed credit card all appeared. Back returned home.
+- Logout: Cancel left the signed-in collection unchanged. Confirming logout reached the guest/Google chooser. Continue with Google, selecting the existing enrolled account, restored `vedad` and the same collection totals.
+- Font scale 1.3: home and One Piece remained usable. Longer collection titles ellipsized, for example Harry Potter Quidditch. Font scale restored to 1.0.
+
+### Rummy 3.2.8
+
+- Career ranking at session start: QA_Ana 8, QA_Ben 4, Vedo 3.
+- Players: empty or whitespace-only names were not added. `QA_Ana` and `qa_ana` both showed “Player already exists!” Roster remained Vedo, QA_Ana, QA_Ben.
+- Custom scores `1.5` and `abc` both showed “Enter a whole number from -2147483648 to 2147483647.” Add Point did not advance.
+- Completed INT_MIN round survived force-stop/relaunch and a Home/background resume. After restoring Ana to `-40` and Ben to `0`, Finish declared QA_Ana winner. Career ranking became Ana 9, Ben 4, Vedo 3.
+- Font scale 1.3: menu and ranking remained usable.
+
+### Result / remaining state
+
+No crash/ANR recorded. Exit histories showed today’s deliberate force-stops plus earlier package-update and Stickr background low-memory entries. Stickr’s exit history did not record a PACKAGE UPDATED event for the 1.6.1 install. Independent cloud/second-device read-back, account deletion, and physical-device coverage were not performed. No source changes or Play feedback submitted.
+
+Evidence: `output/closed-testing/2026-12-19/` (`stickr-splash.png`, `stickr-home.png`, `hp-missing-clipboard.txt`, `hp-missing-clipboard-23.txt`, `stickr-credits.png`, `stickr-google-signed-in.png`, `rummy-duplicate.png`, `rummy-intmin-font10.png`, `rummy-intmax-layout.png`, `rummy-winner.png`, `android-diagnostics.txt`).
+
+Left emulator running, Wi-Fi enabled, font scale 1.0. Stickr is on the collection list, signed in as `vedad`, totals unchanged. Rummy has no unfinished game; career wins Ana 9, Ben 4, Vedo 3.
+
+## 19 December 2026 — afternoon Play update and retest session
+
+Medium_Phone_API_36.1 / emulator-5554. No physical phone used. Both packages still report `installer=com.android.vending`. Session ran approximately 16:37–16:55 Europe/Warsaw.
+
+### Play updates
+
+- Stickr listing offered Update. Installed **1.6.2 (code 15)** over 1.6.1 at 16:39:30. Play notes still say last updated Dec 18, 2026; “Added sound effects to the intro animation.” The listing also showed existing private feedback dated 12/19/26. This session did not submit or edit feedback.
+- Rummy listing showed Open, no update. Tested **3.2.8 (code 11)**.
+- About 886 MiB free at the end of the session.
+
+### Finding: accepted boundary scores still overflow the Rummy scoreboard
+
+Retested on 3.2.8. A completed round with QA_Ana `-2147483648` and QA_Ben `0` again wrapped/overlapped on the points tracker; the edit dialog still showed the full number. Editing Ana to `2147483647` produced the same overflow (`+214748` / `3647` in the round cell). Adding R2 `+1` was accepted, the total became `2147483648`, and that completed round survived force-stop/relaunch. Semantics still exposed the full values. Screenshots: `output/closed-testing/2026-12-19-afternoon/rummy-intmin-retest.png`, `rummy-intmax-scoreboard.png`, `rummy-r2-overflow-complete.png`, `rummy-resume-overflow.png`. The 64-bit total-overflow error was not reached; `2147483647 + 1` is inside that range. Extreme values were edited back to Ana `-40` / `0` and Ben `0` / `0` before finishing.
+
+### Stickr 1.6.2
+
+- Splash showed v1.6.2 and the album-cover intro. Home totals after the update: One Piece 1/23, Quidditch 2/26, Panini 5/992, World Cup 0/432, DC 0/17, Harry Potter 0/24. Signed in as `vedad`.
+- Intro SoundPool playback started in logcat. Audible output was not independently confirmed.
+- Bosnian: home showed MOJE KOLEKCIJE, Račun, Odjava. Panini copy missing reported “Kopirano je 987 sličica koje nedostaju”. Pasting into Chrome showed 987 unique comma-separated IDs, first `00`, last `CC12`; collected Korea IDs KOR3/4/5/6/8 were excluded. Korea page 6/99 showed those five collected. Coca-Cola page 99/99 listed CC1–CC12. A swipe past the last page stayed on 99. CHECK ALL changed Panini to 17/992 and Coca-Cola to 12/12; a second CHECK ALL left that unchanged. The twelve were unmarked individually and Panini returned to 5/992.
+- Offline signed-in: marked CC1, total 6/992. After force-stop/restart still offline, home first showed Panini 5/992. Opening the album showed 6/992 with CC1 collected; returning home then showed 6/992. Unmarked CC1 and restarted offline; home immediately showed 5/992. The stale home total after the offline mark/restart was not shown to be permanent data loss. Wi-Fi and mobile data were re-enabled; Panini remained 5/992. English was restored.
+- Username field: TAB did not insert a visible character; the field stayed `vedad`. Control-character rejection was not independently exercised. The name was not saved.
+- World Cup 2026 opened at 0/432. Marking Mexico sticker 1 changed Mexico to 1/17 and the album to 1/432. Copy Missing reported 431. Chrome paste showed 431 unique IDs from 2 through 432, excluding 1. Unmarked sticker 1 and restored 0/432. Last category page Legends 51/51 listed stickers 426–432; a swipe past the end stayed on 51. Panini stayed 5/992.
+- Font scale 1.3: home remained usable. Longer titles wrapped or ellipsized, for example Harry Potter Quidditch. Font scale restored to 1.0.
+
+### Rummy 3.2.8
+
+- Career ranking at the start of this continuation: QA_Ana 9, QA_Ben 4, Vedo 3.
+- Rules advanced through 8/8; CLOSE returned home. A tap on Nightfall Studio did nothing. A long-press opened About/credits for v3.2.8.
+- After restoring ordinary scores, Finish declared QA_Ana winner with session totals Ana −40 and Ben 0. Career ranking became Ana 10, Ben 4, Vedo 3, and that ranking survived force-stop/relaunch.
+- Bosnian home showed UPUTE, IGRAJ, IGRAČI, RANG LISTA. Ranking used POBJEDE. Rules page 1/8 was in Bosnian. English was restored.
+- Background cycle: Burgundy Club, Emerald Felt, Modern Midnight, then Game Night. Game Night was left selected.
+- Three-player game with Vedo, QA_Ana, and QA_Ben: Cancel on remove left Vedo in the game. Confirming remove dropped Vedo. Removing another player then showed “Minimum 2 players required”. Re-adding Vedo restored three players. Leaving before any round returned to player selection; Play Now opened a new selection, not a resumed game. Ranking stayed Ana 10 / Ben 4 / Vedo 3.
+
+### Result / remaining state
+
+The morning Rummy scoreboard overflow reproduced on 3.2.8. No crash/ANR recorded. Exit histories showed this session’s deliberate force-stops. Stickr’s exit history did not record a PACKAGE UPDATED event for the 1.6.2 install. Independent cloud/second-device read-back, account deletion, audible splash confirmation, and physical-device coverage were not performed. No source changes or Play feedback submitted.
+
+Evidence: `output/closed-testing/2026-12-19-afternoon/` (`stickr-splash.png`, `stickr-panini-copy.png`, `panini-missing-clipboard.txt`, `stickr-offline-restart.png`, `stickr-wc-mark1.png`, `wc-missing-clipboard.txt`, `rummy-intmin-retest.png`, `rummy-intmax-scoreboard.png`, `rummy-winner.png`, `rummy-bosnian-home.png`, `android-diagnostics.txt`).
+
+Left emulator running, Wi-Fi and mobile data enabled, font scale 1.0. Stickr is on the collection list, signed in as `vedad`, English, totals unchanged. Rummy has no unfinished game; career wins Ana 10, Ben 4, Vedo 3; language English; background Game Night.
