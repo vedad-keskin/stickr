@@ -1,22 +1,30 @@
 import 'dart:async';
-import 'dart:math';
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:stickr/firebase_options.dart';
+import 'package:provider/provider.dart';
 import 'package:stickr/core/constants/app_constants.dart';
+import 'package:stickr/core/localization/app_strings.dart';
+import 'package:stickr/core/widgets/collect_fx.dart';
 import 'package:stickr/data/datasources/firebase_datasource.dart';
 import 'package:stickr/data/repositories/album_repository.dart';
 import 'package:stickr/data/repositories/sticker_repository.dart';
+import 'package:stickr/firebase_options.dart';
 import 'package:stickr/services/collection_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:provider/provider.dart';
-import 'package:stickr/core/localization/app_strings.dart';
 
-/// Animated Stickr splash screen.
-/// Animates the logo while initializing Firebase + loading card data.
+const _tau = 2 * math.pi;
+const _logoSize = 150.0;
+const _stageSize = Size(320, 300);
+const _cardSize = Size(58, 80);
+const _slotCount = 10;
+
+/// Animated Stickr intro shown while Firebase and card data load.
 class StickrSplash extends StatefulWidget {
   final Widget Function(bool firebaseReady) nextBuilder;
   final Duration minDuration;
@@ -34,25 +42,60 @@ class StickrSplash extends StatefulWidget {
 }
 
 class _StickrSplashState extends State<StickrSplash>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _packageInfo = PackageInfo.fromPlatform();
-  late final AnimationController _controller;
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: widget.minDuration,
+  )..addListener(_onIntroTick);
+
+  /// Slow idle clock; everything driven by it uses whole cycles per loop.
+  late final _loop = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 18),
+  );
+  late final _exit = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
+  final _covers = AlbumRepository.albums.take(6).map((a) => a.coverAsset).toList();
+  var _started = false;
   bool _navigated = false;
   bool _firebaseReady = false;
   String _statusText = 'Warming up...';
   double _initProgress = 0.0;
+  double _prevIntro = 0;
+
+  bool get _still => MediaQuery.disableAnimationsOf(context);
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.minDuration)
-      ..forward();
-
-    _controller.addListener(() {
-      if (mounted) setState(() {});
-    });
-
     _initialize();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    for (final cover in _covers) {
+      precacheImage(AssetImage(cover), context, onError: (_, _) {});
+    }
+    if (_still) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+      _loop.repeat();
+    }
+  }
+
+  void _onIntroTick() {
+    final t = _controller.value;
+    if (_controller.isAnimating && _prevIntro < .48 && t >= .48) {
+      HapticFeedback.lightImpact();
+    }
+    _prevIntro = t;
   }
 
   Future<void> _initialize() async {
@@ -75,7 +118,6 @@ class _StickrSplashState extends State<StickrSplash>
       await Future.delayed(remaining);
     }
 
-    await Future.delayed(const Duration(milliseconds: 500));
     _goNext();
   }
 
@@ -111,16 +153,23 @@ class _StickrSplashState extends State<StickrSplash>
     });
   }
 
-  void _goNext() {
+  Future<void> _goNext() async {
     if (!mounted || _navigated) return;
     _navigated = true;
+
+    if (_still) {
+      await Future.delayed(const Duration(milliseconds: 500));
+    } else {
+      await _exit.forward();
+    }
+    if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 900),
         reverseTransitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, __, ___) => widget.nextBuilder(_firebaseReady),
-        transitionsBuilder: (_, animation, __, child) {
+        pageBuilder: (_, _, _) => widget.nextBuilder(_firebaseReady),
+        transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(
             opacity: CurvedAnimation(
               parent: animation,
@@ -136,231 +185,310 @@ class _StickrSplashState extends State<StickrSplash>
   @override
   void dispose() {
     _controller.dispose();
+    _loop.dispose();
+    _exit.dispose();
     super.dispose();
   }
 
+  double _at(double start, double end, [Curve curve = Curves.easeOutCubic]) =>
+      Interval(start, end, curve: curve).transform(_controller.value);
+
   @override
   Widget build(BuildContext context) {
-    final t = _controller.value;
-
     return Scaffold(
+      backgroundColor: AppColors.brandBackground,
       body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {
           if (_initProgress >= 1.0) _goNext();
         },
-        child: Stack(
-          children: [
-            // === Background: dark pitch gradient ===
-            Positioned.fill(child: Container(color: AppColors.brandBackground)),
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_controller, _loop, _exit]),
+          builder: (context, _) => _scene(context),
+        ),
+      ),
+    );
+  }
 
-            // === Animated collection particles ===
-            Positioned.fill(
-              child: CustomPaint(painter: _CollectionParticlePainter(time: t)),
+  Widget _scene(BuildContext context) {
+    final loop = _loop.value;
+    final exit = Curves.easeInCubic.transform(_exit.value);
+    final fade = 1 - exit;
+    final barFade = _at(.55, .75);
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: _at(0, .3) * fade,
+              child: CustomPaint(painter: AmbientPainter((loop * 6) % 1)),
             ),
-
-            // === Stadium floodlight beams ===
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Builder(
-                  builder: (_) {
-                    final beamIn = _easeOut(_interval(t, 0.03, 0.25));
-                    final sweep = sin(t * pi * 3) * 0.5 + 0.5;
-                    final beamOut = t > 0.88
-                        ? (1.0 - _interval(t, 0.88, 1.0))
-                        : 1.0;
-                    return CustomPaint(
-                      painter: _FloodlightPainter(
-                        opacity: (beamIn * beamOut * 0.35).clamp(0.0, 0.35),
-                        sweep: sweep,
-                      ),
-                    );
-                  },
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -0.15),
+                  radius: 1.1,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.7),
+                  ],
                 ),
               ),
             ),
-
-            // === Stadium glow behind logo ===
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Builder(
-                  builder: (_) {
-                    final glowIn = _easeOut(_interval(t, 0.05, 0.3));
-                    final pulse = (sin(t * pi * 4) * 0.5 + 0.5);
-                    final glowAlpha = (0.18 + 0.14 * pulse) * glowIn;
-                    final glowOut = t > 0.9
-                        ? (1.0 - _interval(t, 0.9, 1.0))
-                        : 1.0;
-                    return CustomPaint(
-                      painter: _StadiumGlowPainter(
-                        opacity: (glowAlpha * glowOut).clamp(0.0, 0.45),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            // === Light sweep overlay ===
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Builder(
-                  builder: (_) {
-                    final sweepPhase = (t * 2.5) % 1.0;
-                    final sweepAlpha = t > 0.1 && t < 0.85 ? 0.06 : 0.0;
-                    return CustomPaint(
-                      painter: _LightSweepPainter(
-                        phase: sweepPhase,
-                        opacity: sweepAlpha,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            // === Vignette ===
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.15),
-                    radius: 1.1,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.75),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // === Main content ===
-            SafeArea(
-              child: Center(
-                child: Builder(
-                  builder: (_) {
-                    final logoScale = _easeOutBack(_interval(t, 0.05, 0.38));
-                    final logoFade = _easeOut(_interval(t, 0.02, 0.2));
-                    final titleFade = _easeOut(_interval(t, 0.18, 0.42));
-                    final titleSlide = 1.0 - _easeOut(_interval(t, 0.18, 0.42));
-                    final subFade = _easeOut(_interval(t, 0.28, 0.5));
-                    final barFade = _easeOut(_interval(t, 0.22, 0.42));
-                    final shimmer = sin(t * pi * 5) * 0.5 + 0.5;
-                    final fadeOut = t > 0.88
-                        ? (1.0 - _easeIn(_interval(t, 0.88, 1.0)))
-                        : 1.0;
-
-                    return Opacity(
-                      opacity: fadeOut.clamp(0.0, 1.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // === Logo ===
-                          Opacity(
-                            opacity: logoFade.clamp(0.0, 1.0),
-                            child: Transform.scale(
-                              scale: (0.5 + 0.5 * logoScale).clamp(0.0, 1.1),
-                              child: _LogoDisplay(shimmer: shimmer),
-                            ),
-                          ),
-                          const SizedBox(height: 32),
-
-                          // === Title: STICKR ===
-                          Opacity(
-                            opacity: titleFade.clamp(0.0, 1.0),
-                            child: Transform.translate(
-                              offset: Offset(0, titleSlide * 16),
-                              child: _BrandTitle(shimmer: shimmer),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-
-                          // === Subtitle ===
-                          Opacity(
-                            opacity: subFade.clamp(0.0, 1.0),
-                            child: Text(
-                              context.tr('YOUR COLLECTIONS'),
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
-                                color: AppColors.textSecondary.withValues(
-                                  alpha: 0.7,
-                                ),
-                                letterSpacing: 4,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 44),
-
-                          // === Stadium scoreboard progress ===
-                          Opacity(
-                            opacity: barFade.clamp(0.0, 1.0),
-                            child: _ScoreboardProgress(
-                              value: _initProgress,
-                              shimmer: shimmer,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-
-                          // === Status text ===
-                          Opacity(
-                            opacity: barFade.clamp(0.0, 1.0),
-                            child: _StatusText(
-                              text: context.tr(_statusText),
-                              phase: t,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-
-            // === Version label ===
-            Positioned(
-              bottom: 32,
-              left: 0,
-              right: 0,
-              child: Builder(
-                builder: (_) {
-                  final vFade = _easeOut(_interval(t, 0.35, 0.55));
-                  final fadeOut = t > 0.88
-                      ? (1.0 - _easeIn(_interval(t, 0.88, 1.0)))
-                      : 1.0;
-                  return Opacity(
-                    opacity: (vFade * fadeOut).clamp(0.0, 1.0),
-                    child: FutureBuilder<PackageInfo>(
-                      future: _packageInfo,
-                      builder: (_, snapshot) => Text(
-                        snapshot.hasData
-                            ? 'Stickr  v${snapshot.data!.version}'
-                            : 'Stickr',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.orbitron(
-                          fontSize: 10,
-                          color: AppColors.textMuted.withValues(alpha: 0.4),
-                          letterSpacing: 2,
-                          fontWeight: FontWeight.w400,
+          ),
+        ),
+        SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 56),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _stage(loop, exit),
+                    const SizedBox(height: 18),
+                    Opacity(opacity: fade, child: _title(loop)),
+                    const SizedBox(height: 10),
+                    Opacity(
+                      opacity: _at(.68, .85) * fade,
+                      child: Text(
+                        context.tr('ALBUMS · STICKERS · FIGURINES'),
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          color: AppColors.textSecondary.withValues(alpha: .8),
+                          letterSpacing: lerpDouble(9, 3, _at(.68, 1)),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
-                  );
-                },
+                    const SizedBox(height: 36),
+                    Opacity(
+                      opacity: barFade * fade,
+                      child: _SlotProgress(
+                        value: _initProgress,
+                        animate: !_still,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Opacity(
+                      opacity: barFade * fade,
+                      child: _StatusText(text: context.tr(_statusText)),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
+          ),
+        ),
+        Positioned(
+          bottom: 32,
+          left: 0,
+          right: 0,
+          child: Opacity(
+            opacity: _at(.35, .55) * fade,
+            child: FutureBuilder<PackageInfo>(
+              future: _packageInfo,
+              builder: (_, snapshot) => Text(
+                snapshot.hasData
+                    ? 'Stickr  v${snapshot.data!.version}'
+                    : 'Stickr',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.orbitron(
+                  fontSize: 10,
+                  color: AppColors.textMuted.withValues(alpha: 0.4),
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Logo with the orbiting album covers, rays and slap impact.
+  Widget _stage(double loop, double exit) {
+    final center = _stageSize.center(Offset.zero);
+    final lift = _at(.30, .42);
+    final slam = _at(.42, .48, Curves.easeInCubic);
+    final settle = _at(.48, .64, Curves.elasticOut);
+    final breathe = math.sin(loop * _tau * 6) * .015 * _at(.64, .8);
+    final logoScale =
+        (1 + .18 * lift - .26 * slam + .08 * settle + breathe) * (1 + .15 * exit);
+    final impact = _at(.48, .75, Curves.linear);
+    final rays = _at(.48, .7) * (1 - exit);
+    final logoRect = Rect.fromCenter(
+      center: center,
+      width: _logoSize,
+      height: _logoSize,
+    );
+
+    final back = <Widget>[];
+    final front = <Widget>[];
+    for (var i = 0; i < _covers.length; i++) {
+      final (card, inFront) = _cover(i, loop, exit, center);
+      (inFront ? front : back).add(card);
+    }
+
+    return SizedBox.fromSize(
+      size: _stageSize,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (rays > 0)
+            Positioned.fill(
+              child: CustomPaint(
+                painter: RaysPainter(
+                  rays: 14,
+                  alpha: .2 * rays,
+                  rotation: loop * _tau,
+                ),
+              ),
+            ),
+          ...back,
+          Positioned.fromRect(
+            rect: logoRect,
+            child: Transform.translate(
+              offset: Offset(0, -14 * lift * (1 - slam)),
+              child: Transform.scale(
+                scale: logoScale,
+                child: _LogoDisplay(lift: lift * (1 - slam)),
+              ),
+            ),
+          ),
+          ...front,
+          if (impact > 0 && impact < 1)
+            Positioned.fill(
+              child: CustomPaint(
+                painter: ImpactPainter(t: impact, rect: logoRect.deflate(8)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  (Widget, bool) _cover(int i, double loop, double exit, Offset center) {
+    final count = _covers.length;
+    final start = .05 + i * .05;
+    final arrive = _at(start, start + .28);
+    final angle = i * _tau / count + loop * _tau - math.pi / 2;
+    final depth = math.sin(angle);
+    final radius = Offset(128, 58) * (1 + 2.5 * exit);
+    final orbit = center + Offset(math.cos(angle) * radius.dx, depth * radius.dy);
+    final from = center + Offset(math.cos(angle), math.sin(angle)) * 520;
+    final position = Offset.lerp(from, orbit, arrive)!;
+    final scale = .72 + .28 * (depth + 1) / 2;
+    final opacity = (.5 + .5 * (depth + 1) / 2) * _at(start, start + .1) * (1 - exit);
+    final spin = (1 - arrive) * (i.isEven ? 2.4 : -2.4);
+    final flip = (1 - arrive) * math.pi;
+
+    final card = Positioned(
+      left: position.dx - _cardSize.width / 2,
+      top: position.dy - _cardSize.height / 2,
+      width: _cardSize.width,
+      height: _cardSize.height,
+      child: Opacity(
+        opacity: opacity.clamp(0.0, 1.0),
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, .0015)
+            ..rotateZ(spin + math.cos(angle) * .12)
+            ..rotateY(flip)
+            ..scaleByDouble(scale, scale, 1, 1),
+          child: _CoverCard(
+            asset: _covers[i],
+            sheen: math.sin(loop * _tau * 3 + i),
+          ),
+        ),
+      ),
+    );
+    return (card, depth > 0);
+  }
+
+  Widget _title(double loop) {
+    const letters = 'STICKR';
+    final shine = _at(.82, .98, Curves.easeInOut);
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < letters.length; i++) _letter(letters[i], i),
+      ],
+    );
+    return Semantics(
+      label: 'Stickr',
+      header: true,
+      child: ExcludeSemantics(
+        child: shine > 0 && shine < 1
+            ? ShaderMask(
+                blendMode: BlendMode.srcATop,
+                shaderCallback: (bounds) => LinearGradient(
+                  begin: Alignment(-1 + shine * 4 - 1.5, -.3),
+                  end: Alignment(shine * 4 - 1.5, .3),
+                  colors: const [
+                    Color(0x00FFFFFF),
+                    Color(0xCCFFFFFF),
+                    Color(0x00FFFFFF),
+                  ],
+                ).createShader(bounds),
+                child: row,
+              )
+            : row,
+      ),
+    );
+  }
+
+  Widget _letter(String letter, int i) {
+    final start = .50 + i * .045;
+    final drop = _at(start, start + .16, Curves.easeOutBack);
+    final appear = _at(start, start + .06);
+    return Opacity(
+      opacity: appear,
+      child: Transform.translate(
+        offset: Offset(0, -46 * (1 - drop)),
+        child: Transform.rotate(
+          angle: (1 - drop) * (i.isEven ? -.6 : .6) + (i.isEven ? -.04 : .04),
+          child: Transform.scale(
+            scale: lerpDouble(1.7, 1, drop),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Stack(
+                children: [
+                  Transform.translate(
+                    offset: const Offset(0, 3),
+                    child: Text(
+                      letter,
+                      style: GoogleFonts.orbitron(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.black.withValues(alpha: .55),
+                      ),
+                    ),
+                  ),
+                  GoldText(letter, size: 32, spacing: 0, weight: FontWeight.w900),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-// ─── Logo Display ────────────────────────────────────────────────────
 class _LogoDisplay extends StatelessWidget {
-  final double shimmer;
-  const _LogoDisplay({required this.shimmer});
+  const _LogoDisplay({required this.lift});
+
+  /// 0..1 how high the logo is raised; deepens the drop shadow.
+  final double lift;
 
   @override
   Widget build(BuildContext context) {
@@ -368,24 +496,11 @@ class _LogoDisplay extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
+          const BoxShadow(color: AppColors.goalGoldGlow, blurRadius: 40, spreadRadius: 2),
           BoxShadow(
-            color: AppColors.brandGreen.withValues(
-              alpha: 0.15 + 0.12 * shimmer,
-            ),
-            blurRadius: 50,
-            spreadRadius: 8,
-          ),
-          BoxShadow(
-            color: AppColors.brandCream.withValues(
-              alpha: 0.08 + 0.06 * shimmer,
-            ),
-            blurRadius: 70,
-            spreadRadius: 15,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.6),
-            blurRadius: 30,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: .55 + .2 * lift),
+            blurRadius: 24 + 30 * lift,
+            offset: Offset(0, 10 + 22 * lift),
           ),
         ],
       ),
@@ -394,8 +509,8 @@ class _LogoDisplay extends StatelessWidget {
         child: Image.asset(
           'assets/logo.png',
           semanticLabel: 'Stickr logo',
-          width: 200,
-          height: 200,
+          width: _logoSize,
+          height: _logoSize,
           fit: BoxFit.contain,
         ),
       ),
@@ -403,161 +518,135 @@ class _LogoDisplay extends StatelessWidget {
   }
 }
 
-// ─── Fire Title ──────────────────────────────────────────────────────
-class _BrandTitle extends StatelessWidget {
-  final double shimmer;
-  const _BrandTitle({required this.shimmer});
+class _CoverCard extends StatelessWidget {
+  const _CoverCard({required this.asset, required this.sheen});
+
+  final String asset;
+
+  /// -1..1 position of the holographic streak.
+  final double sheen;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // Glow shadow layer
-        Transform.translate(
-          offset: Offset(shimmer * 1.5, 0),
-          child: Text(
-            'STICKR',
-            style: GoogleFonts.orbitron(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: AppColors.brandOrange.withValues(alpha: 0.3),
-              letterSpacing: 6,
-            ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: creditGold,
+        ),
+        boxShadow: const [
+          BoxShadow(color: Color(0x88000000), blurRadius: 10, offset: Offset(0, 5)),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                cacheWidth: 160,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.surface),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment(-2 + sheen * 2, -1),
+                    end: Alignment(sheen * 2, 1),
+                    colors: const [
+                      Color(0x00FFFFFF),
+                      Color(0x55FFF6D8),
+                      Color(0x00FFFFFF),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        // Main title with gradient
-        ShaderMask(
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              colors: const [
-                AppColors.brandOrange,
-                AppColors.brandOrange,
-                AppColors.brandCream,
-                AppColors.brandOrange,
-                AppColors.brandOrange,
-              ],
-              stops: [
-                0.0,
-                (0.2 + shimmer * 0.15).clamp(0.0, 1.0),
-                0.5,
-                (0.8 - shimmer * 0.15).clamp(0.0, 1.0),
-                1.0,
-              ],
-            ).createShader(bounds);
-          },
-          child: Text(
-            'STICKR',
-            style: GoogleFonts.orbitron(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              letterSpacing: 6,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-// ─── Scoreboard Progress Bar ─────────────────────────────────────────
-class _ScoreboardProgress extends StatelessWidget {
+class _SlotProgress extends StatelessWidget {
+  const _SlotProgress({required this.value, required this.animate});
+
   final double value;
-  final double shimmer;
-  const _ScoreboardProgress({required this.value, required this.shimmer});
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
     final v = value.clamp(0.0, 1.0);
-    final pct = (v * 100).toInt();
-
+    final filled = (v * _slotCount).floor();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Percentage display
         Text(
-          '$pct%',
+          '${(v * 100).toInt()}%',
           style: GoogleFonts.orbitron(
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: FontWeight.bold,
             color: v >= 1.0 ? AppColors.brandCream : AppColors.textSecondary,
             letterSpacing: 2,
           ),
         ),
         const SizedBox(height: 10),
-        // Stadium-style segmented bar
-        SizedBox(
-          width: 280,
-          height: 6,
-          child: CustomPaint(
-            painter: _SegmentedBarPainter(value: v, shimmer: shimmer),
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < _slotCount; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: AnimatedScale(
+                  scale: i < filled ? 1.0 : .86,
+                  duration: animate ? const Duration(milliseconds: 350) : Duration.zero,
+                  curve: Curves.easeOutBack,
+                  child: AnimatedContainer(
+                    duration: animate ? const Duration(milliseconds: 250) : Duration.zero,
+                    width: 20,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      gradient: i < filled
+                          ? const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: creditGold,
+                            )
+                          : null,
+                      color: i < filled ? null : const Color(0xFF14233B),
+                      border: Border.all(
+                        color: i < filled
+                            ? AppColors.goalGold
+                            : AppColors.brandCream.withValues(alpha: .18),
+                      ),
+                      boxShadow: i < filled
+                          ? const [BoxShadow(color: AppColors.goalGoldGlow, blurRadius: 8)]
+                          : null,
+                    ),
+                    child: i < filled
+                        ? const Icon(Icons.star_rounded, size: 12, color: AppColors.brandBackground)
+                        : null,
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );
   }
 }
 
-class _SegmentedBarPainter extends CustomPainter {
-  final double value;
-  final double shimmer;
-  _SegmentedBarPainter({required this.value, required this.shimmer});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-
-    const segments = 30;
-    const gap = 2.0;
-    final segW = (size.width - (segments - 1) * gap) / segments;
-
-    for (int i = 0; i < segments; i++) {
-      final x = i * (segW + gap);
-      final segProgress = (i + 1) / segments;
-      final filled = segProgress <= value;
-
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(x, 0, segW, size.height),
-        const Radius.circular(1.5),
-      );
-
-      if (filled) {
-        // Fire gradient for filled segments
-        final segShimmer = (shimmer + i * 0.03) % 1.0;
-        final color = Color.lerp(
-          AppColors.brandOrange,
-          AppColors.brandCream,
-          segShimmer,
-        )!;
-        final paint = Paint()..color = color;
-        canvas.drawRRect(rect, paint);
-
-        // Glow on last filled segment
-        if ((segProgress - value).abs() < 1.0 / segments) {
-          final glowPaint = Paint()
-            ..color = AppColors.brandCream.withValues(alpha: 0.5)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-          canvas.drawRRect(rect, glowPaint);
-        }
-      } else {
-        final paint = Paint()
-          ..color = const Color(0xFF1A2A44).withValues(alpha: 0.8);
-        canvas.drawRRect(rect, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SegmentedBarPainter old) =>
-      old.value != value || old.shimmer != shimmer;
-}
-
-// ─── Status Text ─────────────────────────────────────────────────────
 class _StatusText extends StatelessWidget {
   final String text;
-  final double phase;
-  const _StatusText({required this.text, required this.phase});
+  const _StatusText({required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -589,177 +678,4 @@ class _StatusText extends StatelessWidget {
       ],
     );
   }
-}
-
-// ─── Floodlight Painter ──────────────────────────────────────────────
-class _FloodlightPainter extends CustomPainter {
-  final double opacity;
-  final double sweep;
-  _FloodlightPainter({required this.opacity, required this.sweep});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || opacity <= 0) return;
-
-    // Two stadium floodlight beams from top corners
-    _drawBeam(canvas, size, size.width * (0.15 + sweep * 0.1), opacity * 0.8);
-    _drawBeam(canvas, size, size.width * (0.85 - sweep * 0.1), opacity * 0.6);
-    // Center subtle beam
-    _drawBeam(canvas, size, size.width * 0.5, opacity * 0.3);
-  }
-
-  void _drawBeam(Canvas canvas, Size size, double x, double alpha) {
-    final beamPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Colors.white.withValues(alpha: alpha),
-          Colors.white.withValues(alpha: alpha * 0.3),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.3, 1.0],
-      ).createShader(Rect.fromLTWH(x - 50, 0, 100, size.height * 0.6));
-
-    final path = Path()
-      ..moveTo(x - 8, 0)
-      ..lineTo(x + 8, 0)
-      ..lineTo(x + 60, size.height * 0.6)
-      ..lineTo(x - 60, size.height * 0.6)
-      ..close();
-    canvas.drawPath(path, beamPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _FloodlightPainter old) =>
-      old.opacity != opacity || old.sweep != sweep;
-}
-
-// ─── Stadium Glow Painter ────────────────────────────────────────────
-class _StadiumGlowPainter extends CustomPainter {
-  final double opacity;
-  _StadiumGlowPainter({required this.opacity});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || opacity <= 0) return;
-
-    final center = Offset(size.width / 2, size.height / 2 - 60);
-    final r = min(size.width, size.height) * 0.25;
-
-    final glow = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          AppColors.brandOrange.withValues(alpha: opacity * 0.5),
-          AppColors.brandGreen.withValues(alpha: opacity * 0.3),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: r * 2.8));
-    canvas.drawCircle(center, r * 2.8, glow);
-
-    final warm = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          AppColors.brandOrange.withValues(alpha: opacity * 0.35),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: r * 1.0));
-    canvas.drawCircle(center, r * 1.0, warm);
-  }
-
-  @override
-  bool shouldRepaint(covariant _StadiumGlowPainter old) =>
-      old.opacity != opacity;
-}
-
-// ─── Light Sweep Painter ─────────────────────────────────────────────
-class _LightSweepPainter extends CustomPainter {
-  final double phase;
-  final double opacity;
-  _LightSweepPainter({required this.phase, required this.opacity});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || opacity <= 0) return;
-
-    final sweepX = phase * size.width * 1.4 - size.width * 0.2;
-    const sweepW = 120.0;
-
-    final paint = Paint()
-      ..shader = LinearGradient(
-        colors: [
-          Colors.transparent,
-          Colors.white.withValues(alpha: opacity),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromLTWH(sweepX, 0, sweepW, size.height));
-
-    canvas.drawRect(Rect.fromLTWH(sweepX, 0, sweepW, size.height), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _LightSweepPainter old) =>
-      old.phase != phase || old.opacity != opacity;
-}
-
-// ─── Collection Particles ─────────────────────────────────────────────
-class _CollectionParticlePainter extends CustomPainter {
-  final double time;
-  _CollectionParticlePainter({required this.time});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-
-    final rng = Random(42);
-    const count = 40;
-
-    for (int i = 0; i < count; i++) {
-      final baseX = rng.nextDouble() * size.width;
-      final baseY = rng.nextDouble() * size.height;
-      final speed = 0.2 + rng.nextDouble() * 0.6;
-      final particleSize = 1.0 + rng.nextDouble() * 2.5;
-
-      final y = (baseY - time * speed * size.height * 0.12) % size.height;
-      final x = baseX + sin(time * pi * 2 + i * 0.7) * 10;
-
-      final fadeIn = (time * 3).clamp(0.0, 1.0);
-      final fadeOut = time > 0.85 ? (1.0 - (time - 0.85) / 0.15) : 1.0;
-      final alpha = (0.12 + 0.18 * rng.nextDouble()) * fadeIn * fadeOut;
-
-      final isGold = i % 6 == 0;
-      final isFire = i % 8 == 0;
-      final Color color;
-      if (isGold) {
-        color = AppColors.brandCream.withValues(alpha: alpha);
-      } else if (isFire) {
-        color = AppColors.brandOrange.withValues(alpha: alpha * 0.8);
-      } else {
-        color = AppColors.brandGreen.withValues(alpha: alpha * 0.6);
-      }
-
-      canvas.drawCircle(Offset(x, y), particleSize, Paint()..color = color);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CollectionParticlePainter old) =>
-      old.time != time;
-}
-
-// ─── Easing helpers ──────────────────────────────────────────────────
-double _interval(double t, double start, double end) {
-  if (t <= start) return 0;
-  if (t >= end) return 1;
-  return (t - start) / (end - start);
-}
-
-double _easeOut(double x) => 1 - pow(1 - x, 2).toDouble();
-double _easeIn(double x) => pow(x, 2).toDouble();
-
-double _easeOutBack(double x) {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * pow(x - 1, 3).toDouble() + c1 * pow(x - 1, 2).toDouble();
 }

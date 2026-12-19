@@ -144,6 +144,7 @@ class AppStrings {
     'Replay': 'Ponovi',
     'CREDITS EDITION': 'IZDANJE AUTORA',
     '1 CARD': '1 KARTICA',
+    'ALBUMS · STICKERS · FIGURINES': 'ALBUMI · SLIČICE · FIGURICE',
     'Language': 'Jezik',
     'Collector': 'Kolekcionar',
     'Logout': 'Odjava',
