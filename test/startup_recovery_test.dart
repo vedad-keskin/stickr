@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stickr/core/widgets/sfx.dart';
 import 'package:stickr/features/splash/stickr_splash.dart';
 import 'package:stickr/main.dart';
 import 'package:stickr/services/language_service.dart';
@@ -14,6 +15,7 @@ import 'support/test_fonts.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() {
+    Sfx.enabled = false;
     installTestFonts();
     PackageInfo.setMockInitialValues(
       appName: 'Stickr',
@@ -51,8 +53,7 @@ void main() {
       expect(Firebase.apps, isEmpty);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Retry'));
-      await finishSplash(tester);
-      expect(attempts, 2);
+      await finishSplash(tester);      expect(attempts, 2);
       expect(find.text('Unable to start Stickr'), findsOneWidget);
       expect(Firebase.apps, isEmpty);
       expect(tester.takeException(), isNull);

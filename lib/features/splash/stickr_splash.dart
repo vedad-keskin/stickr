@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/localization/app_strings.dart';
 import 'package:stickr/core/widgets/collect_fx.dart';
+import 'package:stickr/core/widgets/sfx.dart';
 import 'package:stickr/data/datasources/firebase_datasource.dart';
 import 'package:stickr/data/repositories/album_repository.dart';
 import 'package:stickr/data/repositories/sticker_repository.dart';
@@ -23,6 +24,12 @@ const _logoSize = 150.0;
 const _stageSize = Size(320, 300);
 const _cardSize = Size(58, 80);
 const _slotCount = 10;
+
+/// (intro progress, sound, volume); two hero beats on the 3.4s timeline.
+const _cues = <(double, String, double)>[
+  (.48, 'chime', .75),
+  (.89, 'sparkle', .60),
+];
 
 /// Animated Stickr intro shown while Firebase and card data load.
 class StickrSplash extends StatefulWidget {
@@ -59,6 +66,8 @@ class _StickrSplashState extends State<StickrSplash>
     duration: const Duration(milliseconds: 450),
   );
   final _covers = AlbumRepository.albums.take(6).map((a) => a.coverAsset).toList();
+  final _introDone = Completer<void>();
+  Sfx? _sfx;
   var _started = false;
   bool _navigated = false;
   bool _firebaseReady = false;
@@ -84,16 +93,23 @@ class _StickrSplashState extends State<StickrSplash>
     }
     if (_still) {
       _controller.value = 1;
+      if (!_introDone.isCompleted) _introDone.complete();
     } else {
-      _controller.forward();
+      _sfx = Sfx.create(const ['chime', 'sparkle'], voices: 1);
+      _controller.forward().whenComplete(() {
+        if (!_introDone.isCompleted) _introDone.complete();
+      });
       _loop.repeat();
     }
   }
 
   void _onIntroTick() {
     final t = _controller.value;
-    if (_controller.isAnimating && _prevIntro < .48 && t >= .48) {
-      HapticFeedback.lightImpact();
+    if (_controller.isAnimating) {
+      for (final (at, sound, volume) in _cues) {
+        if (_prevIntro < at && t >= at) _sfx?.play(sound, volume: volume);
+      }
+      if (_prevIntro < .48 && t >= .48) HapticFeedback.lightImpact();
     }
     _prevIntro = t;
   }
@@ -117,6 +133,11 @@ class _StickrSplashState extends State<StickrSplash>
     if (remaining > Duration.zero) {
       await Future.delayed(remaining);
     }
+    if (!mounted) return;
+    if (!_controller.isCompleted) {
+      await _introDone.future;
+    }
+    if (!mounted) return;
 
     _goNext();
   }
@@ -184,6 +205,8 @@ class _StickrSplashState extends State<StickrSplash>
 
   @override
   void dispose() {
+    if (!_introDone.isCompleted) _introDone.complete();
+    _sfx?.dispose();
     _controller.dispose();
     _loop.dispose();
     _exit.dispose();
