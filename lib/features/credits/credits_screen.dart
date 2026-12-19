@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +11,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:stickr/core/constants/app_constants.dart';
 import 'package:stickr/core/localization/app_strings.dart';
 import 'package:stickr/core/widgets/football_background.dart';
+import 'package:stickr/core/widgets/sfx.dart';
 import 'package:stickr/features/credits/credit_album.dart';
 import 'package:stickr/features/credits/credit_card.dart';
 import 'package:stickr/core/widgets/collect_fx.dart';
@@ -95,7 +95,7 @@ class _CreditsScreenState extends State<CreditsScreen>
     vsync: this,
     duration: const Duration(seconds: 3),
   )..addListener(_onLoop);
-  _Sfx? _sfx;
+  Sfx? _sfx;
   Timer? _auto;
   StreamSubscription<AccelerometerEvent>? _accel;
   Offset? _accelBase;
@@ -129,7 +129,18 @@ class _CreditsScreenState extends State<CreditsScreen>
       _stage = _Stage.done;
       return;
     }
-    if (CreditsScreen.deviceEffects) _sfx = _Sfx();
+    if (CreditsScreen.deviceEffects) {
+      _sfx = Sfx.create(const [
+        'book_open',
+        'book_flip',
+        'pack_land',
+        'rip',
+        'sparkle',
+        'whoosh',
+        'slap',
+        'chime',
+      ]);
+    }
     _loop.repeat();
     _go(_Stage.arrive);
   }
@@ -750,52 +761,4 @@ class _Stamp extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Preloaded sound effects. Errors are swallowed so a missing or
-/// unsupported audio backend just means silence.
-class _Sfx {
-  _Sfx() {
-    final context = AudioContext(
-      android: const AudioContextAndroid(
-        contentType: AndroidContentType.sonification,
-        usageType: AndroidUsageType.game,
-        audioFocus: AndroidAudioFocus.none,
-      ),
-      // Ambient honors the silent switch and mixes with the user's music.
-      iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
-    );
-    for (final name in const [
-      'book_open',
-      'book_flip',
-      'pack_land',
-      'rip',
-      'sparkle',
-      'whoosh',
-      'slap',
-      'chime',
-    ]) {
-      _pools[name] = AudioPool.create(
-        source: AssetSource('sounds/$name.mp3'),
-        maxPlayers: 2,
-        audioContext: context,
-      )..ignore();
-    }
-  }
-
-  final _pools = <String, Future<AudioPool>>{};
-
-  void play(String name) => _quietly(() async {
-    await (await _pools[name]!).start();
-  });
-
-  void dispose() {
-    for (final pool in _pools.values) {
-      _quietly(() async => (await pool).dispose());
-    }
-  }
-
-  static void _quietly(Future<void> Function() action) {
-    unawaited(action().catchError((Object _) {}));
-  }
 }
