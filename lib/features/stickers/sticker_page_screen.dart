@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:stickr/core/localization/app_strings.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:provider/provider.dart';
@@ -34,6 +37,7 @@ class StickerPageScreen extends StatefulWidget {
 
 class _StickerPageScreenState extends State<StickerPageScreen> {
   late final _sessionUid = context.read<AuthService>().uid;
+  final _pagePhysics = _StickerPagePhysics();
   late PageController _pageController;
   late int _currentPage;
 
@@ -128,7 +132,7 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
                     return PageView.builder(
                       controller: _pageController,
                       pageSnapping: false,
-                      physics: const _StickerPagePhysics(),
+                      physics: _pagePhysics,
                       itemCount: totalPages,
                       onPageChanged: (page) {
                         setState(() => _currentPage = page);
@@ -172,9 +176,14 @@ class _StickerPageScreenState extends State<StickerPageScreen> {
   }
 }
 
-/// Finish even a short, slow swipe in its direction instead of snapping back.
+/// Turns exactly one page per swipe, however short, slow or rushed it is.
+///
+/// Keep one instance per album: it remembers the swipe in progress.
 class _StickerPagePhysics extends PageScrollPhysics {
-  const _StickerPagePhysics({super.parent});
+  _StickerPagePhysics({super.parent, _Swipe? swipe})
+    : _swipe = swipe ?? _Swipe();
+
+  final _Swipe _swipe;
 
   // Finish promptly: Flutter suppresses sticker taps until the spring settles.
   @override
@@ -184,34 +193,95 @@ class _StickerPagePhysics extends PageScrollPhysics {
 
   @override
   _StickerPagePhysics applyTo(ScrollPhysics? ancestor) =>
-      _StickerPagePhysics(parent: buildParent(ancestor));
+      _StickerPagePhysics(parent: buildParent(ancestor), swipe: _swipe);
 
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+    _swipe.dragTo(position.pixels);
+    return super.applyPhysicsToUserOffset(position, offset);
+  }
+
+  // Runs when a swipe ends, but also when the page arrives, is touched while
+  // settling, or changes size. Only the first may choose another page.
   @override
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
   ) {
-    if (position is! ScrollPosition ||
-        position.userScrollDirection == ScrollDirection.idle ||
-        position.outOfRange ||
-        position.viewportDimension == 0) {
+    final width = position.viewportDimension;
+    if (position is! ScrollPosition || position.outOfRange || width == 0) {
+      _swipe
+        ..start = null
+        ..targetPage = null;
       return super.createBallisticSimulation(position, velocity);
     }
-    final page = position.pixels / position.viewportDimension;
-    final targetPage = position.userScrollDirection == ScrollDirection.reverse
-        ? page.ceil()
-        : page.floor();
-    final target = (targetPage * position.viewportDimension).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    if (target == position.pixels) return null;
+    final pixels = position.pixels;
+    final nearestPage = (pixels / width).round();
+    if (position.userScrollDirection == ScrollDirection.idle) {
+      _swipe.start = null;
+    }
+    if (_swipe.start != null) {
+      final lastPage = (position.maxScrollExtent / width).round();
+      _swipe.release(pixels, velocity, width, lastPage);
+    } else if (nearestPage * width == pixels) {
+      _swipe.targetPage = null;
+    }
+    final targetPage = _swipe.targetPage;
+    if (targetPage == null) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final target = math.min(targetPage * width, position.maxScrollExtent);
+    if (target == pixels) {
+      _swipe.targetPage = null;
+      return null;
+    }
     return ScrollSpringSimulation(
       spring,
-      position.pixels,
+      pixels,
       target,
       velocity,
       tolerance: toleranceFor(position),
     );
+  }
+}
+
+/// The swipe in progress, in scroll pixels.
+class _Swipe {
+  /// Where the drag began, or null when no finger is dragging.
+  double? start;
+
+  /// The furthest the drag has been from [start], on the side it is on now.
+  double _furthest = 0;
+
+  /// The page being settled on, or null once the album rests.
+  int? targetPage;
+
+  void dragTo(double pixels) {
+    final from = start;
+    if (from == null) {
+      start = _furthest = pixels;
+      return;
+    }
+    final moved = pixels - from;
+    final most = _furthest - from;
+    if (moved * most <= 0 || moved.abs() > most.abs()) _furthest = pixels;
+  }
+
+  /// Picks the page next to the one the swipe began on. If that one was still
+  /// settling, it counts as reached, so quick swipes add up.
+  void release(double pixels, double velocity, double width, int lastPage) {
+    dragTo(pixels);
+    final from = start!;
+    final direction = (pixels - from).sign;
+    // Fingers often roll back a little as they lift. Only a longer pull back
+    // that isn't still moving forward means the page should stay.
+    final pulledBack =
+        (_furthest - pixels).abs() > kTouchSlop && velocity.sign != direction;
+    final fromPage = targetPage ?? (from / width).round();
+    targetPage = (fromPage + (pulledBack ? 0 : direction.toInt())).clamp(
+      0,
+      lastPage,
+    );
+    start = null;
   }
 }
