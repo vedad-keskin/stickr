@@ -710,3 +710,16 @@ Both emulators, automated QA by Claude, not tester activity. Same calendar day a
 - **New Stickr finding, emulator only: unreliable page swipes.** Panini album, 24 swipes per device at 120 to 900 ms. Page numbers were read from screenshots: 8 swipes ignored, 5 moved two pages, 1 moved backwards (`stickr-swipe-page-numbers.png`). The same kind of swipe in Rummy's table picker worked 18 of 18 on each device, though that screen uses a different swipe method. Cause not established. `_StickerPagePhysics` in `lib/features/stickers/sticker_page_screen.dart` is the first place to look. Confirm on a physical phone before changing it.
 - **Stickr checks passed.** Marking inside Not owned, returning after an app switch, and a sticker mark kept after restart. All counts restored.
 - No crash recorded in either app.
+
+### 30 December - third session, Rummy 3.5.0 and Stickr 1.6.3 from Play
+
+Both emulators, automated QA by Claude, not tester activity. Same calendar day as the two entries above. Updated through Play from 3.4.0 (13) to 3.5.0 (14) and from 1.6.2 (15) to 1.6.3 (16). The host restarted mid-session with less RAM, so the last part ran one emulator at a time with 2 GB. Screenshots in `output/closed-testing/2026-12-30-third/`.
+
+- **Rummy update passed.** A game saved in 3.4.0 at round 2 resumed with the same scores. 3.4.0 showed the update prompt.
+- **Late joiner starting points passed.** A -10 start showed in its own Start row, counted in totals, results, analytics and the past game, and survived a restart. Oversized values were rejected.
+- **Delete warning passed.** Both messages appeared (removed from the game, or the game ends). Deleting down to one player cleared the saved game.
+- **Landscape scrolling passed.** A newly written round stayed visible.
+- **New Rummy finding: rounds before a late join count in records.** Vedo 10 and Said 10 in round 1, Iman joins with 0, everyone scores 10 in round 2. Analytics shows "Best round: Iman, round 1, 0", but Iman did not play round 1 (`rummy-350-bestround-5556.png`). `_addPlayer` in `lib/game_flow/phase_two_tracking.dart` backfills 0 into earlier rounds, and `_extreme` in `lib/game_flow/game_moments.dart` reads them without checking `LateJoin.after`. The sheet and past game also show 0 for those rounds, where a blank would be clearer.
+- **Stickr swipes passed.** 24 of 24 on each emulator moved exactly one page in the right direction, at 120 to 900 ms. A sticker could be tapped right after a swipe. Not checked on a physical phone.
+- **Stickr counts unchanged** after the update on both.
+- Test players removed. Medium keeps one more past game and a ninth win for Vedo. Pixel keeps one past game. No Stickr or Rummy crash recorded in the final crash-buffer checks.

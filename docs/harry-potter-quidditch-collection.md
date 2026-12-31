@@ -21,8 +21,9 @@ transparent backgrounds. No toy images were invented or substituted from another
 wave; printed markings on the products are retained. Full image URLs are in the JSON.
 
 Pictures are consistently framed on 320 × 320 canvases, WebP quality 85.
-The 220 × 260 cover uses the official banner. All 27 pictures total
-**384,856 bytes (376 KiB)** and work offline. No new app dependencies are needed.
+The cover is a 704 × 832 moonlit scene (WebP quality 90): a generated background with this
+collection's own toy cutouts, the Kinder Joy egg and a title composited on top.
+All 27 pictures total approximately **473 KiB** and work offline. No new app dependencies are needed.
 The home card allows three title lines so the full edition name remains visible.
 
 Publish the updated `database.rules` before release. Only this edition's 26

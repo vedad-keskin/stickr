@@ -22,10 +22,11 @@ All 17 toy pictures use the [official German catalogue artwork](https://www.kind
 Figures are extracted from the individual/group images, sized consistently on
 transparent 320 × 320 canvases, and compressed as WebP quality 85. These sources
 have no separate Funko/DC logos beside the toys. The cover is
-a 220 × 260 portrait crop from the official banner, quality 85. Assets are bundled
+a 704 × 832 moonlit scene (WebP quality 90): a generated background with this
+collection's own toy cutouts, the Kinder Joy egg and a title composited on top. Assets are bundled
 for offline use; no new dependencies or image downloads are needed in the app.
 Per-item source URLs, crop bounds and selection polygons are recorded in the
-JSON where applicable. All 18 images total approximately **231 KiB**.
+JSON where applicable. All 18 images total approximately **323 KiB**.
 
 Publish the updated `database.rules` before shipping: the DC branch permits
 only these 17 VT codes and boolean ownership values. The local emulator audit

@@ -44,8 +44,9 @@ The other clean catalogue pictures are retained. No toys or details are generate
 markings printed on the toys stay intact.
 Source URLs are recorded per item. Artwork fits transparent 320 × 320 canvases,
 WebP quality 85, with consistent framing.
-The cover is a portrait crop of the official promotional banner, 220 × 260,
-quality 84. Total bundled artwork: **354,500 bytes (346 KiB)**. No new app
+The cover is a 704 × 832 moonlit scene (WebP quality 90): a generated background with this
+collection's own toy cutouts, the Kinder Joy egg and a title composited on top.
+Total bundled artwork: approximately **440 KiB**. No new app
 dependencies or image network requests are required.
 
 Before shipping, publish the updated `database.rules`: only the 24 supported
